@@ -8,6 +8,8 @@ SkyNova es un monolito modular. Un solo despliegue de NestJS, con límites por d
 
 Se eligió esta forma porque la prueba exige concurrencia correcta y una sustentación de 30 minutos. Varios servicios agregarían red y consistencia eventual antes de tener una reserva que funcione.
 
+Las decisiones están en `docs/adr`: monolito modular, PostgreSQL, Socket.IO, concurrencia del asiento, pago simulado y contratos compartidos.
+
 ## Forma prevista
 
 ```mermaid

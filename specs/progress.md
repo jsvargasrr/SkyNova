@@ -136,6 +136,12 @@ Verificado el 12 de diciembre de 2026, BOG–MDE, dos pestañas:
 - Un segundo retraso de NV2101 no movió la llegada. Retrasar NV2100 cancelado respondió 409. Bloquear el 20A de ese vuelo respondió 409.
 - Después de la prueba, NV2100 volvió a `SCHEDULED` en la base. NV2101 quedó retrasado.
 
+## Corte 10 — ADR
+
+Fecha: 2026-12-11.
+
+Quedaron los ADR de lo que ya corre: PostgreSQL como fuente de verdad, Socket.IO después del commit, el bloqueo condicional, el pago simulado detrás de un puerto y los contratos de `shared`. ADR-001 sigue siendo el monolito modular.
+
 ## Siguiente
 
-TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. TASK-103 deja los ADR que faltan.
+TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. El P2 sigue fuera: Nova AI, ida y vuelta, Wompi, QR y PDF.

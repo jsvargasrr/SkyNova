@@ -19,7 +19,7 @@ Qué se generó:
 - Workspace pnpm con backend NestJS, frontend Vite y paquete `@skynova/shared`.
 - Shell de la tienda: header, navegación de productos, widget de búsqueda visual y páginas de próxima disponibilidad.
 - Copia del catálogo de países y un mapeo a un contrato camelCase.
-- Specs, `AGENTS.md`, ADR-001 y reglas de Cursor.
+- Specs, `AGENTS.md`, ADR-001 y reglas de Cursor. Los ADR 002 a 006 se escribieron después, cuando esas decisiones ya estaban en el código.
 
 ## Criterio aplicado
 

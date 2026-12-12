@@ -2,7 +2,7 @@
 
 SkyNova es una OTA de vuelos. La tienda permite buscar, bloquear un asiento y confirmar una reserva con pago simulado. Un dashboard muestra la ocupación en vivo.
 
-Hoy el producto visible es la cáscara: navegación de una OTA y el widget de vuelos. Hoteles, paquetes, carros, actividades, traslados, asistencias y cruceros se ven en el menú y abren una pantalla de próxima disponibilidad.
+La tienda busca vuelos de solo ida, bloquea el asiento, confirma con pago simulado y muestra la ocupación en `/admin`. Hoteles, paquetes, carros, actividades, traslados, asistencias y cruceros se ven en el menú y abren una pantalla de próxima disponibilidad. Mis reservas y el asistente también quedan para después.
 
 ## Historias obligatorias
 

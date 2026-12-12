@@ -51,6 +51,7 @@ Ida y vuelta, multidestino, varias cabinas, Nova AI, Wompi, código QR y PDF. Ho
 ## Documentación
 
 - [Arquitectura](docs/architecture.md)
+- [ADR](docs/adr/001-modular-monolith.md): monolito, PostgreSQL, Socket.IO, concurrencia, pagos y contratos.
 - [Concurrencia](docs/concurrency.md)
 - [Base de datos](docs/database.md)
 - [Uso de IA](docs/ia.md)
