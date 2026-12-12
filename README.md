@@ -73,7 +73,7 @@ Multidestino y varias cabinas. Nova AI está en `/asistente` y permanece apagado
 - [API](docs/api.md)
 - [Despliegue](docs/deployment.md)
 - [Roadmap](docs/roadmap.md)
-- [ADR](docs/adr/001-modular-monolith.md): monolito, PostgreSQL, Socket.IO, concurrencia, pagos y contratos.
+- [ADR](docs/adr/001-modular-monolith.md): monolito, PostgreSQL, Socket.IO, concurrencia, pagos, contratos y Nova AI.
 - [Concurrencia](docs/concurrency.md)
 - [Pruebas](docs/testing.md)
 - [Base de datos](docs/database.md)

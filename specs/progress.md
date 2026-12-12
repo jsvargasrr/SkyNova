@@ -409,6 +409,16 @@ Fecha: 2026-12-12.
 
 Este corte no cambió el API ni la tienda. Las pruebas de integración y el flujo E2E no se volvieron a correr.
 
+## Corte 37 — ADR de Nova AI
+
+Fecha: 2026-12-12.
+
+`docs/adr/007-nova-ai.md` deja por escrito que el asistente se apaga con `AI_ENABLED`, lee la frase contra los aeropuertos de PostgreSQL y busca con el mismo caso de uso de vuelos. No hay un modelo externo y el precio sale de `flight_fares`.
+
+Medido el 2026-12-12 contra el proceso local, con `AI_ENABLED=true` en el archivo local: `GET /api/v1/assistant` respondió `enabled: true`. «Quiero ir de Bogotá a Medellín el 12 de diciembre» se entendió como BOG → MDE y devolvió NV2100 y NV2101 a `$189000`. «hola» respondió 400 con `Trip not understood`. El flag local no se cambió.
+
+Este corte no cambió el API ni la tienda. Las pruebas de integración y el flujo E2E no se volvieron a correr.
+
 ## Siguiente
 
-Escribir ADR-007 de Nova AI.
+Agregar pruebas unitarias. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.

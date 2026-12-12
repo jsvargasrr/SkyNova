@@ -8,7 +8,7 @@ SkyNova es un monolito modular. Un solo despliegue de NestJS, con límites por d
 
 Se eligió esta forma porque la prueba exige concurrencia correcta y una sustentación de 30 minutos. Varios servicios agregarían red y consistencia eventual antes de tener una reserva que funcione.
 
-Las decisiones están en `docs/adr`: monolito modular, PostgreSQL, Socket.IO, concurrencia del asiento, pago simulado y contratos compartidos. Lo que ya está y lo que queda después está en `docs/roadmap.md`.
+Las decisiones están en `docs/adr`: monolito modular, PostgreSQL, Socket.IO, concurrencia del asiento, pago simulado, contratos compartidos y Nova AI. Lo que ya está y lo que queda después está en `docs/roadmap.md`.
 
 ## Forma prevista
 
@@ -69,7 +69,7 @@ Después del commit, el publicador guarda en `audit_logs` `seat.held`, `seat.rel
 
 ## Asistente
 
-`GET /api/v1/assistant` responde si Nova AI está encendido. El valor por defecto de `AI_ENABLED` es apagado. Encendido, `POST /api/v1/assistant/search` lee una frase, resuelve origen y destino contra los aeropuertos operativos de PostgreSQL y llama a la misma búsqueda de vuelos. No hay un modelo externo y el precio no se inventa: sale de `flight_fares`. Una frase que no trae origen, destino y fecha responde 400. Ida y vuelta exige la fecha de regreso. `/asistente` muestra el tablero de resultados cuando el flag está encendido.
+`GET /api/v1/assistant` responde si Nova AI está encendido. El valor por defecto de `AI_ENABLED` es apagado. Encendido, `POST /api/v1/assistant/search` lee una frase, resuelve origen y destino contra los aeropuertos operativos de PostgreSQL y llama a la misma búsqueda de vuelos. No hay un modelo externo y el precio no se inventa: sale de `flight_fares`. Una frase que no trae origen, destino y fecha responde 400. Ida y vuelta exige la fecha de regreso. `/asistente` muestra el tablero de resultados cuando el flag está encendido. La decisión está en `docs/adr/007-nova-ai.md`.
 
 ## Ventana de vuelos
 

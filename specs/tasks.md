@@ -40,6 +40,7 @@
 - [x] TASK-121 Documentación escrita del API.
 - [x] TASK-122 Documentación de despliegue.
 - [x] TASK-123 Roadmap del producto.
+- [x] TASK-124 ADR de Nova AI.
 
 ## P2
 

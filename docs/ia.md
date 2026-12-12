@@ -155,6 +155,10 @@ El desarrollador pidió continuar. `docs/deployment.md` quedó escrito a partir 
 
 El desarrollador pidió continuar. `docs/roadmap.md` quedó escrito a partir de las specs y de lo que todavía falta para cerrar la entrega. No se inventó una fecha ni un ahorro de horas.
 
+## Caso del ADR de Nova AI
+
+El desarrollador pidió continuar. ADR-007 deja por escrito que el asistente lee el inventario y no llama a un modelo externo. La frase de Bogotá a Medellín devolvió los mismos vuelos de la búsqueda.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

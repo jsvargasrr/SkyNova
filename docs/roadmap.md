@@ -16,7 +16,6 @@ El API tiene salud de la base, un solo sobre de error, Helmet, límite de solici
 
 Esto todavía no está escrito o no se volvió a medir:
 
-- ADR-007, la decisión de Nova AI.
 - La estimación de horas del desarrollador en `docs/ia.md`. Esa cifra no se inventa.
 - Más pruebas unitarias, además de las cuatro de integración.
 - Un flujo E2E con dos navegadores sobre el mismo asiento.
