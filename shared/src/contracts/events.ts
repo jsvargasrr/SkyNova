@@ -23,6 +23,6 @@ export interface DomainEvent<TPayload> {
 export interface SeatChangedPayload {
   flightId: string;
   seatNumber: string;
-  status: 'HELD' | 'AVAILABLE';
+  status: 'HELD' | 'AVAILABLE' | 'BOOKED';
   version: number;
 }

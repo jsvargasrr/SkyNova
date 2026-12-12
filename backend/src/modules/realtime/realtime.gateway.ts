@@ -64,6 +64,7 @@ function seatChange(event: DomainEvent<unknown>): SeatChangedPayload | null {
 
 function publicStatus(eventType: RealtimeEventType): SeatChangedPayload['status'] | null {
   if (eventType === RealtimeEventType.SeatHeld) return SeatStatus.Held;
+  if (eventType === RealtimeEventType.SeatBooked) return SeatStatus.Booked;
   if (eventType === RealtimeEventType.SeatReleased || eventType === RealtimeEventType.SeatExpired) {
     return SeatStatus.Available;
   }

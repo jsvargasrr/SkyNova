@@ -32,7 +32,7 @@ erDiagram
   bookings ||--o{ tickets : issues
 ```
 
-Un asiento existe una sola vez por vuelo (`flight_id`, `seat_number`). El estado `AVAILABLE`, `HELD` o `BOOKED` vive en esa fila. La compra y el bloqueo todavía no escriben estas tablas: la semilla solo deja inventario.
+Un asiento existe una sola vez por vuelo (`flight_id`, `seat_number`). El estado `AVAILABLE`, `HELD` o `BOOKED` vive en esa fila. El bloqueo escribe `seat_holds` y deja el asiento en `HELD`. El checkout escribe `bookings`, `passengers` y `payments`; la confirmación pasa el asiento a `BOOKED` y escribe `tickets`. La semilla solo deja inventario.
 
 ## Ventana
 

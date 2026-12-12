@@ -29,5 +29,6 @@ import { HoldsController } from './presentation/holds.controller';
     { provide: SeatHoldRepository, useClass: PrismaSeatHoldRepository },
     { provide: DomainEventPublisher, useClass: BroadcastingDomainEventPublisher },
   ],
+  exports: [DomainEventPublisher],
 })
 export class InventoryModule {}

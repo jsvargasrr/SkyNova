@@ -6,7 +6,9 @@ import {
 } from '@skynova/shared';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
+import type { Party } from '@/features/home/party';
 import {
   flightSocket,
   flightSocketConnected,
@@ -18,11 +20,13 @@ export function SeatPanel({
   flightId,
   flightNumber,
   seatedCount,
+  party,
   onClose,
 }: {
   flightId: string;
   flightNumber: string;
   seatedCount: number;
+  party: Party;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -75,6 +79,7 @@ export function SeatPanel({
     socket.on(RealtimeEventType.SeatHeld, onChange);
     socket.on(RealtimeEventType.SeatReleased, onChange);
     socket.on(RealtimeEventType.SeatExpired, onChange);
+    socket.on(RealtimeEventType.SeatBooked, onChange);
     join();
     return () => {
       window.clearTimeout(timer);
@@ -83,6 +88,7 @@ export function SeatPanel({
       socket.off(RealtimeEventType.SeatHeld, onChange);
       socket.off(RealtimeEventType.SeatReleased, onChange);
       socket.off(RealtimeEventType.SeatExpired, onChange);
+      socket.off(RealtimeEventType.SeatBooked, onChange);
     };
   }, [flightId]);
 
@@ -219,8 +225,22 @@ export function SeatPanel({
           </Button>
         ) : null}
       </div>
-      {mine.length === seatedCount && !expired ? (
-        <p className="mt-2 text-sm font-semibold text-success">{t('seats.ready')}</p>
+      {mine.length === seatedCount && !expired && mine[0]?.holdId ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-success">{t('seats.ready')}</p>
+          <Link
+            to={`/reservar?${new URLSearchParams({
+              holdId: mine[0].holdId,
+              flightId,
+              adults: String(party.adults),
+              children: String(party.children),
+              infants: String(party.infants),
+            })}`}
+            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
+          >
+            {t('seats.continue')}
+          </Link>
+        </div>
       ) : null}
     </section>
   );

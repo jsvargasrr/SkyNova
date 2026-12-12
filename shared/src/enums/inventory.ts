@@ -27,6 +27,14 @@ export const PaymentStatus = {
 
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
 
+export const PassengerType = {
+  Adult: 'ADULT',
+  Child: 'CHILD',
+  Infant: 'INFANT',
+} as const;
+
+export type PassengerType = (typeof PassengerType)[keyof typeof PassengerType];
+
 export const FlightStatus = {
   Scheduled: 'SCHEDULED',
   Delayed: 'DELAYED',

@@ -65,6 +65,7 @@ export function SearchPage() {
           result={state.result}
           queried={{ origin, destination }}
           seatedCount={(adults ?? 0) + (children ?? 0)}
+          party={{ adults: adults ?? 1, children: children ?? 0, infants: infants ?? 0 }}
         />
       ) : (
         <section className="mx-auto max-w-7xl px-4 py-8">

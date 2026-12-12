@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, el bloqueo de asientos y el mapa en vivo ya están en inventario. El checkout todavía no existe.
+Estado: la búsqueda, el bloqueo, el mapa en vivo y el checkout con pago simulado ya están. El dashboard todavía no existe.
 
 ## Decisión
 
@@ -35,7 +35,13 @@ El bloqueo vive en inventario. El detalle del `UPDATE` condicional, el 409 y el 
 
 ## Tiempo real
 
-Socket.IO comparte el proceso de Nest. Al abrir el mapa, el cliente entra a la sala `flight:{flightId}`. Después del commit, `seat.held`, `seat.released` y `seat.expired` se emiten a esa sala sin el identificador del bloqueo. El mapa vuelve a leer PostgreSQL. No hay adaptador de Redis.
+Socket.IO comparte el proceso de Nest. Al abrir el mapa, el cliente entra a la sala `flight:{flightId}`. Después del commit, `seat.held`, `seat.released`, `seat.expired` y `seat.booked` se emiten a esa sala sin el identificador del bloqueo ni el código de reserva. El mapa vuelve a leer PostgreSQL. No hay adaptador de Redis.
+
+## Checkout
+
+`POST /api/v1/bookings` exige el dueño del bloqueo. Valida país, teléfono y edad contra la salida del vuelo, y copia las tarifas de `flight_fares`. El total que envíe el cliente no entra al esquema. El código de 6 caracteres se guarda al crear la reserva y la respuesta lo oculta mientras sigue en `PENDING_PAYMENT`.
+
+El pago simulado corre fuera de la transacción. `POST /api/v1/bookings/:id/confirm` luego bloquea la reserva. Un `APPROVED` pasa los asientos de `HELD` a `BOOKED` solo si siguen siendo de ese bloqueo, emite el tiquete y recién entonces devuelve el código. Un `DECLINED` deja la reserva pendiente y los asientos bloqueados. La misma clave de idempotencia, o una reserva ya `CONFIRMED`, devuelve la vista sin volver a emitir `seat.booked`.
 
 ## Alternativa descartada
 

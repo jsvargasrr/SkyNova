@@ -6,7 +6,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | ---- | ------------------------ | --------- | ------------------ | ------------------------------------------- | -------------------------------------------- | -------------------------- | ------------- |
 | HU01 | Búsqueda de vuelos       | P0        | Flights            | `GET /api/v1/flights`                       | `flight.status_changed`                      | Integración + E2E          | Pendiente     |
 | HU02 | Bloqueo de asiento       | P0        | Inventory          | `POST /api/v1/flights/:id/seats/:seat/hold` | `seat.held`, `seat.released`, `seat.expired` | Integración + concurrencia | Lista         |
-| HU03 | Confirmación             | P0        | Bookings, Payments | `POST /api/v1/bookings/:id/confirm`         | `seat.booked`, `booking.confirmed`           | Integración + E2E          | Pendiente     |
+| HU03 | Confirmación             | P0        | Bookings, Payments | `POST /api/v1/bookings/:id/confirm`         | `seat.booked`, `booking.confirmed`           | Integración + E2E          | Lista         |
 | HU04 | Dashboard                | P0        | Dashboard          | `GET /api/v1/admin/flights/:id/metrics`     | `dashboard.updated`                          | Integración                | Pendiente     |
 | NAV  | Otros productos visibles | P1        | Frontend           | —                                           | —                                            | —                          | Cáscara lista |
 | AI   | Nova AI                  | P2        | Ai                 | `POST /api/v1/assistant/search`             | —                                            | —                          | Apagado       |

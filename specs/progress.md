@@ -85,6 +85,18 @@ Verificado:
 - 1 fila en `flight_seats`, en estado `HELD`, y 1 fila en `seat_holds`.
 - La carrera tardó 125 ms. El script liberó el asiento al terminar.
 
+## Corte 6 — pago simulado y código de reserva
+
+Fecha: 2026-12-11.
+
+Continuar al pago abre `/reservar`. El servidor arma el total desde `flight_fares`, ignora cualquier total del cliente y esconde el código hasta que el pago simulado aprueba. Un rechazo deja la reserva en `PENDING_PAYMENT` y el asiento en `HELD`. Aprobar pasa el asiento a `BOOKED`, emite un tiquete y publica `seat.booked` después del commit.
+
+Verificado:
+
+- Asiento 13A de NV2100: crear respondió 201 con `$189.000` y código oculto, aunque el cuerpo traía otro total. El rechazo dejó el pago `DECLINED`. La aprobación siguiente devolvió `GXUVTZ`, estado `CONFIRMED`, y en PostgreSQL el asiento quedó `BOOKED` con 1 tiquete. Repetir la confirmación devolvió el mismo código.
+- En el navegador: bloqueo del 16A, formulario de Ana Rojas, total `$189.000`, pago aprobado y código `E243SL`. PostgreSQL quedó con ese código, pago `APPROVED` y asiento `BOOKED`.
+- La otra pestaña, al buscar de nuevo, mostró 53 asientos libres en NV2100. En su mapa, 13A y 16A quedaron deshabilitados y 16B siguió libre.
+
 ## Siguiente
 
-TASK-009: checkout, pago simulado y boleto.
+TASK-010: dashboard de ocupación.

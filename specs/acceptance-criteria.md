@@ -11,8 +11,11 @@
 ## Historias, todavía abiertas
 
 - HU01: resultados reales, filtros y un cambio de estado visible en dos pestañas.
-- HU03: pago simulado, código de 6 caracteres y asiento `BOOKED`.
 - HU04: métricas leídas de PostgreSQL y actualizadas con cada evento.
+
+## Confirmación
+
+El servidor copia la tarifa de `flight_fares`. El código de 6 caracteres aparece solo con la reserva `CONFIRMED`. Medido el 2026-12-11: el asiento 13A pasó de un rechazo simulado a `BOOKED` con el código `GXUVTZ` y un tiquete; en el navegador, el 16A de NV2100 quedó confirmado con el código `E243SL` y el total `$189.000`.
 
 ## Concurrencia
 

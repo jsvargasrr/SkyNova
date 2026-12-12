@@ -14,6 +14,7 @@ import {
   type OfferFilters,
   type SortKey,
 } from '@/features/search/apply-filters';
+import type { Party } from '@/features/home/party';
 import { SeatPanel } from '@/features/holds/SeatPanel';
 import { formatClock, formatCop, formatTravelDate } from '@/features/search/format';
 
@@ -21,10 +22,12 @@ export function FlightBoard({
   result,
   queried,
   seatedCount,
+  party,
 }: {
   result: FlightSearchResult;
   queried: { origin: string; destination: string };
   seatedCount: number;
+  party: Party;
 }) {
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = useState<OfferFilters>(() => initialFilters(result.offers));
@@ -57,6 +60,7 @@ export function FlightBoard({
             flightId={selected.id}
             flightNumber={selected.flightNumber}
             seatedCount={seatedCount}
+            party={party}
             onClose={() => setSelectedId(null)}
           />
         ) : null}

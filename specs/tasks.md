@@ -11,7 +11,7 @@
 - [x] TASK-006 Bloqueo atómico de asientos y liberación.
 - [x] TASK-007 Socket.IO y mapa de asientos.
 - [x] TASK-008 Prueba de concurrencia de 100 contra 1.
-- [ ] TASK-009 Checkout, pago simulado y boleto.
+- [x] TASK-009 Checkout, pago simulado y boleto.
 - [ ] TASK-010 Dashboard de ocupación.
 - [ ] TASK-011 Docker Compose de la aplicación, CI y documentación de entrega.
 
