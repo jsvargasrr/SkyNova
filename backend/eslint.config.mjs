@@ -2,7 +2,7 @@ import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'prisma/generated/**'] },
+  { ignores: ['dist/**', 'prisma/generated/**', 'jest.config.cjs'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {

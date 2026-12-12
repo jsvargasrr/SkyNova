@@ -40,3 +40,7 @@ El servidor copia la tarifa de `flight_fares`. El código de 6 caracteres aparec
 ## Boleto
 
 La reserva confirmada muestra el código QR y descarga un PDF. Medido el 2026-12-11 sobre NV2100, asiento 3C: código `58M5BV`, total `$189.000`, PDF con el código y el tiquete `NV304DBB30799C`. Sin llaves de Wompi, `PAYMENT_PROVIDER=wompi` deja `ready: false` y confirmar con tarjeta responde 503. El proveedor local vuelve a `mock`.
+
+## Pruebas
+
+`corepack pnpm test` y `corepack pnpm test:e2e` tienen que pasar con la base sembrada. Medido el 2026-12-12: 2 pruebas de integración y 1 flujo E2E, todas aprobadas. El detalle está en `docs/testing.md`.

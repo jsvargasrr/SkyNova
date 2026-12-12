@@ -36,6 +36,8 @@ cp .env.example backend/.env
 corepack pnpm db:migrate
 corepack pnpm db:seed
 corepack pnpm dev
+corepack pnpm test
+corepack pnpm test:e2e
 ```
 
 - Tienda: http://localhost:5173
@@ -66,6 +68,7 @@ Multidestino y varias cabinas. Nova AI está en `/asistente` y permanece apagado
 - [Arquitectura](docs/architecture.md)
 - [ADR](docs/adr/001-modular-monolith.md): monolito, PostgreSQL, Socket.IO, concurrencia, pagos y contratos.
 - [Concurrencia](docs/concurrency.md)
+- [Pruebas](docs/testing.md)
 - [Base de datos](docs/database.md)
 - [Uso de IA](docs/ia.md)
 - [Sustentación](docs/presentation.md)

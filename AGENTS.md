@@ -30,6 +30,8 @@ corepack pnpm install
 corepack pnpm dev
 corepack pnpm typecheck
 corepack pnpm lint
+corepack pnpm test
+corepack pnpm test:e2e
 corepack pnpm db:up
 corepack pnpm db:migrate
 corepack pnpm db:seed

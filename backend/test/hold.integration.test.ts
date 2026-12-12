@@ -1,0 +1,66 @@
+import { randomUUID } from 'node:crypto';
+import { INestApplication } from '@nestjs/common';
+import { FlightStatus, PrismaClient, SeatStatus } from '@prisma/client';
+import request from 'supertest';
+import { createApp } from './create-app';
+
+describe('seat hold', () => {
+  let app: INestApplication;
+  const prisma = new PrismaClient();
+
+  beforeAll(async () => {
+    app = await createApp();
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
+
+  it('lets one owner hold a free seat and rejects the other with 409', async () => {
+    const seat = await prisma.flightSeat.findFirst({
+      where: {
+        status: SeatStatus.AVAILABLE,
+        flight: {
+          status: { in: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] },
+          departureAt: { gt: new Date() },
+        },
+      },
+      select: { flightId: true, seatNumber: true },
+    });
+    if (!seat) throw new Error('No available seat');
+
+    const firstOwner = randomUUID();
+    const secondOwner = randomUUID();
+    const path = `/api/v1/flights/${seat.flightId}/seats/${seat.seatNumber}/hold`;
+
+    const [first, second] = await Promise.all([
+      request(app.getHttpServer()).post(path).set('x-skynova-owner', firstOwner).send({}),
+      request(app.getHttpServer()).post(path).set('x-skynova-owner', secondOwner).send({}),
+    ]);
+
+    const statuses = [first.status, second.status].sort();
+    expect(statuses).toEqual([201, 409]);
+
+    const winner = first.status === 201 ? first : second;
+    const winnerOwner = first.status === 201 ? firstOwner : secondOwner;
+    const holdId = (winner.body as { holdId: string }).holdId;
+
+    const stored = await prisma.flightSeat.findUnique({
+      where: { flightId_seatNumber: { flightId: seat.flightId, seatNumber: seat.seatNumber } },
+      select: { status: true },
+    });
+    expect(stored?.status).toBe(SeatStatus.HELD);
+
+    const released = await request(app.getHttpServer())
+      .delete(`/api/v1/holds/${holdId}`)
+      .set('x-skynova-owner', winnerOwner);
+    expect(released.status).toBe(200);
+
+    const free = await prisma.flightSeat.findUnique({
+      where: { flightId_seatNumber: { flightId: seat.flightId, seatNumber: seat.seatNumber } },
+      select: { status: true },
+    });
+    expect(free?.status).toBe(SeatStatus.AVAILABLE);
+  });
+});

@@ -20,6 +20,7 @@
 - [x] TASK-101 Filtros y orden de resultados.
 - [x] TASK-102 Retraso y cancelación de un vuelo desde el admin.
 - [x] TASK-103 ADRs de PostgreSQL, Socket.IO, concurrencia, pagos y contratos.
+- [x] TASK-104 Pruebas de integración y un flujo E2E de la reserva.
 
 ## P2
 

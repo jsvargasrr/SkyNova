@@ -185,6 +185,16 @@ Verificado en el navegador, BOG–MDE, 12 de diciembre:
 
 `docs/ia.md` registra las herramientas, los prompts y las correcciones de los cortes. El ahorro de tiempo sigue pendiente del desarrollador. El README explica la arquitectura y enlaza el detalle.
 
+## Corte 15 — pruebas de integración y E2E
+
+Fecha: 2026-12-12.
+
+`corepack pnpm test` corre Jest y Supertest contra PostgreSQL. Dos dueños sobre el mismo asiento libre: uno 201 y el otro 409. El checkout ignoró un total de `1`, copió la tarifa, ocultó el código hasta `CONFIRMED`, repitió la misma clave y el PDF trajo el código. 2 pruebas, 2 aprobadas.
+
+`corepack pnpm test:e2e` abrió BOG–MDE del 12 de diciembre, bloqueó un asiento libre, pagó y vio el código, el QR y «Descargar PDF». 1 prueba, 1 aprobada. Después de esas reservas, NV2100 mostró 49 asientos libres.
+
+El CI ahora levanta PostgreSQL, migra, siembra y corre `pnpm test`. Playwright queda para la máquina local.
+
 ## Siguiente
 
-Las pruebas automatizadas de Jest, Supertest y Playwright todavía no están en el repositorio. El CI corre typecheck, lint y build.
+Mis reservas, el cobro real de Wompi con llaves de sandbox y el proceso programado de la ventana de 90 días.

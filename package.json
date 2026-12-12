@@ -18,9 +18,12 @@
     "db:migrate": "corepack pnpm --filter @skynova/backend db:migrate",
     "db:seed": "corepack pnpm --filter @skynova/shared build && corepack pnpm --filter @skynova/backend db:seed",
     "db:generate-flights": "corepack pnpm --filter @skynova/backend db:generate-flights",
-    "db:studio": "corepack pnpm --filter @skynova/backend db:studio"
+    "db:studio": "corepack pnpm --filter @skynova/backend db:studio",
+    "test": "corepack pnpm --filter @skynova/backend test",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "prettier": "^3.6.2"
   }
 }

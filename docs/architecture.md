@@ -61,7 +61,7 @@ El pago corre fuera de la transacción. `PAYMENT_PROVIDER` elige `mock` o `wompi
 
 `docker compose up --build` construye la API y la tienda. La API aplica `prisma migrate deploy` y la semilla antes de escuchar. Nginx publica la tienda en el puerto 8080 y reenvía `/api` y `/socket.io` al proceso de Nest. PostgreSQL sigue siendo el único servicio con datos persistentes.
 
-El workflow `.github/workflows/ci.yml` instala con el lockfile y corre `typecheck`, `lint` y `build`. No levanta la base.
+El workflow `.github/workflows/ci.yml` instala con el lockfile, corre `typecheck`, `lint` y `build`, levanta PostgreSQL 17, migra, siembra y ejecuta `pnpm test`. Playwright no entra en ese workflow.
 
 ## Alternativa descartada
 

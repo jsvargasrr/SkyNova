@@ -8,6 +8,24 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: skynova
+          POSTGRES_PASSWORD: skynova
+          POSTGRES_DB: skynova
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skynova -d skynova"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://skynova:skynova@localhost:5432/skynova
+      PAYMENT_PROVIDER: mock
+      AI_ENABLED: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -19,3 +37,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm build
+      - run: pnpm --filter @skynova/backend exec prisma generate
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      - run: pnpm test

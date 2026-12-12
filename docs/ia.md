@@ -69,6 +69,11 @@ Ida y vuelta usa un solo bloqueo y suma las dos tarifas. Nova AI convierte una f
 - La primera carrera de 100 contra 1 usó un asiento que ya estaba `BOOKED`. Se repitió sobre un asiento libre.
 - El typecheck de Wompi falló porque `prisma-booking.repository.ts` usaba `BookingNotFoundError` sin importarlo.
 - El PDF del boleto dejó de incrustar un PNG y dibuja los módulos del QR, porque el camino del PNG era frágil.
+- La primera instalación de pruebas trajo `@nestjs/testing` 12, incompatible con Nest 11. Se fijó la línea 11.
+
+## Caso del corte de pruebas
+
+El desarrollador pidió continuar. Este corte agrega Jest con Supertest para el bloqueo y el checkout, y un flujo de Playwright que busca, paga y lee el código. `@nestjs/testing` quedó en la versión 11, la misma del servidor.
 
 ## Tiempo
 

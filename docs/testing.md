@@ -1,0 +1,26 @@
+# Pruebas
+
+## Integración
+
+`corepack pnpm test` levanta la aplicación Nest en memoria y habla con PostgreSQL. Hace falta la base local, con migración y semilla.
+
+- Dos dueños piden el mismo asiento libre. Uno recibe 201 y el otro 409. El asiento queda `HELD` y, al liberarlo, vuelve a `AVAILABLE`.
+- El checkout ignora un `totalCop` enviado por el cliente, copia la tarifa adulta, oculta el código mientras el pago no aprueba, confirma, repite la misma clave de idempotencia y descarga un PDF que empieza por `%PDF` y contiene el código.
+
+Medido el 2026-12-12: 2 pruebas, 2 aprobadas.
+
+## Extremo a extremo
+
+`corepack pnpm test:e2e` usa Playwright contra `http://localhost:5173`. Si la tienda no está arriba, el comando levanta `corepack pnpm dev`.
+
+El flujo abre BOG–MDE del 12 de diciembre, elige un asiento libre, calcula el total, paga y comprueba el código, el QR y el botón del PDF.
+
+Medido el 2026-12-12: 1 prueba, 1 aprobada.
+
+## Concurrencia
+
+La carrera de cien solicitudes sigue en `backend/scripts/hold-race.ts`. No forma parte de `pnpm test`.
+
+## CI
+
+El workflow levanta PostgreSQL 17, migra, siembra y corre `pnpm test`. Playwright no corre en CI: necesita la tienda y el navegador.
