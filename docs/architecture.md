@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, el bloqueo, el mapa en vivo, el checkout y el dashboard de ocupación ya están.
+Estado: la búsqueda, el bloqueo, el mapa en vivo, el checkout y el dashboard de ocupación ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 
@@ -46,6 +46,12 @@ El pago simulado corre fuera de la transacción. `POST /api/v1/bookings/:id/conf
 ## Dashboard
 
 `/admin` lista los vuelos de un día en `America/Bogota` con libres, bloqueados, vendidos y recaudo de reservas `CONFIRMED`. `GET /api/v1/admin/flights/:id/metrics` lee un vuelo. Después de un bloqueo, una liberación o una venta, `dashboard.updated` avisa a la sala `admin` con el identificador del vuelo y la pantalla vuelve a leer PostgreSQL. El evento no lleva el código de reserva.
+
+## Entrega
+
+`docker compose up --build` construye la API y la tienda. La API aplica `prisma migrate deploy` y la semilla antes de escuchar. Nginx publica la tienda en el puerto 8080 y reenvía `/api` y `/socket.io` al proceso de Nest. PostgreSQL sigue siendo el único servicio con datos persistentes.
+
+El workflow `.github/workflows/ci.yml` instala con el lockfile y corre `typecheck`, `lint` y `build`. No levanta la base.
 
 ## Alternativa descartada
 

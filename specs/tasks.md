@@ -13,7 +13,7 @@
 - [x] TASK-008 Prueba de concurrencia de 100 contra 1.
 - [x] TASK-009 Checkout, pago simulado y boleto.
 - [x] TASK-010 Dashboard de ocupación.
-- [ ] TASK-011 Docker Compose de la aplicación, CI y documentación de entrega.
+- [x] TASK-011 Docker Compose de la aplicación, CI y documentación de entrega.
 
 ## P1
 

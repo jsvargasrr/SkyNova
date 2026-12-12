@@ -109,6 +109,19 @@ Verificado el 12 de diciembre de 2026:
 - El 11 de diciembre, que no tiene inventario, muestra la pantalla vacía.
 - Al bloquear el 16B, la fila pasó a 52 libres y 1 bloqueado sin recargar. Al liberarlo volvió a 53 y 0.
 
+## Corte 8 — compose, CI y entrega
+
+Fecha: 2026-12-11.
+
+`docker compose up --build` levanta PostgreSQL, la API y la tienda. La API migra y siembra al arrancar. Nginx sirve la tienda en el puerto 8080. El workflow de CI corre typecheck, lint y build.
+
+Verificado:
+
+- Las imágenes `api` y `web` se construyen. La semilla de este arranque creó 0 vuelos nuevos.
+- `http://localhost:8080/api/v1/health` respondió `status: ok`.
+- La búsqueda BOG–MDE del 12 de diciembre devolvió NV2100 y NV2101 a `$189.000`.
+- La tienda en ese puerto entrega el HTML del shell.
+
 ## Siguiente
 
-TASK-011: Docker Compose de la aplicación, CI y documentación de entrega.
+TASK-101: filtros y orden, si se quiere cerrar el resto de HU01. TASK-102 publica el cambio de estado de un vuelo. TASK-103 deja los ADR que faltan.
