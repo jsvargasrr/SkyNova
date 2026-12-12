@@ -93,7 +93,7 @@ Los logs salen en JSON. Cada solicitud, salvo salud y `/api/docs`, deja método,
 
 ## Entrega
 
-`docker compose up --build` construye la API y la tienda. La API aplica `prisma migrate deploy` y la semilla antes de escuchar. Nginx publica la tienda en el puerto 8080 y reenvía `/api` y `/socket.io` al proceso de Nest. PostgreSQL sigue siendo el único servicio con datos persistentes.
+`docker compose up --build` construye la API y la tienda. La API aplica `prisma migrate deploy` y la semilla antes de escuchar. Nginx publica la tienda en el puerto 8080 y reenvía `/api` y `/socket.io` al proceso de Nest. PostgreSQL sigue siendo el único servicio con datos persistentes. El arranque local, las variables y la medición de Compose están en `docs/deployment.md`.
 
 El workflow `.github/workflows/ci.yml` instala con el lockfile, genera el cliente de Prisma, corre `typecheck`, `lint` y `build`, levanta PostgreSQL 17, migra, siembra y ejecuta `pnpm test`. Playwright no entra en ese workflow.
 

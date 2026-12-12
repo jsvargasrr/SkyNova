@@ -147,6 +147,10 @@ El desarrollador pidió continuar. `docs/api.md` quedó escrito a partir de las 
 
 CI falló porque la lista de hoy llegó vacía después de la última salida. La prueba pasó a usar el primer día con vuelos. En local, `corepack pnpm test` quedó en 4 pruebas aprobadas.
 
+## Caso de la documentación de despliegue
+
+El desarrollador pidió continuar. `docs/deployment.md` quedó escrito a partir de Compose, de los Dockerfiles y de lo que respondieron los contenedores que ya estaban arriba. Esas imágenes no se reconstruyeron en este corte.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

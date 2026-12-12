@@ -78,6 +78,8 @@ Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración 
 
 `docs/api.md` describe el contrato HTTP. Medido el 2026-12-12: `/api/docs-json` listó 27 rutas, la búsqueda BOG–MDE devolvió NV2100 y NV2101, el mapa de NV2100 trajo 108 asientos, y el dashboard sin sesión respondió 401.
 
+`docs/deployment.md` describe el arranque local y Compose. Medido el 2026-12-12, sin reconstruir: http://localhost:8080 respondió la tienda, la búsqueda BOG–MDE devolvió NV2100 y NV2101, y `/api/v1/health` respondió `status: ok`. Esas imágenes son anteriores a `/health/ready` y a `/api/docs`.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de corregir la prueba del dashboard: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de corregir la prueba del dashboard: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha. Los cortes de documentación no las volvieron a correr. El detalle está en `docs/testing.md`.

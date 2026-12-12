@@ -391,6 +391,16 @@ La prueba ahora toma el primer día, desde hoy en Bogotá, que tiene vuelos. `58
 
 `corepack pnpm typecheck`, `lint` y `test` terminaron bien. Quedaron 4 pruebas aprobadas. El flujo E2E no se volvió a correr.
 
+## Corte 35 — documentación de despliegue
+
+Fecha: 2026-12-12.
+
+`docs/deployment.md` describe el desarrollo local, Compose, las variables, el healthcheck y CI. El README enlaza ese archivo.
+
+Medido el 2026-12-12, sin reconstruir los contenedores: la tienda en el puerto 8080 respondió HTML, la búsqueda BOG–MDE devolvió NV2100 y NV2101, y `/api/v1/health` respondió `status: ok`. Esas imágenes son de las 02:54 UTC. `/api/v1/health/ready` y `/api/docs` respondieron 404, y la salud todavía traía `X-Powered-By`. El archivo actual de Compose ya pide la ruta de listo. Este corte no corrió `docker compose up --build`.
+
+Las pruebas de integración y el flujo E2E no se volvieron a correr.
+
 ## Siguiente
 
-Escribir `docs/deployment.md`.
+Escribir `docs/roadmap.md`.
