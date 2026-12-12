@@ -123,6 +123,10 @@ El desarrollador pidió continuar. El filtro deja el mismo cuerpo en cada error 
 
 El desarrollador pidió continuar. Las cabeceras protegen las respuestas del API y dejan el HTML a la tienda. En el navegador, el mapa de NV2100 cargó y mostró «En vivo».
 
+## Caso del límite de solicitudes
+
+El desarrollador pidió continuar. El API limita las solicitudes por IP y el inicio de sesión tiene un tope más bajo. En el navegador, `/admin` mostró «Demasiados intentos. Espera un momento.» La búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

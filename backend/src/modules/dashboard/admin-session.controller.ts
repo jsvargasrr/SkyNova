@@ -6,7 +6,9 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
+import { loginLimit, requestWindowMs } from '../../http/throttle';
 import { issueAdminToken, readAdminSettings, sameSecret } from './admin-auth';
 
 const loginSchema = z.object({
@@ -16,6 +18,7 @@ const loginSchema = z.object({
 
 @Controller('admin')
 export class AdminSessionController {
+  @Throttle({ default: { limit: loginLimit, ttl: requestWindowMs } })
   @Post('session')
   login(@Body() body: unknown): { token: string; expiresAt: string } {
     const parsed = loginSchema.safeParse(body);

@@ -33,6 +33,7 @@
 - [x] TASK-114 Salud de la base en `/health/ready`.
 - [x] TASK-115 Respuestas de error con un solo formato.
 - [x] TASK-116 Cabeceras de Helmet en el API.
+- [x] TASK-117 Límite de solicitudes del API.
 
 ## P2
 

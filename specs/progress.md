@@ -327,6 +327,16 @@ En el navegador, BOG–MDE del 12 de diciembre mostró NV2100 y NV2101. El mapa 
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba de salud comprueba `nosniff`, `SAMEORIGIN` y la ausencia de `X-Powered-By`.
 
+## Corte 29 — límite de solicitudes
+
+Fecha: 2026-12-12.
+
+Cada dirección IP puede hacer 600 solicitudes HTTP en 60 segundos. `POST /api/v1/admin/session` tiene su propio tope de 8 en la misma ventana. `/api/v1/health` y `/api/v1/health/ready` no entran en el conteo, para que el healthcheck de Compose no reciba 429. Un 429 responde `Too Many Requests` en `error` y en `message`. El conteo usa la dirección del socket. No se lee `X-Forwarded-For`. Detrás del proxy de Vite o de nginx, los navegadores locales comparten un solo cupo. El almacenamiento es en memoria y vale para un proceso. Los eventos de Socket.IO no pasan por este límite. Las solicitudes HTTP de sondeo de Socket.IO sí cuentan en el cupo de 600. El tope queda por encima de las 100 solicitudes de la carrera de bloqueo.
+
+En el navegador, `/admin` mostró «Demasiados intentos. Espera un momento.» al enviar el formulario mientras el cupo de inicio de sesión ya estaba agotado. Esa prueba deja el inicio de sesión de esta máquina limitado durante un minuto. BOG–MDE del 12 de diciembre siguió mostrando NV2100 y NV2101. El mapa de NV2100 cargó y mostró «En vivo». `/api/v1/health`, `/api/v1/health/ready` y la búsqueda respondieron 200.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. Al final de la prueba del dashboard, varios inicios con contraseña incorrecta terminan en 429 con el sobre de error, y `/health` sigue en 200.
+
 ## Siguiente
 
-Limitar las solicitudes del API.
+Agregar un identificador de correlación a las solicitudes.

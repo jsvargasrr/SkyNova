@@ -23,6 +23,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | RDY  | Salud de la base         | P1        | Health             | `GET /api/v1/health/ready`                  | —                                            | Integración                | Lista          |
 | ERR  | Sobre de error           | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
 | SEC  | Helmet                   | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
+| LIM  | Límite de solicitudes    | P1        | HTTP               | `POST /api/v1/admin/session`                | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

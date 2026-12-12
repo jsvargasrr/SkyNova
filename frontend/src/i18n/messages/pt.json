@@ -237,6 +237,7 @@
     "signingIn": "Entrando…",
     "logout": "Sair",
     "denied": "Usuário ou senha incorretos.",
+    "limited": "Muitas tentativas. Espere um momento.",
     "unconfigured": "O acesso do painel não está configurado.",
     "chartsTitle": "Gráficos",
     "occupancy": "Ocupação",

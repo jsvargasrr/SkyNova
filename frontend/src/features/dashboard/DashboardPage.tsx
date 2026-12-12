@@ -292,7 +292,9 @@ export function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
       setNotice(
         error instanceof DashboardRequestError && error.status === 503
           ? t('occupancy.unconfigured')
-          : t('occupancy.denied'),
+          : error instanceof DashboardRequestError && error.status === 429
+            ? t('occupancy.limited')
+            : t('occupancy.denied'),
       );
     } finally {
       setBusy(false);

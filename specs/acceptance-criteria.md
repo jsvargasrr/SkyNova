@@ -68,6 +68,8 @@ Los errores HTTP comparten el mismo cuerpo. Medido el 2026-12-12: origen y desti
 
 Helmet deja `nosniff` y `SAMEORIGIN` en las respuestas del API. Medido el 2026-12-12: el mapa de NV2100 cargó y mostró «En vivo».
 
+El API limita las solicitudes por IP. Medido el 2026-12-12: el noveno inicio de sesión con contraseña incorrecta respondió 429 con `Too Many Requests`. `/admin` mostró «Demasiados intentos. Espera un momento.» La búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando. `/health` y `/health/ready` respondieron 200.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de Helmet: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después del límite de solicitudes: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.

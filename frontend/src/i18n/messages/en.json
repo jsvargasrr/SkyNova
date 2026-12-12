@@ -237,6 +237,7 @@
     "signingIn": "Signing in…",
     "logout": "Sign out",
     "denied": "The user or password is wrong.",
+    "limited": "Too many attempts. Wait a moment.",
     "unconfigured": "Dashboard access is not configured.",
     "chartsTitle": "Charts",
     "occupancy": "Occupancy",

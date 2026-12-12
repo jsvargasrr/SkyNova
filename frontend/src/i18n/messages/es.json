@@ -237,6 +237,7 @@
     "signingIn": "Entrando…",
     "logout": "Salir",
     "denied": "Usuario o contraseña incorrectos.",
+    "limited": "Demasiados intentos. Espera un momento.",
     "unconfigured": "El acceso del dashboard no está configurado.",
     "chartsTitle": "Gráficas",
     "occupancy": "Ocupación",

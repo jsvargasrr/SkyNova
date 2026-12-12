@@ -28,6 +28,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
 }
 
 function readMessage(exception: unknown, status: number): string {
+  if (status === 429) return 'Too Many Requests';
   const message = readField(exception, 'message');
   if (typeof message === 'string' && message.length > 0) return message;
   if (Array.isArray(message) && message.every((item) => typeof item === 'string')) {
@@ -37,6 +38,7 @@ function readMessage(exception: unknown, status: number): string {
 }
 
 function readError(exception: unknown, status: number): string {
+  if (status === 429) return 'Too Many Requests';
   const error = readField(exception, 'error');
   if (typeof error === 'string' && error.length > 0) return error;
   return errorName(status);
@@ -59,6 +61,7 @@ function errorName(status: number): string {
   if (status === 401) return 'Unauthorized';
   if (status === 404) return 'Not Found';
   if (status === 409) return 'Conflict';
+  if (status === 429) return 'Too Many Requests';
   if (status === 503) return 'Service Unavailable';
   if (status >= 500) return 'Internal Server Error';
   return 'Error';

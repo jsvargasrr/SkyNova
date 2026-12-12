@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { FlightStatus, PrismaClient, SeatStatus } from '@prisma/client';
 import request from 'supertest';
+import { loginLimit } from '../src/http/throttle';
 import { readAdminSettings } from '../src/modules/dashboard/admin-auth';
 import { createApp } from './create-app';
 
@@ -308,6 +309,26 @@ describe('admin session', () => {
         .set('authorization', `Bearer ${session.body.token}`)
         .send({ seatHoldSeconds: originalSeconds });
     }
+
+    const attempts = [];
+    for (let attempt = 0; attempt < loginLimit; attempt += 1) {
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/admin/session')
+        .send({ username: settings.user, password: 'wrong-password' });
+      attempts.push(response);
+      if (response.status === 429) break;
+    }
+    const limited = attempts.at(-1);
+    expect(limited?.status).toBe(429);
+    expect(limited?.body).toMatchObject({
+      statusCode: 429,
+      error: 'Too Many Requests',
+      message: 'Too Many Requests',
+    });
+    expect(attempts.some((response) => response.status === 401)).toBe(true);
+
+    const health = await request(app.getHttpServer()).get('/api/v1/health');
+    expect(health.status).toBe(200);
   });
 });
 
