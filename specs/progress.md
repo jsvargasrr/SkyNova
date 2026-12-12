@@ -419,6 +419,14 @@ Medido el 2026-12-12 contra el proceso local, con `AI_ENABLED=true` en el archiv
 
 Este corte no cambió el API ni la tienda. Las pruebas de integración y el flujo E2E no se volvieron a correr.
 
+## Corte 38 — pruebas unitarias
+
+Fecha: 2026-12-12.
+
+Jest ahora cubre la lectura de la frase del asistente, la duración del bloqueo, el calendario de Bogotá, la referencia de pago, la sesión del dashboard, el borrador de actividad y el identificador de correlación. Esas pruebas no levantan Nest ni PostgreSQL. `corepack pnpm test` las corre junto con las de integración.
+
+`corepack pnpm typecheck`, `lint` y `test` terminaron bien. Quedaron 10 suites y 20 pruebas aprobadas: 16 unitarias y 4 de integración. El flujo E2E no se volvió a correr.
+
 ## Siguiente
 
-Agregar pruebas unitarias. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.
+Agregar un flujo E2E con dos navegadores. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.

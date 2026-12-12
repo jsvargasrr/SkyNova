@@ -159,6 +159,10 @@ El desarrollador pidió continuar. `docs/roadmap.md` quedó escrito a partir de 
 
 El desarrollador pidió continuar. ADR-007 deja por escrito que el asistente lee el inventario y no llama a un modelo externo. La frase de Bogotá a Medellín devolvió los mismos vuelos de la búsqueda.
 
+## Caso de las pruebas unitarias
+
+El desarrollador pidió continuar. Las reglas de la frase, del bloqueo, del pago, de la sesión y de la correlación quedaron en pruebas que no levantan Nest. `corepack pnpm test` quedó en 20 pruebas aprobadas.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

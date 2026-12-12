@@ -17,7 +17,6 @@ El API tiene salud de la base, un solo sobre de error, Helmet, límite de solici
 Esto todavía no está escrito o no se volvió a medir:
 
 - La estimación de horas del desarrollador en `docs/ia.md`. Esa cifra no se inventa.
-- Más pruebas unitarias, además de las cuatro de integración.
 - Un flujo E2E con dos navegadores sobre el mismo asiento.
 - Un comando `pnpm test:concurrency` que envuelva `backend/scripts/hold-race.ts`.
 - Una matriz de cumplimiento contra el enunciado.
