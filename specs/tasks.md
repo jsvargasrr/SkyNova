@@ -3,8 +3,9 @@
 ## P0
 
 - [x] TASK-001 Crear el monorepo, el shell visual y las specs de fundación.
-- [ ] TASK-002 Modelo Prisma, migración e índices.
-- [ ] TASK-003 Semilla de aeropuertos, aerolíneas y ventana de 90 días.
+- [x] TASK-002 Modelo Prisma, migración e índices.
+- [x] TASK-003 Semilla de aeropuertos, aerolíneas y ventana de vuelos.
+- [x] TASK-003B Catálogos IATA en JSON e i18n es/en/pt de la tienda.
 - [ ] TASK-004 Búsqueda de solo ida.
 - [ ] TASK-005 Home conectada a la búsqueda y tarjetas de vuelo.
 - [ ] TASK-006 Bloqueo atómico de asientos y liberación.

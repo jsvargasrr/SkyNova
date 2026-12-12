@@ -14,7 +14,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "corepack pnpm --filter @skynova/shared build && corepack pnpm --filter @skynova/backend --filter @skynova/frontend typecheck",
-    "db:up": "docker compose up -d postgres"
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "corepack pnpm --filter @skynova/backend db:migrate",
+    "db:seed": "corepack pnpm --filter @skynova/shared build && corepack pnpm --filter @skynova/backend db:seed",
+    "db:generate-flights": "corepack pnpm --filter @skynova/backend db:generate-flights",
+    "db:studio": "corepack pnpm --filter @skynova/backend db:studio"
   },
   "devDependencies": {
     "prettier": "^3.6.2"

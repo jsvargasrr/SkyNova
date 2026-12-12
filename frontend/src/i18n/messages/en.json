@@ -1,0 +1,84 @@
+{
+  "language": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English",
+    "pt": "Português"
+  },
+  "header": {
+    "home": "SkyNova home",
+    "account": "Account",
+    "reservations": "My bookings",
+    "assistant": "Nova AI assistant",
+    "dashboard": "Dashboard",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "menu": {
+    "flights": "Flights",
+    "hotels": "Hotels",
+    "packages": "Packages",
+    "cars": "Cars",
+    "activities": "Activities",
+    "transfers": "Transfers",
+    "assistance": "Assistance",
+    "cruises": "Cruises",
+    "products": "Products"
+  },
+  "home": {
+    "eyebrow": "Flights",
+    "title": "Find your next flight",
+    "subtitle": "Search by city or airport and watch availability while you complete the booking.",
+    "benefits": {
+      "live": {
+        "title": "Live seats",
+        "description": "When someone holds a seat, the map updates for everyone else."
+      },
+      "hold": {
+        "title": "No double booking",
+        "description": "Inventory lives in the database, not in the browser."
+      },
+      "prices": {
+        "title": "Fares in pesos",
+        "description": "Prices are shown and charged in COP."
+      }
+    }
+  },
+  "widget": {
+    "tripType": "Trip type",
+    "oneWay": "One way",
+    "roundTrip": "Round trip · coming soon",
+    "multi": "Multi-city · coming soon",
+    "origin": "Origin",
+    "destination": "Destination",
+    "placeholder": "City or airport",
+    "swap": "Swap origin and destination",
+    "departure": "Departure",
+    "passengers": "Passengers",
+    "oneAdult": "1 adult",
+    "search": "Search",
+    "notice": "Search connects to inventory in the next slice."
+  },
+  "comingSoon": {
+    "kicker": "Coming soon",
+    "back": "Back to flights",
+    "fallbackTitle": "Coming soon",
+    "fallbackDescription": "This section opens in a later slice.",
+    "productDescription": "This product is in the navigation and does not have business logic yet.",
+    "reservations": {
+      "title": "My bookings",
+      "description": "You will look up a booking code here. It is not connected yet."
+    },
+    "assistant": {
+      "title": "Nova AI assistant",
+      "description": "Natural-language search comes after the required purchase flow."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Occupancy monitoring arrives once inventory is live."
+    }
+  },
+  "footer": {
+    "prices": "Prices in Colombian pesos"
+  }
+}

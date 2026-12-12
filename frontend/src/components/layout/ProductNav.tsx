@@ -1,9 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { products } from '@/components/layout/products';
 
 export function ProductNav() {
+  const { t } = useTranslation();
+
   return (
-    <nav className="border-b border-line bg-white" aria-label="Productos">
+    <nav className="border-b border-line bg-white" aria-label={t('menu.products')}>
       <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2">
         {products.map((product) => {
           const Icon = product.icon;
@@ -21,7 +24,7 @@ export function ProductNav() {
                 }
               >
                 <Icon size={16} aria-hidden="true" />
-                {product.label}
+                {t(product.labelKey)}
               </NavLink>
             </li>
           );

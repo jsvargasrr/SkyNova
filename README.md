@@ -28,9 +28,18 @@ PostgreSQL:
 
 ```bash
 corepack pnpm db:up
+cp .env.example backend/.env
+corepack pnpm db:migrate
+corepack pnpm db:seed
 ```
 
-La URL local queda en `.env.example`.
+La semilla cubre 14 días. Para alargar la ventana, hasta 90 días:
+
+```bash
+corepack pnpm db:generate-flights
+```
+
+La URL local queda en `.env.example`. El autocompletado de ciudades y aeropuertos está en `shared/src/data/places`.
 
 ## Qué hay en este corte
 

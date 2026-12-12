@@ -12,6 +12,8 @@ SkyNova es una prueba técnica Full Stack Senior: una OTA de vuelos con bloqueo 
 - Bloqueo de asiento de 480 segundos.
 - Identidad visual propia: `#172554`, `#2563EB`, `#FF6B35`, `#F8FAFC`. Poppins y la composición del widget se toman de `viajes`, sin copiar su estructura Next.js ni sus clientes HTTP.
 - El catálogo de países vive en `shared/src/data/countries.json`.
+- Ciudades y aeropuertos para autocompletar viven en `shared/src/data/places/{es,en,pt}.json`.
+- La interfaz usa i18next con `es`, `en` y `pt`. El idioma por defecto es español.
 
 ## Estructura
 
@@ -29,6 +31,9 @@ corepack pnpm dev
 corepack pnpm typecheck
 corepack pnpm lint
 corepack pnpm db:up
+corepack pnpm db:migrate
+corepack pnpm db:seed
+corepack pnpm db:generate-flights
 ```
 
 ## Definición de terminado

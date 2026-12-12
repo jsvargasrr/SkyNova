@@ -1,0 +1,84 @@
+{
+  "language": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English",
+    "pt": "Português"
+  },
+  "header": {
+    "home": "Início SkyNova",
+    "account": "Conta",
+    "reservations": "Minhas reservas",
+    "assistant": "Assistente Nova AI",
+    "dashboard": "Painel",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
+  },
+  "menu": {
+    "flights": "Voos",
+    "hotels": "Hotéis",
+    "packages": "Pacotes",
+    "cars": "Carros",
+    "activities": "Atividades",
+    "transfers": "Traslados",
+    "assistance": "Assistências",
+    "cruises": "Cruzeiros",
+    "products": "Produtos"
+  },
+  "home": {
+    "eyebrow": "Voos",
+    "title": "Encontre seu próximo voo",
+    "subtitle": "Busque por cidade ou aeroporto e acompanhe a disponibilidade enquanto conclui a reserva.",
+    "benefits": {
+      "live": {
+        "title": "Assentos ao vivo",
+        "description": "Quando alguém bloqueia um assento, o mapa se atualiza para os demais."
+      },
+      "hold": {
+        "title": "Sem reserva duplicada",
+        "description": "O inventário fica no banco de dados, não no navegador."
+      },
+      "prices": {
+        "title": "Tarifas em pesos",
+        "description": "Os preços são exibidos e cobrados em COP."
+      }
+    }
+  },
+  "widget": {
+    "tripType": "Tipo de viagem",
+    "oneWay": "Somente ida",
+    "roundTrip": "Ida e volta · em breve",
+    "multi": "Multidestino · em breve",
+    "origin": "Origem",
+    "destination": "Destino",
+    "placeholder": "Cidade ou aeroporto",
+    "swap": "Trocar origem e destino",
+    "departure": "Saída",
+    "passengers": "Passageiros",
+    "oneAdult": "1 adulto",
+    "search": "Buscar",
+    "notice": "A busca se conecta ao inventário no próximo corte."
+  },
+  "comingSoon": {
+    "kicker": "Em breve",
+    "back": "Voltar para voos",
+    "fallbackTitle": "Em breve",
+    "fallbackDescription": "Esta seção fica disponível em um corte posterior.",
+    "productDescription": "Este produto aparece na navegação e ainda não tem lógica de negócio.",
+    "reservations": {
+      "title": "Minhas reservas",
+      "description": "Aqui você vai consultar um código de reserva. Ainda não está conectado."
+    },
+    "assistant": {
+      "title": "Assistente Nova AI",
+      "description": "A busca em linguagem natural fica depois do fluxo obrigatório de compra."
+    },
+    "dashboard": {
+      "title": "Painel",
+      "description": "O monitoramento de ocupação chega quando o inventário estiver ao vivo."
+    }
+  },
+  "footer": {
+    "prices": "Preços em pesos colombianos"
+  }
+}

@@ -13,9 +13,11 @@
   "dependencies": {
     "@fontsource/poppins": "^5.2.7",
     "@skynova/shared": "workspace:*",
+    "i18next": "^27.2.12",
     "lucide-react": "^0.556.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
+    "react-i18next": "^18.0.3",
     "react-router": "^7.10.1"
   },
   "devDependencies": {

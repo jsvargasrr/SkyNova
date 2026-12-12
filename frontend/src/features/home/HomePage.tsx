@@ -1,36 +1,25 @@
 import { Clock3, ShieldCheck, Wallet } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { SearchWidget } from '@/features/home/SearchWidget';
 
 const benefits = [
-  {
-    title: 'Asientos en vivo',
-    description: 'Cuando alguien bloquea un asiento, el mapa se actualiza para el resto.',
-    icon: Clock3,
-  },
-  {
-    title: 'Sin doble reserva',
-    description: 'El inventario vive en la base de datos, no en el navegador.',
-    icon: ShieldCheck,
-  },
-  {
-    title: 'Tarifas en pesos',
-    description: 'Los precios se muestran y se cobran en COP.',
-    icon: Wallet,
-  },
-];
+  { id: 'live', icon: Clock3 },
+  { id: 'hold', icon: ShieldCheck },
+  { id: 'prices', icon: Wallet },
+] as const;
 
 export function HomePage() {
+  const { t } = useTranslation();
+
   return (
     <main>
       <section className="bg-primary">
         <div className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:pt-10">
-          <p className="text-sm font-medium text-white/70">Vuelos</p>
+          <p className="text-sm font-medium text-white/70">{t('home.eyebrow')}</p>
           <h1 className="mt-1 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Encuentra tu próximo vuelo
+            {t('home.title')}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-white/80 sm:text-base">
-            Busca por ciudad o aeropuerto y mira la disponibilidad mientras completas la reserva.
-          </p>
+          <p className="mt-2 max-w-xl text-sm text-white/80 sm:text-base">{t('home.subtitle')}</p>
           <div className="mt-6">
             <SearchWidget />
           </div>
@@ -41,10 +30,14 @@ export function HomePage() {
         {benefits.map((benefit) => {
           const Icon = benefit.icon;
           return (
-            <article key={benefit.title} className="rounded-3xl border border-line bg-white p-5">
+            <article key={benefit.id} className="rounded-3xl border border-line bg-white p-5">
               <Icon className="text-secondary" size={22} aria-hidden="true" />
-              <h2 className="mt-3 text-base font-semibold">{benefit.title}</h2>
-              <p className="mt-1 text-sm text-muted">{benefit.description}</p>
+              <h2 className="mt-3 text-base font-semibold">
+                {t(`home.benefits.${benefit.id}.title`)}
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {t(`home.benefits.${benefit.id}.description`)}
+              </p>
             </article>
           );
         })}

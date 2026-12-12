@@ -34,3 +34,13 @@ Ninguna corrección del desarrollador registrada todavía. Pendiente.
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.
+
+## Caso del corte de inventario
+
+El desarrollador pidió seguir con el modelo y la semilla, sumar i18n como los JSON `es`/`en`/`pt` de `viajes`, y localizar la URL de IATA para pasarla a JSON.
+
+La URL está en `viajes/src/request/javascripts/airportscities/airportscities.js`. Se descargó con un user agent de navegador porque sin él CloudFront responde 403. El texto `var external_file_AirportsCities = [...]` se convirtió a JSON.
+
+No se copió el catálogo completo de mensajes de Viajes Éxito. Esos archivos traen hoteles, carros y textos de esa marca. SkyNova tiene sus propios `es.json`, `en.json` y `pt.json` para la interfaz que ya existe.
+
+La semilla se ejecutó. La segunda pasada no duplicó vuelos.
