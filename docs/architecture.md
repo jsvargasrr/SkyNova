@@ -1,10 +1,10 @@
 # Arquitectura
 
-Estado: decisión de fundación. El inventario, los sockets y el checkout todavía no existen.
+Estado: la búsqueda, el bloqueo de asientos y el mapa en vivo ya están en inventario. El checkout todavía no existe.
 
 ## Decisión
 
-SkyNova es un monolito modular. Un solo despliegue de NestJS, con límites por dominio, sobre PostgreSQL. La tienda React consume REST y, más adelante, Socket.IO.
+SkyNova es un monolito modular. Un solo despliegue de NestJS, con límites por dominio, sobre PostgreSQL. La tienda React consume REST y Socket.IO.
 
 Se eligió esta forma porque la prueba exige concurrencia correcta y una sustentación de 30 minutos. Varios servicios agregarían red y consistencia eventual antes de tener una reserva que funcione.
 
@@ -31,7 +31,11 @@ Hexagonal queda reservado a inventario, reservas y pagos: puerto de persistencia
 
 ## Concurrencia
 
-El mecanismo todavía no está implementado. La regla ya quedó: un `UPDATE` condicional dentro de una transacción corta, respuesta 409 si no se afecta ninguna fila, y un worker que libera solo el bloqueo vencido que leyó. El detalle se escribe en `docs/concurrency.md` cuando el código exista.
+El bloqueo vive en inventario. El detalle del `UPDATE` condicional, el 409 y el worker está en `docs/concurrency.md`.
+
+## Tiempo real
+
+Socket.IO comparte el proceso de Nest. Al abrir el mapa, el cliente entra a la sala `flight:{flightId}`. Después del commit, `seat.held`, `seat.released` y `seat.expired` se emiten a esa sala sin el identificador del bloqueo. El mapa vuelve a leer PostgreSQL. No hay adaptador de Redis.
 
 ## Alternativa descartada
 

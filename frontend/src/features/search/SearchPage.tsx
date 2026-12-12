@@ -60,7 +60,12 @@ export function SearchPage() {
       </section>
 
       {valid && state.status === 'ready' ? (
-        <FlightBoard key={requestKey} result={state.result} queried={{ origin, destination }} />
+        <FlightBoard
+          key={requestKey}
+          result={state.result}
+          queried={{ origin, destination }}
+          seatedCount={(adults ?? 0) + (children ?? 0)}
+        />
       ) : (
         <section className="mx-auto max-w-7xl px-4 py-8">
           {!hasParams ? <p className="text-sm text-muted">{t('results.prompt')}</p> : null}

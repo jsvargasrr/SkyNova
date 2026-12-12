@@ -134,6 +134,22 @@
       "SOLD_OUT": "Sold out"
     }
   },
+  "seats": {
+    "title": "Choose your seats",
+    "need_one": "Choose {{count}} seat. The hold lasts 8 minutes.",
+    "need_other": "Choose {{count}} seats. The hold lasts 8 minutes.",
+    "remaining": "Time left {{time}}",
+    "expired": "The hold expired. The seats are free again.",
+    "unavailable": "That seat is no longer available.",
+    "error": "The seat operation could not be completed.",
+    "loading": "Loading seats…",
+    "close": "Close",
+    "live": "Live",
+    "exit": "emergency exit",
+    "progress": "{{held}} of {{count}} held",
+    "release": "Release seats",
+    "ready": "Seats are held. Payment is confirmed in the next step."
+  },
   "comingSoon": {
     "kicker": "Coming soon",
     "back": "Back to flights",

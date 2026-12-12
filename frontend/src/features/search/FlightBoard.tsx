@@ -14,14 +14,17 @@ import {
   type OfferFilters,
   type SortKey,
 } from '@/features/search/apply-filters';
+import { SeatPanel } from '@/features/holds/SeatPanel';
 import { formatClock, formatCop, formatTravelDate } from '@/features/search/format';
 
 export function FlightBoard({
   result,
   queried,
+  seatedCount,
 }: {
   result: FlightSearchResult;
   queried: { origin: string; destination: string };
+  seatedCount: number;
 }) {
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = useState<OfferFilters>(() => initialFilters(result.offers));
@@ -35,6 +38,7 @@ export function FlightBoard({
   );
   const airlines = cheapestByAirline(result.offers);
   const city = result.destination?.city ?? queried.destination;
+  const selected = result.offers.find((offer) => offer.id === selectedId) ?? null;
 
   return (
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -47,6 +51,15 @@ export function FlightBoard({
       />
       <section>
         <h1 className="text-xl font-semibold">{t('results.choose', { city })}</h1>
+        {selected ? (
+          <SeatPanel
+            key={selected.id}
+            flightId={selected.id}
+            flightNumber={selected.flightNumber}
+            seatedCount={seatedCount}
+            onClose={() => setSelectedId(null)}
+          />
+        ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
           {(
             [

@@ -19,3 +19,10 @@ export interface DomainEvent<TPayload> {
   version: number;
   payload: TPayload;
 }
+
+export interface SeatChangedPayload {
+  flightId: string;
+  seatNumber: string;
+  status: 'HELD' | 'AVAILABLE';
+  version: number;
+}

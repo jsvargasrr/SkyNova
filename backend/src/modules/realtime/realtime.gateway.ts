@@ -1,0 +1,71 @@
+import { Logger } from '@nestjs/common';
+import {
+  ConnectedSocket,
+  MessageBody,
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
+} from '@nestjs/websockets';
+import {
+  RealtimeEventType,
+  SeatStatus,
+  type DomainEvent,
+  type SeatChangedPayload,
+} from '@skynova/shared';
+import type { Server, Socket } from 'socket.io';
+import { z } from 'zod';
+
+const joinSchema = z.object({ flightId: z.string().uuid() });
+const seatPayload = z.object({
+  flightId: z.string().uuid(),
+  seatNumber: z.string(),
+});
+
+@WebSocketGateway()
+export class RealtimeGateway {
+  private readonly logger = new Logger(RealtimeGateway.name);
+
+  @WebSocketServer()
+  private server?: Server;
+
+  @SubscribeMessage('flight.join')
+  join(@ConnectedSocket() client: Socket, @MessageBody() body: unknown): void {
+    const parsed = joinSchema.safeParse(body);
+    if (!parsed.success) return;
+    void client.join(flightRoom(parsed.data.flightId));
+    this.logger.log(`join ${parsed.data.flightId}`);
+  }
+
+  @SubscribeMessage('flight.leave')
+  leave(@ConnectedSocket() client: Socket, @MessageBody() body: unknown): void {
+    const parsed = joinSchema.safeParse(body);
+    if (!parsed.success) return;
+    void client.leave(flightRoom(parsed.data.flightId));
+  }
+
+  broadcast(event: DomainEvent<unknown>): void {
+    const payload = seatChange(event);
+    if (!payload || !this.server) return;
+    this.server.to(flightRoom(payload.flightId)).emit(event.eventType, payload);
+  }
+}
+
+function flightRoom(flightId: string): string {
+  return `flight:${flightId}`;
+}
+
+function seatChange(event: DomainEvent<unknown>): SeatChangedPayload | null {
+  const status = publicStatus(event.eventType);
+  if (!status) return null;
+  const parsed = seatPayload.safeParse(event.payload);
+  if (!parsed.success) return null;
+  return { ...parsed.data, status, version: event.version };
+}
+
+function publicStatus(eventType: RealtimeEventType): SeatChangedPayload['status'] | null {
+  if (eventType === RealtimeEventType.SeatHeld) return SeatStatus.Held;
+  if (eventType === RealtimeEventType.SeatReleased || eventType === RealtimeEventType.SeatExpired) {
+    return SeatStatus.Available;
+  }
+  return null;
+}

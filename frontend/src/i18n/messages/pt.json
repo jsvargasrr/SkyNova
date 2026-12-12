@@ -134,6 +134,22 @@
       "SOLD_OUT": "Esgotado"
     }
   },
+  "seats": {
+    "title": "Escolha seus assentos",
+    "need_one": "Escolha {{count}} assento. O bloqueio dura 8 minutos.",
+    "need_other": "Escolha {{count}} assentos. O bloqueio dura 8 minutos.",
+    "remaining": "Tempo restante {{time}}",
+    "expired": "O bloqueio venceu. Os assentos ficaram livres.",
+    "unavailable": "Esse assento não está mais disponível.",
+    "error": "Não foi possível concluir a operação do assento.",
+    "loading": "Carregando assentos…",
+    "close": "Fechar",
+    "live": "Ao vivo",
+    "exit": "saída de emergência",
+    "progress": "{{held}} de {{count}} bloqueados",
+    "release": "Liberar assentos",
+    "ready": "Assentos bloqueados. O pagamento é confirmado no próximo passo."
+  },
   "comingSoon": {
     "kicker": "Em breve",
     "back": "Voltar para voos",

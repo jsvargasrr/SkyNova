@@ -43,6 +43,35 @@ Verificado:
 - MAD–BOG responde sin ofertas porque Madrid no está en la red.
 - Origen igual a destino responde HTTP 400.
 
+## Corte 3 — bloqueo de asiento
+
+Fecha: 2026-12-11.
+
+Seleccionar un vuelo abre el mapa. El asiento pasa a `HELD` por 8 minutos con un `UPDATE` condicional. Un segundo dueño recibe 409. El mismo dueño puede repetir el bloqueo y puede soltarlo. El worker libera solo el bloqueo vencido que leyó.
+
+Verificado:
+
+- Dos `POST` simultáneos sobre 3B: una respuesta 201 y una 409.
+- 3B y 3C compartieron un bloqueo y quedaron `AVAILABLE` al liberarlo.
+- Un vuelo `CANCELLED` responde 409.
+- Forzar el vencimiento dejó 3B en `AVAILABLE` al siguiente ciclo del worker.
+- En el navegador, NV2100 bloqueó 3A, mostró 7:57 y lo liberó.
+
+Los eventos se publican después del commit. Socket.IO y la prueba de 100 solicitudes siguen abiertos.
+
+## Corte 4 — mapa en vivo
+
+Fecha: 2026-12-11.
+
+Socket.IO comparte el proceso de Nest. Al abrir el mapa, el cliente entra a `flight:{flightId}`. Después del commit se emiten `seat.held`, `seat.released` y `seat.expired` sin el identificador del bloqueo. Cada mapa abierto vuelve a leer PostgreSQL.
+
+Verificado en dos pestañas sobre NV2100:
+
+- Las dos mostraron «En vivo».
+- La segunda vio el 9A ocupado por la primera.
+- Al bloquear el 6A en la segunda, la primera lo deshabilitó sin recargar.
+- Al liberarlo, la primera lo volvió a mostrar libre.
+
 ## Siguiente
 
-TASK-006: bloqueo atómico de asientos y liberación a los 8 minutos.
+TASK-008: prueba de concurrencia de 100 contra 1.
