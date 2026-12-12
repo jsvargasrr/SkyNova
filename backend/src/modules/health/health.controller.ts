@@ -29,10 +29,9 @@ export class HealthController {
     } catch {
       throw new HttpException(
         {
-          status: 'error',
-          service: product.name,
+          message: 'Database is down',
+          error: 'Service Unavailable',
           database: 'down',
-          timestamp,
         },
         HttpStatus.SERVICE_UNAVAILABLE,
       );

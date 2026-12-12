@@ -31,6 +31,7 @@
 - [x] TASK-112 Duración de los bloqueos nuevos.
 - [x] TASK-113 Consulta de reservas y pagos del dashboard.
 - [x] TASK-114 Salud de la base en `/health/ready`.
+- [x] TASK-115 Respuestas de error con un solo formato.
 
 ## P2
 

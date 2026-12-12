@@ -28,6 +28,29 @@ describe('seat hold', () => {
     expect(ready.body.database).toBe('up');
     expect(JSON.stringify(ready.body)).not.toContain('postgresql://');
 
+    const missing = await request(app.getHttpServer()).get('/api/v1/missing');
+    expect(missing.status).toBe(404);
+    expect(missing.body.statusCode).toBe(404);
+    expect(missing.body.error).toBe('Not Found');
+    expect(typeof missing.body.message).toBe('string');
+    expect(missing.body.path).toBe('/api/v1/missing');
+    expect(typeof missing.body.timestamp).toBe('string');
+    expect(missing.body.stack).toBeUndefined();
+
+    const samePlace = await request(app.getHttpServer()).get('/api/v1/flights').query({
+      origin: 'BOG',
+      destination: 'BOG',
+      date: '2026-12-12',
+      adults: '1',
+    });
+    expect(samePlace.status).toBe(400);
+    expect(samePlace.body).toMatchObject({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: 'Invalid flight search',
+    });
+    expect(JSON.stringify(samePlace.body)).not.toContain('postgresql://');
+
     const seat = await prisma.flightSeat.findFirst({
       where: {
         status: SeatStatus.AVAILABLE,

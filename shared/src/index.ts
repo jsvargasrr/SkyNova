@@ -1,6 +1,7 @@
 export * from './constants/product';
 export * from './enums/inventory';
 export * from './contracts/events';
+export * from './contracts/errors';
 export * from './contracts/flights';
 export * from './contracts/holds';
 export * from './contracts/bookings';

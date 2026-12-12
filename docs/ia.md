@@ -115,6 +115,10 @@ El desarrollador pidió el siguiente paso. Las listas leen PostgreSQL y ocultan 
 
 El desarrollador pidió continuar. La ruta de listo consulta PostgreSQL y no publica la URL. En el navegador, `/api/v1/health/ready` mostró `database: up`.
 
+## Caso del sobre de error
+
+El desarrollador pidió continuar. El filtro deja el mismo cuerpo en cada error y no cambia el código HTTP. En el navegador, origen y destino iguales respondieron 400. La búsqueda BOG–MDE siguió mostrando los dos vuelos.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

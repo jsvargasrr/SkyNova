@@ -307,6 +307,16 @@ Medido el 2026-12-12: `/api/v1/health` respondió 200 y `status: ok`. `/api/v1/h
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del bloqueo pide las dos rutas y comprueba que la de listo responde `database: up` sin la cadena de conexión.
 
+## Corte 27 — respuestas de error
+
+Fecha: 2026-12-12.
+
+Un filtro global deja el mismo cuerpo en cualquier error HTTP: `statusCode`, `error`, `message`, `path` y `timestamp`. Un 500 que no es `HttpException` responde «Internal server error» y el log no publica la URL de PostgreSQL. Si la base no responde en `/health/ready`, el 503 añade `database: down`. Las respuestas correctas no cambian de forma.
+
+En el navegador, una búsqueda con el mismo origen y destino respondió 400, `Bad Request` y `Invalid flight search`. Una ruta inexistente respondió 404. BOG–MDE del 12 de diciembre siguió mostrando NV2100 a las 06:40 y NV2101 retrasado a las 16:20, ambos a `$189.000`.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del bloqueo comprueba el 404 y el 400 de origen igual a destino, y que el cuerpo no trae `stack` ni la cadena de conexión.
+
 ## Siguiente
 
-Unificar las respuestas de error del API.
+Agregar Helmet al API.

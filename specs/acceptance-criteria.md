@@ -64,6 +64,8 @@ La duración de los bloqueos nuevos se cambia en `/admin`. Medido el 2026-12-12:
 
 `GET /api/v1/health/ready` comprueba PostgreSQL. Medido el 2026-12-12: la ruta respondió 200 con `database: up`, en el puerto 3000 y a través del proxy de la tienda. El cuerpo no trajo la URL de conexión.
 
+Los errores HTTP comparten el mismo cuerpo. Medido el 2026-12-12: origen y destino iguales respondieron 400 con `Invalid flight search`. Una ruta inexistente respondió 404. La búsqueda BOG–MDE siguió mostrando NV2100 y NV2101.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de la salud de la base: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de las respuestas de error: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
