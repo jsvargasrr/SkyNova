@@ -1,9 +1,11 @@
 import type { FlightSearchResult } from '@skynova/shared';
+import type { Party } from '@/features/home/party';
 
 export interface FlightSearchQuery {
   origin: string;
   destination: string;
   date: string;
+  party: Party;
 }
 
 export async function searchFlights(
@@ -14,7 +16,9 @@ export async function searchFlights(
     origin: query.origin,
     destination: query.destination,
     date: query.date,
-    adults: '1',
+    adults: String(query.party.adults),
+    children: String(query.party.children),
+    infants: String(query.party.infants),
   });
   const response = await fetch(`/api/v1/flights?${params}`, { signal });
   if (!response.ok) {

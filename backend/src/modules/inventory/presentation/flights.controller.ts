@@ -13,13 +13,13 @@ const searchSchema = z
     origin: iata,
     destination: iata,
     date: z.string().refine(isIsoDate),
-    adults: z
-      .string()
-      .optional()
-      .transform((value) => (value === undefined || value === '' ? 1 : Number(value)))
-      .pipe(z.number().int().min(1).max(9)),
+    adults: count(1, 9, 1),
+    children: count(0, 8, 0),
+    infants: count(0, 9, 0),
   })
-  .refine((value) => value.origin !== value.destination);
+  .refine((value) => value.origin !== value.destination)
+  .refine((value) => value.adults + value.children + value.infants <= 9)
+  .refine((value) => value.infants <= value.adults);
 
 @Controller('flights')
 export class FlightsController {
@@ -32,12 +32,22 @@ export class FlightsController {
       destination: firstString(query.destination),
       date: firstString(query.date),
       adults: firstString(query.adults),
+      children: firstString(query.children),
+      infants: firstString(query.infants),
     });
     if (!parsed.success) {
       throw new BadRequestException('Invalid flight search');
     }
     return this.searchFlights.execute(parsed.data);
   }
+}
+
+function count(min: number, max: number, fallback: number) {
+  return z
+    .string()
+    .optional()
+    .transform((value) => (value === undefined || value === '' ? fallback : Number(value)))
+    .pipe(z.number().int().min(min).max(max));
 }
 
 function firstString(value: unknown): string | undefined {

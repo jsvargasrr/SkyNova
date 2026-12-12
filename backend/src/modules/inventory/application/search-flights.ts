@@ -7,6 +7,8 @@ export interface SearchFlightsQuery {
   destination: string;
   date: string;
   adults: number;
+  children: number;
+  infants: number;
 }
 
 @Injectable()

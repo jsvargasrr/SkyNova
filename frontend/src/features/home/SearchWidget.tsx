@@ -1,9 +1,13 @@
-import type { PlaceRecord } from '@skynova/shared';
-import { ArrowLeftRight, Calendar, Search, Users } from 'lucide-react';
+import { defaultSettings, type PlaceRecord } from '@skynova/shared';
+import { ArrowLeftRight, Search } from 'lucide-react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/Button';
+import { addCalendarDays } from '@/features/home/calendar';
+import { DateField } from '@/features/home/DateField';
+import { PassengerField } from '@/features/home/PassengerField';
+import { emptyParty, type Party } from '@/features/home/party';
 import { filterPlaces, loadPlaces, placeLabel } from '@/features/search/place-catalog';
 
 function todayInBogota(): string {
@@ -12,8 +16,10 @@ function todayInBogota(): string {
 
 export function SearchWidget({
   draft,
+  variant = 'home',
 }: {
-  draft?: { origin?: string; destination?: string; date?: string };
+  draft?: { origin?: string; destination?: string; date?: string; party?: Party };
+  variant?: 'home' | 'bar';
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -24,7 +30,10 @@ export function SearchWidget({
   const [originCode, setOriginCode] = useState(draft?.origin ?? '');
   const [destinationCode, setDestinationCode] = useState(draft?.destination ?? '');
   const [departureDate, setDepartureDate] = useState(draft?.date ?? todayInBogota());
+  const [party, setParty] = useState<Party>(draft?.party ?? emptyParty);
   const [error, setError] = useState('');
+  const minDate = todayInBogota();
+  const maxDate = addCalendarDays(minDate, defaultSettings.searchWindowDays);
 
   useEffect(() => {
     let active = true;
@@ -66,26 +75,59 @@ export function SearchWidget({
       origin: originCode,
       destination: destinationCode,
       date: departureDate,
+      adults: String(party.adults),
+      children: String(party.children),
+      infants: String(party.infants),
     });
     navigate(`/buscar?${params.toString()}`);
   }
 
+  const bar = variant === 'bar';
+
   return (
     <form className="rounded-3xl bg-white p-4 text-ink shadow-lg sm:p-5" onSubmit={submit}>
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('widget.tripType')}>
-        <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
-          {t('widget.oneWay')}
-        </span>
-        <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
-          {t('widget.roundTrip')}
-        </span>
-        <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
-          {t('widget.multi')}
-        </span>
-      </div>
+      {bar ? (
+        <div
+          className="mb-3 flex flex-wrap gap-4 text-sm"
+          role="radiogroup"
+          aria-label={t('widget.tripType')}
+        >
+          <label className="flex items-center gap-2 text-muted">
+            <input type="radio" disabled name="trip" />
+            {t('widget.roundTripShort')}
+          </label>
+          <label className="flex items-center gap-2 font-semibold text-primary">
+            <input type="radio" checked readOnly name="trip" className="accent-primary" />
+            {t('widget.oneWay')}
+          </label>
+          <label className="flex items-center gap-2 text-muted">
+            <input type="radio" disabled name="trip" />
+            {t('widget.multiShort')}
+          </label>
+        </div>
+      ) : (
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('widget.tripType')}>
+          <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
+            {t('widget.oneWay')}
+          </span>
+          <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
+            {t('widget.roundTrip')}
+          </span>
+          <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
+            {t('widget.multi')}
+          </span>
+        </div>
+      )}
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr_11rem_9rem_auto] lg:items-end">
+      <div
+        className={
+          bar
+            ? 'grid gap-2 lg:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1.15fr)_9.5rem_8.5rem_12rem_auto] lg:items-end'
+            : 'grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_11rem_13rem_auto] lg:items-end'
+        }
+      >
         <PlaceField
+          compact={bar}
           label={t('widget.origin')}
           placeholder={t('widget.placeholder')}
           text={originText}
@@ -113,6 +155,7 @@ export function SearchWidget({
         </button>
 
         <PlaceField
+          compact={bar}
           label={t('widget.destination')}
           placeholder={t('widget.placeholder')}
           text={destinationText}
@@ -130,31 +173,34 @@ export function SearchWidget({
           }}
         />
 
-        <label className="block text-left">
-          <span className="mb-1 flex items-center gap-1 text-xs font-semibold text-muted">
-            <Calendar size={12} aria-hidden="true" />
-            {t('widget.departure')}
-          </span>
-          <input
-            type="date"
-            value={departureDate}
-            min={todayInBogota()}
-            onChange={(event) => setDepartureDate(event.target.value)}
-            className="w-full rounded-2xl border border-line px-3 py-3 text-sm outline-none focus:border-primary"
-          />
-        </label>
+        <DateField
+          compact={bar}
+          label={t('widget.departure')}
+          value={departureDate}
+          min={minDate}
+          max={maxDate}
+          onChange={setDepartureDate}
+        />
 
-        <div className="block text-left">
-          <span className="mb-1 flex items-center gap-1 text-xs font-semibold text-muted">
-            <Users size={12} aria-hidden="true" />
-            {t('widget.passengers')}
-          </span>
-          <p className="rounded-2xl border border-line px-3 py-3 text-sm">{t('widget.oneAdult')}</p>
-        </div>
+        {bar ? (
+          <label className="block text-left">
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
+              {t('widget.return')}
+            </span>
+            <input
+              type="text"
+              disabled
+              value={t('widget.oneWay')}
+              className="w-full rounded-2xl border border-line bg-canvas px-3 py-2 text-sm text-muted"
+            />
+          </label>
+        ) : null}
+
+        <PassengerField compact={bar} party={party} onChange={setParty} />
 
         <Button type="submit" className="h-[46px] w-full lg:w-auto">
           <Search size={16} aria-hidden="true" />
-          {t('widget.search')}
+          {bar ? t('widget.searchFlights') : t('widget.search')}
         </Button>
       </div>
 
@@ -173,6 +219,7 @@ function PlaceField({
   text,
   places,
   catalogFailed,
+  compact = false,
   onTextChange,
   onSelect,
 }: {
@@ -181,6 +228,7 @@ function PlaceField({
   text: string;
   places: PlaceRecord[] | null;
   catalogFailed: boolean;
+  compact?: boolean;
   onTextChange: (value: string) => void;
   onSelect: (place: PlaceRecord) => void;
 }) {
@@ -200,7 +248,11 @@ function PlaceField({
 
   return (
     <label className="relative block text-left">
-      <span className="mb-1 block text-xs font-semibold text-muted">{label}</span>
+      <span
+        className={`mb-1 block text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
+      >
+        {label}
+      </span>
       <input
         value={text}
         role="combobox"
@@ -213,7 +265,7 @@ function PlaceField({
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
-            className="w-full rounded-2xl border border-line px-3 py-3 text-sm outline-none focus:border-primary"
+        className={`w-full rounded-2xl border border-line px-3 text-sm outline-none focus:border-primary ${compact ? 'py-2' : 'py-3'}`}
         onChange={(event) => {
           onTextChange(event.target.value);
           setActive(0);

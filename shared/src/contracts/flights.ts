@@ -30,5 +30,7 @@ export interface FlightSearchResult {
   destination: AirportSummary | null;
   date: string;
   adults: number;
+  children: number;
+  infants: number;
   offers: FlightOffer[];
 }

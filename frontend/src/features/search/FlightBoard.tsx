@@ -1,0 +1,445 @@
+import type { FlightOffer, FlightSearchResult } from '@skynova/shared';
+import type { TFunction } from 'i18next';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/Button';
+import {
+  applyFilters,
+  cheapestByAirline,
+  countPeriod,
+  countStops,
+  initialFilters,
+  toggleValue,
+  type DayPeriod,
+  type OfferFilters,
+  type SortKey,
+} from '@/features/search/apply-filters';
+import { formatClock, formatCop, formatTravelDate } from '@/features/search/format';
+
+export function FlightBoard({
+  result,
+  queried,
+}: {
+  result: FlightSearchResult;
+  queried: { origin: string; destination: string };
+}) {
+  const { t, i18n } = useTranslation();
+  const [filters, setFilters] = useState<OfferFilters>(() => initialFilters(result.offers));
+  const [sort, setSort] = useState<SortKey>('recommended');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const timeZone = result.origin?.timeZone ?? 'America/Bogota';
+  const outside = result.origin === null || result.destination === null;
+  const visible = useMemo(
+    () => applyFilters(result.offers, filters, sort, timeZone),
+    [filters, result.offers, sort, timeZone],
+  );
+  const airlines = cheapestByAirline(result.offers);
+  const city = result.destination?.city ?? queried.destination;
+
+  return (
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <FlightFilters
+        offers={result.offers}
+        filters={filters}
+        timeZone={timeZone}
+        onChange={setFilters}
+        onClear={() => setFilters(initialFilters(result.offers))}
+      />
+      <section>
+        <h1 className="text-xl font-semibold">{t('results.choose', { city })}</h1>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {(
+            [
+              ['recommended', 'results.sortRecommended'],
+              ['price', 'results.sortCheap'],
+              ['direct', 'results.sortDirect'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setSort(key)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                sort === key ? 'bg-primary text-white' : 'border border-line bg-white text-ink'
+              }`}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+
+        {airlines.length > 0 ? (
+          <div className="mt-4">
+            <p className="text-sm font-semibold">{t('results.pricesByAirline')}</p>
+            <div className="mt-2 flex gap-2 overflow-x-auto">
+              {airlines.map((airline) => {
+                const active = filters.airlines.includes(airline.code);
+                return (
+                  <button
+                    key={airline.code}
+                    type="button"
+                    onClick={() =>
+                      setFilters((current) => ({
+                        ...current,
+                        airlines: toggleValue(current.airlines, airline.code),
+                      }))
+                    }
+                    className={`min-w-36 rounded-2xl border px-3 py-2 text-left ${
+                      active ? 'border-primary bg-primary/5' : 'border-line bg-white'
+                    }`}
+                  >
+                    <p className="text-sm font-semibold">{airline.name}</p>
+                    <p className="text-sm text-primary">
+                      {formatCop(airline.amountCop, i18n.language)}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {outside ? (
+          <p className="mt-6 text-sm text-muted" role="status">
+            {t('results.outside')}
+          </p>
+        ) : null}
+        {!outside && result.offers.length === 0 ? (
+          <p className="mt-6 text-sm text-muted" role="status">
+            {t('results.empty')}
+          </p>
+        ) : null}
+        {!outside && result.offers.length > 0 && visible.length === 0 ? (
+          <p className="mt-6 text-sm text-muted" role="status">
+            {t('results.noFilterMatches')}
+          </p>
+        ) : null}
+
+        <ul className="mt-4 space-y-3">
+          {visible.map((offer) => (
+            <li key={offer.id}>
+              <FlightCard
+                offer={offer}
+                result={result}
+                selected={selectedId === offer.id}
+                onSelect={() => setSelectedId(offer.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function FlightFilters({
+  offers,
+  filters,
+  timeZone,
+  onChange,
+  onClear,
+}: {
+  offers: FlightOffer[];
+  filters: OfferFilters;
+  timeZone: string;
+  onChange: (filters: OfferFilters) => void;
+  onClear: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const priceSpan = filters.priceMax > filters.priceMin;
+  const durationSpan = filters.durationMax > filters.durationMin;
+  const airlineCounts = new Map<string, number>();
+  for (const offer of offers) {
+    airlineCounts.set(offer.airline.code, (airlineCounts.get(offer.airline.code) ?? 0) + 1);
+  }
+
+  return (
+    <aside className="h-fit rounded-3xl border border-line bg-white p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-semibold">{t('results.filters')}</h2>
+        <button type="button" className="text-xs font-semibold text-primary" onClick={onClear}>
+          {t('results.clear')}
+        </button>
+      </div>
+
+      <FilterGroup title={t('results.stops')}>
+        <CheckRow
+          label={t('results.direct')}
+          count={countStops(offers, 0)}
+          checked={filters.stops.includes(0)}
+          onChange={() => onChange({ ...filters, stops: toggleValue(filters.stops, 0) })}
+        />
+        <CheckRow
+          label={t('results.oneStop')}
+          count={countStops(offers, 1)}
+          checked={filters.stops.includes(1)}
+          onChange={() => onChange({ ...filters, stops: toggleValue(filters.stops, 1) })}
+        />
+        <CheckRow
+          label={t('results.twoStops')}
+          count={countStops(offers, 2)}
+          checked={filters.stops.includes(2)}
+          onChange={() => onChange({ ...filters, stops: toggleValue(filters.stops, 2) })}
+        />
+      </FilterGroup>
+
+      <FilterGroup title={t('results.price')}>
+        <p className="text-xs text-muted">
+          {formatCop(filters.priceMin, i18n.language)} –{' '}
+          {formatCop(filters.priceMax, i18n.language)}
+        </p>
+        {priceSpan ? (
+          <div className="mt-2 space-y-2">
+            <Range
+              label={t('results.minimum')}
+              min={Math.min(...offers.map((offer) => offer.amountCop))}
+              max={Math.max(...offers.map((offer) => offer.amountCop))}
+              value={filters.priceMin}
+              onChange={(priceMin) =>
+                onChange({ ...filters, priceMin: Math.min(priceMin, filters.priceMax) })
+              }
+            />
+            <Range
+              label={t('results.maximum')}
+              min={Math.min(...offers.map((offer) => offer.amountCop))}
+              max={Math.max(...offers.map((offer) => offer.amountCop))}
+              value={filters.priceMax}
+              onChange={(priceMax) =>
+                onChange({ ...filters, priceMax: Math.max(priceMax, filters.priceMin) })
+              }
+            />
+          </div>
+        ) : null}
+      </FilterGroup>
+
+      <FilterGroup title={t('results.schedule')}>
+        <CheckRow
+          label={t('results.morning')}
+          count={countPeriod(offers, 'morning', timeZone)}
+          checked={filters.periods.includes('morning')}
+          onChange={() =>
+            onChange({
+              ...filters,
+              periods: toggleValue(filters.periods, 'morning' satisfies DayPeriod),
+            })
+          }
+        />
+        <CheckRow
+          label={t('results.afternoon')}
+          count={countPeriod(offers, 'afternoon', timeZone)}
+          checked={filters.periods.includes('afternoon')}
+          onChange={() =>
+            onChange({
+              ...filters,
+              periods: toggleValue(filters.periods, 'afternoon' satisfies DayPeriod),
+            })
+          }
+        />
+      </FilterGroup>
+
+      <FilterGroup title={t('results.airline')}>
+        {[...airlineCounts.entries()].map(([code, count]) => {
+          const name = offers.find((offer) => offer.airline.code === code)?.airline.name ?? code;
+          return (
+            <CheckRow
+              key={code}
+              label={name}
+              count={count}
+              checked={filters.airlines.includes(code)}
+              onChange={() =>
+                onChange({ ...filters, airlines: toggleValue(filters.airlines, code) })
+              }
+            />
+          );
+        })}
+      </FilterGroup>
+
+      <FilterGroup title={t('results.durationTitle')}>
+        <p className="text-xs text-muted">
+          {durationText(filters.durationMin, t)}
+          {' – '}
+          {durationText(filters.durationMax, t)}
+        </p>
+        {durationSpan ? (
+          <div className="mt-2 space-y-2">
+            <Range
+              label={t('results.minimum')}
+              min={Math.min(...offers.map((offer) => offer.durationMinutes))}
+              max={Math.max(...offers.map((offer) => offer.durationMinutes))}
+              value={filters.durationMin}
+              onChange={(durationMin) =>
+                onChange({ ...filters, durationMin: Math.min(durationMin, filters.durationMax) })
+              }
+            />
+            <Range
+              label={t('results.maximum')}
+              min={Math.min(...offers.map((offer) => offer.durationMinutes))}
+              max={Math.max(...offers.map((offer) => offer.durationMinutes))}
+              value={filters.durationMax}
+              onChange={(durationMax) =>
+                onChange({ ...filters, durationMax: Math.max(durationMax, filters.durationMin) })
+              }
+            />
+          </div>
+        ) : null}
+      </FilterGroup>
+    </aside>
+  );
+}
+
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="border-t border-line py-3">
+      <h3 className="mb-2 text-sm font-semibold">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function CheckRow({
+  label,
+  count,
+  checked,
+  onChange,
+}: {
+  label: string;
+  count: number;
+  checked: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label className="flex items-center justify-between gap-2 py-1 text-sm">
+      <span className="flex items-center gap-2">
+        <input type="checkbox" checked={checked} onChange={onChange} className="accent-primary" />
+        {label}
+      </span>
+      <span className="min-w-8 rounded-md border border-line px-1 text-center text-xs">
+        {count}
+      </span>
+    </label>
+  );
+}
+
+function Range({
+  label,
+  min,
+  max,
+  value,
+  onChange,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <label className="block text-xs text-muted">
+      {label}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="mt-1 w-full accent-primary"
+      />
+    </label>
+  );
+}
+
+function durationText(total: number, t: TFunction): string {
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  return hours === 0
+    ? t('results.minutes', { count: minutes })
+    : t('results.duration', { hours, minutes });
+}
+
+function FlightCard({
+  offer,
+  result,
+  selected,
+  onSelect,
+}: {
+  offer: FlightOffer;
+  result: FlightSearchResult;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const origin = result.origin;
+  const destination = result.destination;
+  if (!origin || !destination) return null;
+  const duration = durationText(offer.durationMinutes, t);
+
+  return (
+    <article
+      className={`rounded-2xl border bg-white p-4 ${selected ? 'border-primary' : 'border-line'}`}
+    >
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+        <span className="rounded-md bg-canvas px-2 py-1 font-semibold text-ink">
+          {t('results.outbound')}
+        </span>
+        <span>{formatTravelDate(result.date, i18n.language)}</span>
+        <span className="font-medium text-ink">{origin.city}</span>
+        <span className="font-medium text-ink">{destination.city}</span>
+      </div>
+      <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-center">
+        <div className="lg:w-36">
+          <p className="text-sm font-semibold">{offer.airline.name}</p>
+          <p className="text-xs text-muted">{offer.flightNumber}</p>
+          {offer.status !== 'SCHEDULED' ? (
+            <p
+              className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(offer.status)}`}
+            >
+              {t(`results.status.${offer.status}`)}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div>
+            <p className="text-lg font-bold">
+              {formatClock(offer.departureAt, origin.timeZone, i18n.language)}
+            </p>
+            <p className="text-xs text-muted">{origin.iataCode}</p>
+          </div>
+          <div className="min-w-24 flex-1 text-center text-xs text-muted">
+            <p>{duration}</p>
+            <div className="my-1 border-t border-dashed border-line" />
+            <p>{offer.stops === 0 ? t('results.direct') : t('results.oneStop')}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-lg font-bold">
+              {formatClock(offer.arrivalAt, destination.timeZone, i18n.language)}
+            </p>
+            <p className="text-xs text-muted">{destination.iataCode}</p>
+          </div>
+        </div>
+        <p className="text-xs text-muted">{t('results.baggage', { count: offer.baggagePieces })}</p>
+        <div className="lg:w-40 lg:text-right">
+          <p className="text-xl font-bold text-ink">{formatCop(offer.amountCop, i18n.language)}</p>
+          <p className="text-xs text-muted">{t('results.perAdult')}</p>
+          <p className="text-xs text-muted">
+            {t('results.seats', { count: offer.availableSeats })}
+          </p>
+          <Button
+            variant="primary"
+            className="mt-2 w-full"
+            disabled={!offer.selectable}
+            onClick={onSelect}
+          >
+            {offer.selectable ? t('results.select') : t('results.unavailable')}
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function statusClass(status: FlightOffer['status']): string {
+  if (status === 'DELAYED') return 'bg-warning/20 text-ink';
+  if (status === 'CANCELLED') return 'bg-danger/10 text-danger';
+  if (status === 'SOLD_OUT') return 'bg-canvas text-muted';
+  return 'bg-success/10 text-success';
+}

@@ -28,6 +28,8 @@ export class PrismaFlightSearchRepository extends FlightSearchRepository {
       destination: destination ? toAirport(destination) : null,
       date: query.date,
       adults: query.adults,
+      children: query.children,
+      infants: query.infants,
       offers: [],
     };
 
@@ -79,7 +81,8 @@ export class PrismaFlightSearchRepository extends FlightSearchRepository {
         baggagePieces: fare.baggagePieces,
         amountCop: fare.amountCop,
         selectable:
-          (flight.status === 'SCHEDULED' || flight.status === 'DELAYED') && seats >= query.adults,
+          (flight.status === 'SCHEDULED' || flight.status === 'DELAYED') &&
+          seats >= query.adults + query.children,
       };
       return [offer];
     });
