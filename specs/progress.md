@@ -349,6 +349,18 @@ En el navegador, BOG–MDE del 12 de diciembre mostró NV2100 y NV2101. El mapa 
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba de salud comprueba el UUID generado, el valor reutilizado, el valor inválido reemplazado y que el 404 lleva el mismo identificador. El 429 del dashboard también lleva ese identificador.
 
+## Corte 31 — documentación del API
+
+Fecha: 2026-12-12.
+
+`/api/docs` sirve Swagger UI y `/api/docs-json` sirve el documento OpenAPI 3.0.3. El documento lista las rutas de `/api/v1`: salud, vuelos, bloqueos, reservas, pagos, asistente y dashboard. Las rutas del dashboard piden el token Bearer. El sobre de error aparece como esquema `ApiError`. El proxy de Vite y el de nginx reenvían `/api/`, así que la misma página abre en el puerto de la tienda.
+
+Medido el 2026-12-12: `/api/docs` respondió 200 con el título `SkyNova API`. `/api/docs-json` respondió 200, OpenAPI 3.0.3, con `/api/v1/flights` y `/api/v1/admin/session`. El CSS de Swagger respondió 200. El proxy de Vite también respondió 200 en las dos rutas.
+
+En el navegador, `http://localhost:5173/api/docs` mostró Health, Flights, Bookings, Payments, Assistant y Admin. Al ejecutar `GET /api/v1/health` desde la página, la respuesta fue 200 con `status: ok`. Después, BOG–MDE del 12 de diciembre siguió mostrando NV2100 y NV2101.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba de salud pide `/api/docs` y `/api/docs-json`, y comprueba el título, OpenAPI, las rutas de salud, vuelos e inicio de sesión, y la cabecera de correlación.
+
 ## Siguiente
 
-Publicar la documentación del API en `/api/docs`.
+Escribir logs estructurados con Pino.

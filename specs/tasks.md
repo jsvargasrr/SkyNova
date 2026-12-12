@@ -35,6 +35,7 @@
 - [x] TASK-116 Cabeceras de Helmet en el API.
 - [x] TASK-117 Límite de solicitudes del API.
 - [x] TASK-118 Identificador de correlación en las respuestas.
+- [x] TASK-119 Documentación del API en `/api/docs`.
 
 ## P2
 

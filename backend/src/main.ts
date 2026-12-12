@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { loadEnv } from './config/env';
+import { useApiDocs } from './http/api-docs';
 import { useCorrelationId } from './http/correlation';
 import { useSecurityHeaders } from './http/security-headers';
 import { CorsIoAdapter } from './modules/realtime/cors-io.adapter';
@@ -18,6 +19,7 @@ async function bootstrap(): Promise<void> {
     credentials: true,
     exposedHeaders: ['x-correlation-id'],
   });
+  useApiDocs(app);
   await app.listen(env.PORT);
 }
 

@@ -72,6 +72,8 @@ El API limita las solicitudes por IP. Medido el 2026-12-12: el noveno inicio de 
 
 Cada respuesta HTTP lleva `x-correlation-id`. Medido el 2026-12-12: `/health` devolvió un UUID, `demo-trace-01` se reutilizó y `bad id` se reemplazó. El 404 trajo el mismo `correlationId` que la cabecera. La búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
 
+`/api/docs` publica la documentación del API. Medido el 2026-12-12: la página mostró las secciones Health, Flights, Bookings, Payments, Assistant y Admin. Ejecutar `GET /api/v1/health` respondió 200 con `status: ok`. La búsqueda BOG–MDE siguió mostrando NV2100 y NV2101.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después del identificador de correlación: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de la documentación del API: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.

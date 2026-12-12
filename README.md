@@ -43,8 +43,9 @@ corepack pnpm test:e2e
 - Tienda: http://localhost:5173
 - Salud del API: http://localhost:3000/api/v1/health
 - Salud de la base: http://localhost:3000/api/v1/health/ready
+- Documentación del API: http://localhost:3000/api/docs
 
-Un error HTTP responde con `statusCode`, `error`, `message`, `path`, `timestamp` y `correlationId`. El código de estado no cambia. Helmet agrega `nosniff` y `SAMEORIGIN` a las respuestas del API. Cada IP puede hacer 600 solicitudes en 60 segundos. El inicio de sesión del dashboard se detiene a las 8. Las rutas de salud no entran en ese conteo. Cada respuesta lleva `x-correlation-id`.
+Un error HTTP responde con `statusCode`, `error`, `message`, `path`, `timestamp` y `correlationId`. El código de estado no cambia. Helmet agrega `nosniff` y `SAMEORIGIN` a las respuestas del API. Cada IP puede hacer 600 solicitudes en 60 segundos. El inicio de sesión del dashboard se detiene a las 8. Las rutas de salud no entran en ese conteo. Cada respuesta lleva `x-correlation-id`. `/api/docs` muestra las rutas. El JSON de OpenAPI está en `/api/docs-json`.
 
 La semilla cubre 14 días desde hoy en `America/Bogota` y omite salidas que ya pasaron. El API mantiene después una ventana de 90 días futuros, más el último día que el calendario permite elegir. `corepack pnpm db:generate-flights` hace esa extensión a pedido.
 

@@ -74,6 +74,21 @@ describe('seat hold', () => {
     });
     expect(JSON.stringify(samePlace.body)).not.toContain('postgresql://');
 
+    const docs = await request(app.getHttpServer()).get('/api/docs');
+    expect(docs.status).toBe(200);
+    expect(docs.headers['content-type']).toMatch(/html/);
+    expect(docs.text).toContain('SkyNova API');
+
+    const spec = await request(app.getHttpServer()).get('/api/docs-json');
+    expect(spec.status).toBe(200);
+    expect(spec.body.openapi).toBe('3.0.3');
+    expect(spec.body.paths['/api/v1/health']).toBeDefined();
+    expect(spec.body.paths['/api/v1/flights']).toBeDefined();
+    expect(spec.body.paths['/api/v1/admin/session']).toBeDefined();
+    expect(spec.headers['x-correlation-id']).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
+
     const seat = await prisma.flightSeat.findFirst({
       where: {
         status: SeatStatus.AVAILABLE,

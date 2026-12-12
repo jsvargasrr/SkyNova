@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos, las listas de reservas y pagos, la salud de la base, el sobre de error, Helmet, el límite de solicitudes, el identificador de correlación y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
+Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos, las listas de reservas y pagos, la salud de la base, el sobre de error, Helmet, el límite de solicitudes, el identificador de correlación, la documentación en `/api/docs` y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 
@@ -86,6 +86,8 @@ Cada respuesta HTTP lleva `x-correlation-id`. Un valor entrante válido se reuti
 Helmet agrega `nosniff` y `SAMEORIGIN`, y quita `X-Powered-By`. La política de contenido no se envía: el HTML lo sirve la tienda. `Cross-Origin-Resource-Policy` es `cross-origin` para que el navegador lea el JSON desde otro puerto. CORS sigue en `CORS_ORIGIN`.
 
 Cada IP puede hacer 600 solicitudes HTTP en 60 segundos. El inicio de sesión del dashboard tiene un tope de 8 en esa ventana. Las rutas de salud no se cuentan. Un 429 usa el mismo sobre de error, con `Too Many Requests`. El cupo se toma de la dirección del socket. `X-Forwarded-For` no se usa. El conteo vive en memoria de cada proceso. Los eventos de Socket.IO no pasan por este límite.
+
+`/api/docs` muestra Swagger UI. `/api/docs-json` entrega el documento OpenAPI de las rutas bajo `/api/v1`. Las rutas del dashboard quedan marcadas con el esquema Bearer.
 
 ## Entrega
 

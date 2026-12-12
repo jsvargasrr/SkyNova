@@ -131,6 +131,10 @@ El desarrollador pidió continuar. El API limita las solicitudes por IP y el ini
 
 El desarrollador pidió continuar. Cada respuesta HTTP lleva `x-correlation-id` y el sobre de error repite ese valor. En el navegador, la búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
 
+## Caso de la documentación del API
+
+El desarrollador pidió continuar. `/api/docs` publica Swagger UI. En el navegador, la página listó las rutas y `GET /api/v1/health` respondió 200. La búsqueda BOG–MDE siguió mostrando los dos vuelos.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

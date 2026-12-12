@@ -25,6 +25,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | SEC  | Helmet                   | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
 | LIM  | Límite de solicitudes    | P1        | HTTP               | `POST /api/v1/admin/session`                | —                                            | Integración                | Lista          |
 | CID  | Identificador de correlación | P1    | HTTP               | —                                           | —                                            | Integración                | Lista          |
+| DOC  | Documentación del API    | P1        | HTTP               | `GET /api/docs`                             | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 
