@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, el bloqueo, el mapa en vivo, el checkout, el dashboard y el cambio de estado del vuelo ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
+Estado: la búsqueda, el bloqueo, el mapa en vivo, el checkout, el dashboard, el cambio de estado del vuelo y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 
@@ -52,6 +52,10 @@ El pago simulado corre fuera de la transacción. `POST /api/v1/bookings/:id/conf
 `/admin` lista los vuelos de un día en `America/Bogota` con libres, bloqueados, vendidos y recaudo de reservas `CONFIRMED`. `GET /api/v1/admin/flights/:id/metrics` lee un vuelo. Después de un bloqueo, una liberación o una venta, `dashboard.updated` avisa a la sala `admin` con el identificador del vuelo y la pantalla vuelve a leer PostgreSQL. El evento no lleva el código de reserva.
 
 `POST /api/v1/admin/flights/:id/status` acepta `DELAYED` o `CANCELLED`. El retraso solo parte de `SCHEDULED` y suma 40 minutos a la llegada, con un `updateMany` sobre el estado actual para que dos clics no sumen dos veces. La cancelación parte de `SCHEDULED`, `DELAYED` o `SOLD_OUT` y no mueve los horarios. Si el vuelo ya está en ese estado, la respuesta repite las métricas y no publica otro evento. Después de la escritura, `flight.status_changed` lleva solo `{ flightId, status }` a las salas `admin` y `catalog`. La búsqueda abierta vuelve a pedir los vuelos. Un vuelo cancelado no admite un bloqueo nuevo.
+
+## Asistente
+
+`GET /api/v1/assistant` responde si Nova AI está encendido. El valor por defecto de `AI_ENABLED` es apagado. Encendido, `POST /api/v1/assistant/search` lee una frase, resuelve origen y destino contra los aeropuertos operativos de PostgreSQL y llama a la misma búsqueda de vuelos. No hay un modelo externo y el precio no se inventa: sale de `flight_fares`. Una frase que no trae origen, destino y fecha responde 400. Ida y vuelta exige la fecha de regreso. `/asistente` muestra el tablero de resultados cuando el flag está encendido.
 
 ## Entrega
 

@@ -154,6 +154,12 @@ Verificado BOG–MDE, salida 12 de diciembre y regreso 13:
 - El total calculado fue `$378.000`. El pago aprobó el código `5XWDE8`.
 - En PostgreSQL la reserva quedó `CONFIRMED`, con los dos segmentos y los dos asientos `BOOKED`.
 
+## Corte 12 — Nova AI
+
+Fecha: 2026-12-11.
+
+`GET /api/v1/assistant` dice si el asistente está encendido. Con `AI_ENABLED=false`, `/asistente` muestra que está apagado y `POST /api/v1/assistant/search` responde 503. Con el flag en `true`, la frase «Quiero ir de Bogotá a Medellín el 12 de diciembre» se entendió como BOG → MDE el 2026-12-12 y devolvió NV2100 y NV2101, los mismos vuelos de `GET /api/v1/flights`. El precio adulto siguió en `$189.000`. Una frase sin origen, destino y fecha respondió 400. Ida y vuelta con regreso el 13 abrió CJ2110 y CJ2111. El asiento 3A se bloqueó desde ese tablero y se liberó. El flag local quedó otra vez en `false`.
+
 ## Siguiente
 
-TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. Siguen Nova AI, Wompi, QR y PDF.
+TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. Siguen Wompi, QR y PDF.

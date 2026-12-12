@@ -27,6 +27,7 @@ services:
       CORS_ORIGIN: http://localhost:8080
       DATABASE_URL: postgresql://skynova:skynova@postgres:5432/skynova
       SEED_HORIZON_DAYS: 14
+      AI_ENABLED: 'false'
     depends_on:
       postgres:
         condition: service_healthy

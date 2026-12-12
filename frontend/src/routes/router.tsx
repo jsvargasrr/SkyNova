@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { AppShell } from '@/components/layout/AppShell';
+import { AssistantPage } from '@/features/assistant/AssistantPage';
 import { ComingSoonPage } from '@/features/coming-soon/ComingSoonPage';
 import { CheckoutPage } from '@/features/checkout/CheckoutPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
@@ -15,6 +16,7 @@ export const router = createBrowserRouter([
       { path: 'buscar', element: <SearchPage /> },
       { path: 'reservar', element: <CheckoutPage /> },
       { path: 'admin', element: <DashboardPage /> },
+      { path: 'asistente', element: <AssistantPage /> },
       { path: 'proximamente/:product', element: <ComingSoonPage /> },
       { path: ':page', element: <ComingSoonPage /> },
     ],

@@ -219,6 +219,28 @@
       "SOLD_OUT": "Sold out"
     }
   },
+  "assistant": {
+    "title": "Nova AI assistant",
+    "lead": "Describe the trip. SkyNova turns it into a search of the inventory.",
+    "prompt": "Describe the trip",
+    "placeholder": "From Bogotá to Medellín tomorrow",
+    "search": "Search",
+    "searching": "Searching…",
+    "loading": "Loading the assistant…",
+    "unclear": "Origin, destination, and date were not clear. Try a city in the network and a day.",
+    "error": "The assistant could not be reached.",
+    "offKicker": "Off",
+    "off": "The assistant is off. It turns on with AI_ENABLED and, when it is on, reads the same flights from PostgreSQL.",
+    "understood": "Understood {{origin}} → {{destination}}, {{date}}, return {{returnDate}}.",
+    "party": "{{adults}} {{adultLabel}}, {{children}} {{childLabel}}, {{infants}} {{infantLabel}}.",
+    "adultOne": "adult",
+    "adultOther": "adults",
+    "childOne": "child",
+    "childOther": "children",
+    "infantOne": "infant",
+    "infantOther": "infants",
+    "oneWay": "none"
+  },
   "comingSoon": {
     "kicker": "Coming soon",
     "back": "Back to flights",

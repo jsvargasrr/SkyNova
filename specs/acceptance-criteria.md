@@ -4,7 +4,8 @@
 
 - La tienda abre en español, con la paleta de Davivienda y tipografía Poppins.
 - Vuelos es el único producto que muestra el widget.
-- Los otros productos, Mis reservas y el asistente explican que llegan después.
+- Los otros productos y Mis reservas explican que llegan después.
+- Con `AI_ENABLED` apagado, `/asistente` dice que el asistente no está activo.
 - Se puede intercambiar origen y destino.
 - Buscar no inventa vuelos ni precios.
 
@@ -27,3 +28,7 @@ El servidor copia la tarifa de `flight_fares`. El código de 6 caracteres aparec
 ## Concurrencia
 
 100 solicitudes distintas contra el mismo asiento: 1 bloqueo, 99 respuestas 409, 0 respuestas 500, 0 filas duplicadas. Medido el 2026-12-11 sobre el asiento 3D: 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 fila y 1 bloqueo.
+
+## Nova AI
+
+`AI_ENABLED` por defecto es `false`. Apagado, `/asistente` no busca y el POST responde 503. Encendido, la frase se resuelve contra los aeropuertos de PostgreSQL y las ofertas salen de la misma búsqueda. Medido el 2026-12-11: «Quiero ir de Bogotá a Medellín el 12 de diciembre» devolvió NV2100 y NV2101 a `$189.000`. El flag local se dejó otra vez en `false`.

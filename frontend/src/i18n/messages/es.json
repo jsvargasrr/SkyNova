@@ -219,6 +219,28 @@
       "SOLD_OUT": "Agotado"
     }
   },
+  "assistant": {
+    "title": "Asistente Nova AI",
+    "lead": "Escribe el viaje. SkyNova lo convierte en una búsqueda del inventario.",
+    "prompt": "Describe el viaje",
+    "placeholder": "De Bogotá a Medellín mañana",
+    "search": "Buscar",
+    "searching": "Buscando…",
+    "loading": "Cargando el asistente…",
+    "unclear": "No entendí origen, destino y fecha. Prueba con una ciudad de la red y un día.",
+    "error": "No se pudo consultar el asistente.",
+    "offKicker": "Apagado",
+    "off": "El asistente está apagado. Se enciende con AI_ENABLED y, cuando está encendido, lee los mismos vuelos de PostgreSQL.",
+    "understood": "Entendí {{origin}} → {{destination}}, {{date}}, regreso {{returnDate}}.",
+    "party": "{{adults}} {{adultLabel}}, {{children}} {{childLabel}}, {{infants}} {{infantLabel}}.",
+    "adultOne": "adulto",
+    "adultOther": "adultos",
+    "childOne": "niño",
+    "childOther": "niños",
+    "infantOne": "bebé",
+    "infantOther": "bebés",
+    "oneWay": "sin regreso"
+  },
   "comingSoon": {
     "kicker": "Próximamente",
     "back": "Volver a vuelos",

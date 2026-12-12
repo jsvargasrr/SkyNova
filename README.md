@@ -46,7 +46,7 @@ docker compose up --build
 
 ## Qué queda fuera
 
-Multidestino, varias cabinas, Nova AI, Wompi, código QR y PDF. Hoteles y el resto de productos de la barra siguen en próximamente.
+Multidestino, varias cabinas, Wompi, código QR y PDF. Nova AI está en `/asistente` y permanece apagado mientras `AI_ENABLED` sea `false`. Hoteles y el resto de productos de la barra siguen en próximamente.
 
 ## Documentación
 

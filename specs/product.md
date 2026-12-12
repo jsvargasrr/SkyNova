@@ -2,7 +2,7 @@
 
 SkyNova es una OTA de vuelos. La tienda permite buscar, bloquear un asiento y confirmar una reserva con pago simulado. Un dashboard muestra la ocupación en vivo.
 
-La tienda busca solo ida o ida y vuelta, bloquea el asiento, confirma con pago simulado y muestra la ocupación en `/admin`. Hoteles, paquetes, carros, actividades, traslados, asistencias y cruceros se ven en el menú y abren una pantalla de próxima disponibilidad. Mis reservas y el asistente también quedan para después.
+La tienda busca solo ida o ida y vuelta, bloquea el asiento, confirma con pago simulado y muestra la ocupación en `/admin`. El asistente de `/asistente` queda apagado mientras `AI_ENABLED` no sea `true`. Encendido, convierte una frase en la misma búsqueda del inventario. Hoteles, paquetes, carros, actividades, traslados, asistencias y cruceros se ven en el menú y abren una pantalla de próxima disponibilidad. Mis reservas también queda para después.
 
 ## Historias obligatorias
 
@@ -13,4 +13,4 @@ La tienda busca solo ida o ida y vuelta, bloquea el asiento, confirma con pago s
 
 ## Fuera del primer entregable
 
-Multidestino, varias cabinas, Nova AI, Wompi, código QR y PDF.
+Multidestino, varias cabinas, Wompi, código QR y PDF. Nova AI existe detrás de `AI_ENABLED` y el valor por defecto es apagado.
