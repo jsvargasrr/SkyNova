@@ -72,6 +72,19 @@ Verificado en dos pestañas sobre NV2100:
 - Al bloquear el 6A en la segunda, la primera lo deshabilitó sin recargar.
 - Al liberarlo, la primera lo volvió a mostrar libre.
 
+## Corte 5 — cien contra uno
+
+Fecha: 2026-12-11.
+
+Cien dueños distintos pidieron el asiento 3D del vuelo `6d38e507-a38d-43e5-8812-4f4ac9c576c6` al mismo tiempo. Ganó una solicitud. El script está en `backend/scripts/hold-race.ts`.
+
+Verificado:
+
+- 1 respuesta 201 y 99 respuestas 409.
+- 0 respuestas 500.
+- 1 fila en `flight_seats`, en estado `HELD`, y 1 fila en `seat_holds`.
+- La carrera tardó 125 ms. El script liberó el asiento al terminar.
+
 ## Siguiente
 
-TASK-008: prueba de concurrencia de 100 contra 1.
+TASK-009: checkout, pago simulado y boleto.
