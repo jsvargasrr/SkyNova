@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos, las listas de reservas y pagos, la salud de la base, el sobre de error y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
+Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos, las listas de reservas y pagos, la salud de la base, el sobre de error, Helmet y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 
@@ -80,6 +80,8 @@ La semilla deja 14 días para el arranque local. `FlightWindowWorker` llama a `M
 `GET /api/v1/health` responde que el proceso está vivo. `GET /api/v1/health/ready` ejecuta `SELECT 1`. Si PostgreSQL responde, el cuerpo trae `database: up`. Si no, la API responde 503 con el sobre de error y `database: down`. Ninguna de las dos rutas publica la URL de conexión. El healthcheck de Compose pide la ruta de listo.
 
 Cualquier error HTTP sale con `statusCode`, `error`, `message`, `path` y `timestamp`. El código HTTP no cambia. Un fallo interno que no es `HttpException` responde 500 con «Internal server error» y no incluye el stack.
+
+Helmet agrega `nosniff` y `SAMEORIGIN`, y quita `X-Powered-By`. La política de contenido no se envía: el HTML lo sirve la tienda. `Cross-Origin-Resource-Policy` es `cross-origin` para que el navegador lea el JSON desde otro puerto. CORS sigue en `CORS_ORIGIN`.
 
 ## Entrega
 

@@ -22,6 +22,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | LST  | Reservas y pagos         | P1        | Dashboard          | `GET /api/v1/admin/bookings`                | `dashboard.updated`                          | Integración                | Lista          |
 | RDY  | Salud de la base         | P1        | Health             | `GET /api/v1/health/ready`                  | —                                            | Integración                | Lista          |
 | ERR  | Sobre de error           | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
+| SEC  | Helmet                   | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

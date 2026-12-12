@@ -21,6 +21,9 @@ describe('seat hold', () => {
     const live = await request(app.getHttpServer()).get('/api/v1/health');
     expect(live.status).toBe(200);
     expect(live.body.status).toBe('ok');
+    expect(live.headers['x-content-type-options']).toBe('nosniff');
+    expect(live.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(live.headers['x-powered-by']).toBeUndefined();
 
     const ready = await request(app.getHttpServer()).get('/api/v1/health/ready');
     expect(ready.status).toBe(200);

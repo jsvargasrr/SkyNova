@@ -66,6 +66,8 @@ La duración de los bloqueos nuevos se cambia en `/admin`. Medido el 2026-12-12:
 
 Los errores HTTP comparten el mismo cuerpo. Medido el 2026-12-12: origen y destino iguales respondieron 400 con `Invalid flight search`. Una ruta inexistente respondió 404. La búsqueda BOG–MDE siguió mostrando NV2100 y NV2101.
 
+Helmet deja `nosniff` y `SAMEORIGIN` en las respuestas del API. Medido el 2026-12-12: el mapa de NV2100 cargó y mostró «En vivo».
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de las respuestas de error: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de Helmet: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.

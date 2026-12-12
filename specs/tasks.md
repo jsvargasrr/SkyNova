@@ -32,6 +32,7 @@
 - [x] TASK-113 Consulta de reservas y pagos del dashboard.
 - [x] TASK-114 Salud de la base en `/health/ready`.
 - [x] TASK-115 Respuestas de error con un solo formato.
+- [x] TASK-116 Cabeceras de Helmet en el API.
 
 ## P2
 

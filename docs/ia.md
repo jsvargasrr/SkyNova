@@ -119,6 +119,10 @@ El desarrollador pidió continuar. La ruta de listo consulta PostgreSQL y no pub
 
 El desarrollador pidió continuar. El filtro deja el mismo cuerpo en cada error y no cambia el código HTTP. En el navegador, origen y destino iguales respondieron 400. La búsqueda BOG–MDE siguió mostrando los dos vuelos.
 
+## Caso de Helmet
+
+El desarrollador pidió continuar. Las cabeceras protegen las respuestas del API y dejan el HTML a la tienda. En el navegador, el mapa de NV2100 cargó y mostró «En vivo».
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

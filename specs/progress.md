@@ -317,6 +317,16 @@ En el navegador, una búsqueda con el mismo origen y destino respondió 400, `Ba
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del bloqueo comprueba el 404 y el 400 de origen igual a destino, y que el cuerpo no trae `stack` ni la cadena de conexión.
 
+## Corte 28 — Helmet
+
+Fecha: 2026-12-12.
+
+El API usa Helmet. Las respuestas llevan `X-Content-Type-Options: nosniff` y `X-Frame-Options: SAMEORIGIN`, y ya no incluyen `X-Powered-By`. La política de contenido queda apagada porque el API no sirve el HTML de la tienda. `Cross-Origin-Resource-Policy` queda en `cross-origin` para que el navegador pueda leer el JSON cuando el origen de la tienda es otro puerto. CORS sigue limitado a `CORS_ORIGIN`.
+
+En el navegador, BOG–MDE del 12 de diciembre mostró NV2100 y NV2101. El mapa de NV2100 cargó los asientos y mostró «En vivo». El bloqueo sigue en 8 minutos.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba de salud comprueba `nosniff`, `SAMEORIGIN` y la ausencia de `X-Powered-By`.
+
 ## Siguiente
 
-Agregar Helmet al API.
+Limitar las solicitudes del API.
