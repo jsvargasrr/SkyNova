@@ -136,7 +136,7 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<void> {
   for (const [key, value] of Object.entries(settings)) {
     await prisma.systemSetting.upsert({
       where: { key },
-      update: { value },
+      update: key === 'SEAT_HOLD_SECONDS' ? {} : { value },
       create: { key, value },
     });
   }

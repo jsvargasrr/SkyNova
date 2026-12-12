@@ -11,6 +11,7 @@ import { SeatHoldRepository } from './application/seat-hold.repository';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { BroadcastingDomainEventPublisher } from './infrastructure/broadcasting-domain-event-publisher';
 import { FlightWindowWorker } from './infrastructure/flight-window.worker';
+import { HoldDuration } from './infrastructure/hold-duration';
 import { HoldExpiryWorker } from './infrastructure/hold-expiry.worker';
 import { PrismaFlightSearchRepository } from './infrastructure/prisma-flight-search.repository';
 import { PrismaSeatHoldRepository } from './infrastructure/prisma-seat-hold.repository';
@@ -24,6 +25,7 @@ import { HoldsController } from './presentation/holds.controller';
     SearchFlights,
     ListFlightSeats,
     HoldSeat,
+    HoldDuration,
     ReleaseHold,
     ExpireHolds,
     HoldExpiryWorker,
@@ -33,6 +35,6 @@ import { HoldsController } from './presentation/holds.controller';
     { provide: SeatHoldRepository, useClass: PrismaSeatHoldRepository },
     { provide: DomainEventPublisher, useClass: BroadcastingDomainEventPublisher },
   ],
-  exports: [DomainEventPublisher, SearchFlights],
+  exports: [DomainEventPublisher, SearchFlights, HoldDuration],
 })
 export class InventoryModule {}

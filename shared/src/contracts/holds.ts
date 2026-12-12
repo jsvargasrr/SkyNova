@@ -23,4 +23,5 @@ export interface FlightSeatMap {
   flightStatus: FlightStatus;
   columns: string[];
   seats: FlightSeatView[];
+  holdSeconds: number;
 }

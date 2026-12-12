@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { FlightActions } from '@/features/dashboard/FlightActions';
+import { HoldDurationCard } from '@/features/dashboard/HoldDurationCard';
 import { OccupancyCharts } from '@/features/dashboard/OccupancyCharts';
 import { DateField } from '@/features/home/DateField';
 import { addCalendarDays } from '@/features/home/calendar';
@@ -171,6 +172,14 @@ export function DashboardPage() {
         </div>
       </div>
       {token ? <ActivityList entries={activity} /> : null}
+      {token ? (
+        <HoldDurationCard
+          onDenied={() => {
+            setToken('');
+            setLoaded(null);
+          }}
+        />
+      ) : null}
       {state.status === 'signedOut' ? (
         <AdminLogin
           onSignedIn={() => {

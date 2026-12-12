@@ -21,7 +21,10 @@ export class PrismaSeatHoldRepository extends SeatHoldRepository {
     super();
   }
 
-  async list(flightId: string, ownerToken?: string): Promise<FlightSeatMap | null> {
+  async list(
+    flightId: string,
+    ownerToken?: string,
+  ): Promise<Omit<FlightSeatMap, 'holdSeconds'> | null> {
     const flight = await this.prisma.flight.findUnique({
       where: { id: flightId },
       include: {

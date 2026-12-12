@@ -18,6 +18,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | CHT  | Gráficas del dashboard   | P1        | Dashboard          | `GET /api/v1/admin/charts`                  | `dashboard.updated`                          | Integración                | Lista          |
 | DET  | Detalle del vuelo        | P1        | Dashboard          | `GET /api/v1/admin/flights/:id`             | `seat.held`                                  | Integración                | Lista          |
 | RST  | Restablecer un vuelo     | P1        | Dashboard          | `POST /api/v1/admin/flights/:id/status`     | `flight.status_changed`                      | Integración                | Lista          |
+| HLD  | Duración de bloqueos     | P1        | Dashboard          | `PUT /api/v1/admin/settings/hold-duration`  | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

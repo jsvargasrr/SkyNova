@@ -277,6 +277,16 @@ En el navegador, NV2100 pasó de `06:40–07:35 · Programado` a `06:40–08:15 
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba retrasa un vuelo programado, lo restablece a la llegada anterior y comprueba que los asientos vendidos no cambian.
 
+## Corte 24 — duración de los bloqueos nuevos
+
+Fecha: 2026-12-12.
+
+`GET /api/v1/admin/settings` y `PUT /api/v1/admin/settings/hold-duration` piden la sesión. La duración se guarda en `system_settings` como `SEAT_HOLD_SECONDS`, entre 60 y 1.800 segundos. Un bloqueo nuevo usa ese valor. Uno que ya existe conserva `heldUntil`. La semilla no pisa una duración ya guardada. El mapa público incluye `holdSeconds` y el texto del bloqueo usa esos minutos.
+
+En el navegador, el formulario mostró 8 minutos. Al guardar 2, el mapa de NV2100 respondió `holdSeconds: 120` y el 3B apareció con «Tiempo restante 1:50». Volver a guardar 480 no movió ese vencimiento. El asiento se liberó y la duración quedó en 8 minutos.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba rechaza 30 segundos, acepta 120, comprueba el vencimiento del bloqueo nuevo y verifica que cambiar la duración no altera ese vencimiento.
+
 ## Siguiente
 
-Cambiar la duración de los bloqueos nuevos.
+Consultar reservas y pagos desde el dashboard.

@@ -9,11 +9,18 @@ import { ChartsController } from './charts.controller';
 import { ChartsQuery } from './charts.query';
 import { DashboardController } from './dashboard.controller';
 import { FlightDetailQuery } from './flight-detail.query';
+import { HoldSettingsController } from './hold-settings.controller';
 import { FlightMetricsQuery } from './flight-metrics.query';
 
 @Module({
   imports: [InventoryModule],
-  controllers: [AdminSessionController, ActivityController, ChartsController, DashboardController],
+  controllers: [
+    AdminSessionController,
+    ActivityController,
+    ChartsController,
+    HoldSettingsController,
+    DashboardController,
+  ],
   providers: [
     FlightMetricsQuery,
     FlightDetailQuery,

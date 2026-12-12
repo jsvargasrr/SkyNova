@@ -161,6 +161,75 @@ describe('admin session', () => {
       where: { flightId: target.id, status: SeatStatus.BOOKED },
     });
     expect(bookedAfter).toBe(bookedBefore);
+
+    const closedSettings = await request(app.getHttpServer()).get('/api/v1/admin/settings');
+    expect(closedSettings.status).toBe(401);
+
+    const current = await request(app.getHttpServer())
+      .get('/api/v1/admin/settings')
+      .set('authorization', `Bearer ${session.body.token}`);
+    expect(current.status).toBe(200);
+    const originalSeconds = current.body.seatHoldSeconds as number;
+
+    try {
+      const rejected = await request(app.getHttpServer())
+        .put('/api/v1/admin/settings/hold-duration')
+        .set('authorization', `Bearer ${session.body.token}`)
+        .send({ seatHoldSeconds: 30 });
+      expect(rejected.status).toBe(400);
+
+      const updated = await request(app.getHttpServer())
+        .put('/api/v1/admin/settings/hold-duration')
+        .set('authorization', `Bearer ${session.body.token}`)
+        .send({ seatHoldSeconds: 120 });
+      expect(updated.status).toBe(200);
+      expect(updated.body.seatHoldSeconds).toBe(120);
+
+      const shortSeat = await prisma.flightSeat.findFirst({
+        where: {
+          status: SeatStatus.AVAILABLE,
+          flight: {
+            status: { in: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] },
+            departureAt: { gt: new Date() },
+          },
+        },
+        select: { flightId: true, seatNumber: true },
+      });
+      if (!shortSeat) throw new Error('No available seat');
+      const shortOwner = randomUUID();
+      const shortHold = await request(app.getHttpServer())
+        .post(`/api/v1/flights/${shortSeat.flightId}/seats/${shortSeat.seatNumber}/hold`)
+        .set('x-skynova-owner', shortOwner)
+        .send({});
+      expect(shortHold.status).toBe(201);
+      const remaining = Date.parse(shortHold.body.expiresAt) - Date.now();
+      expect(remaining).toBeGreaterThan(100_000);
+      expect(remaining).toBeLessThan(125_000);
+
+      await request(app.getHttpServer())
+        .put('/api/v1/admin/settings/hold-duration')
+        .set('authorization', `Bearer ${session.body.token}`)
+        .send({ seatHoldSeconds: originalSeconds });
+      const kept = await prisma.flightSeat.findUnique({
+        where: {
+          flightId_seatNumber: {
+            flightId: shortSeat.flightId,
+            seatNumber: shortSeat.seatNumber,
+          },
+        },
+        select: { heldUntil: true },
+      });
+      expect(kept?.heldUntil?.toISOString()).toBe(shortHold.body.expiresAt);
+
+      await request(app.getHttpServer())
+        .delete(`/api/v1/holds/${shortHold.body.holdId}`)
+        .set('x-skynova-owner', shortOwner);
+    } finally {
+      await request(app.getHttpServer())
+        .put('/api/v1/admin/settings/hold-duration')
+        .set('authorization', `Bearer ${session.body.token}`)
+        .send({ seatHoldSeconds: originalSeconds });
+    }
   });
 });
 

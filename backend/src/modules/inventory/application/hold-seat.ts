@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { RealtimeEventType, defaultSettings, type SeatHoldView } from '@skynova/shared';
+import { RealtimeEventType, type SeatHoldView } from '@skynova/shared';
+import { HoldDuration } from '../infrastructure/hold-duration';
 import { DomainEventPublisher } from './domain-event-publisher';
 import { publishDashboardUpdated, publishSeatEvent } from './seat-events';
 import { SeatHoldRepository } from './seat-hold.repository';
@@ -16,12 +17,14 @@ export class HoldSeat {
   constructor(
     private readonly seats: SeatHoldRepository,
     private readonly events: DomainEventPublisher,
+    private readonly duration: HoldDuration,
   ) {}
 
   async execute(input: HoldSeatInput): Promise<SeatHoldView> {
+    const seconds = await this.duration.seconds();
     const held = await this.seats.hold({
       ...input,
-      expiresAt: new Date(Date.now() + defaultSettings.seatHoldSeconds * 1000),
+      expiresAt: new Date(Date.now() + seconds * 1000),
     });
     if (held.fresh) {
       publishSeatEvent(this.events, RealtimeEventType.SeatHeld, held, {

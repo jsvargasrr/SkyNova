@@ -74,6 +74,26 @@ export async function loadActivity(): Promise<ActivityEntry[]> {
   return response.json() as Promise<ActivityEntry[]>;
 }
 
+export async function loadHoldDuration(): Promise<number> {
+  const response = await fetch('/api/v1/admin/settings', { headers: authHeaders() });
+  if (!response.ok) throw new DashboardRequestError(response.status);
+  const body = (await response.json()) as { seatHoldSeconds?: number };
+  if (typeof body.seatHoldSeconds !== 'number') throw new DashboardRequestError(500);
+  return body.seatHoldSeconds;
+}
+
+export async function saveHoldDuration(seatHoldSeconds: number): Promise<number> {
+  const response = await fetch('/api/v1/admin/settings/hold-duration', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', ...authHeaders() },
+    body: JSON.stringify({ seatHoldSeconds }),
+  });
+  if (!response.ok) throw new DashboardRequestError(response.status);
+  const body = (await response.json()) as { seatHoldSeconds?: number };
+  if (typeof body.seatHoldSeconds !== 'number') throw new DashboardRequestError(500);
+  return body.seatHoldSeconds;
+}
+
 export async function loadFlightDetail(
   flightId: string,
   signal?: AbortSignal,

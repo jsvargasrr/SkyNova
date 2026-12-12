@@ -20,7 +20,10 @@ export interface ReleasedSeat {
 }
 
 export abstract class SeatHoldRepository {
-  abstract list(flightId: string, ownerToken?: string): Promise<FlightSeatMap | null>;
+  abstract list(
+    flightId: string,
+    ownerToken?: string,
+  ): Promise<Omit<FlightSeatMap, 'holdSeconds'> | null>;
 
   abstract hold(command: HoldSeatCommand): Promise<HeldSeat>;
 

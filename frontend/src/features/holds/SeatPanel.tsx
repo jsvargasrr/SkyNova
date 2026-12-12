@@ -165,7 +165,7 @@ export function SeatPanel({
             ) : null}
           </div>
           <p className="mt-1 text-sm text-muted">
-            {flightNumber}. {t('seats.need', { count: seatedCount })}
+            {flightNumber}. {t('seats.need', { count: seatedCount, minutes: holdMinutes(map) })}
           </p>
         </div>
         <button type="button" className="text-sm font-semibold text-primary" onClick={onClose}>
@@ -312,6 +312,11 @@ function groupRows(
       left: row.filter((seat) => seat.column < 'D'),
       right: row.filter((seat) => seat.column >= 'D'),
     }));
+}
+
+function holdMinutes(map: FlightSeatMap | null): number {
+  const seconds = map?.holdSeconds ?? 480;
+  return Math.max(1, Math.round(seconds / 60));
 }
 
 function formatRemaining(ms: number): string {

@@ -103,6 +103,10 @@ El desarrollador pidió continuar. El detalle reutiliza las métricas y la activ
 
 El desarrollador pidió continuar. Restablecer usa la duración de la ruta para recuperar la llegada y no toca los asientos. En el navegador, NV2100 se retrasó a las 08:15 y la búsqueda lo mostró retrasado. Restablecer lo devolvió a las 07:35 y a programado. El 3C siguió vendido.
 
+## Caso de la duración del bloqueo
+
+El desarrollador pidió el siguiente paso. La duración sale de `system_settings` y solo entra en los bloqueos nuevos. En el navegador, 2 minutos dejó el 3B con menos de dos minutos de cuenta. Volver a 8 minutos no alargó ese bloqueo. La sesión de demostración había vencido, así que hubo que entrar de nuevo.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

@@ -58,6 +58,8 @@ Las gráficas de `/admin` salen de `GET /api/v1/admin/charts`. Medido el 2026-12
 
 Restablecer devuelve un vuelo a `SCHEDULED` y a la llegada de la ruta. Medido el 2026-12-12 sobre NV2100: el retraso lo dejó en `06:40–08:15` y la búsqueda pública en `DELAYED`. Restablecer lo devolvió a `06:40–07:35` y a `SCHEDULED`. El 3C siguió vendido.
 
+La duración de los bloqueos nuevos se cambia en `/admin`. Medido el 2026-12-12: guardar 2 minutos dejó `holdSeconds` en 120 y el 3B de NV2100 mostró «Tiempo restante 1:50». Volver a 8 minutos no alargó ese bloqueo.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de restablecer un vuelo: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de la duración de los bloqueos: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
