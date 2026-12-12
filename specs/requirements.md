@@ -35,6 +35,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | E2E2 | E2E con dos navegadores     | P1        | Tests              | —                                           | `seat.held`, `seat.released`                 | Playwright                 | Lista          |
 | RAC  | Comando de concurrencia     | P1        | Tests              | `POST /api/v1/flights/:id/seats/:seat/hold` | `seat.held`                                  | `test:concurrency`         | Lista          |
 | CMP  | Matriz de cumplimiento      | P1        | Docs               | —                                           | —                                            | Lectura del enunciado      | Lista          |
+| IMG  | Imágenes de Compose         | P1        | Entrega            | `GET /api/v1/health/ready`                  | —                                            | Compose reconstruido       | Lista          |
 
 ## Reglas ya fijadas
 

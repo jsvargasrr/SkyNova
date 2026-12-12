@@ -175,6 +175,10 @@ El desarrollador pidió continuar. `corepack pnpm test:concurrency` corrió la c
 
 El desarrollador pidió continuar. `docs/compliance.md` compara el enunciado con el código, las pruebas y las mediciones ya escritas. Las filas parciales quedan visibles. No se inventó un resultado de prueba.
 
+## Caso de las imágenes de Compose
+
+El desarrollador pidió continuar. `docker compose up --build` reconstruyó la API y la tienda. El puerto 8080 respondió la búsqueda, el mapa en vivo, `/health/ready` y `/api/docs`.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

@@ -449,10 +449,20 @@ La primera corrida encontró el API reiniciándose y falló con conexión rechaz
 
 Fecha: 2026-12-12.
 
-`docs/compliance.md` compara el enunciado con el repositorio. Las cuatro historias obligatorias quedan listas. Las filas parciales dejan el filtro de llegada y equipaje, el asiento vencido hasta que corre el worker, las secciones comerciales de la home, el simulador con solo aprobado o rechazado, las pruebas que no se escribieron, Compose sin reconstruir y las preguntas de sustentación.
+`docs/compliance.md` compara el enunciado con el repositorio. Las cuatro historias obligatorias quedan listas. Las filas parciales dejan el filtro de llegada y equipaje, el asiento vencido hasta que corre el worker, las secciones comerciales de la home, el simulador con solo aprobado o rechazado, las pruebas que no se escribieron y las preguntas de sustentación. Compose todavía no se había reconstruido en ese corte.
+
+Este corte no cambió el código y no volvió a correr las pruebas.
+
+## Corte 42 — imágenes de Compose
+
+Fecha: 2026-12-12.
+
+`docker compose up --build` reconstruyó la API y la tienda. PostgreSQL siguió en el mismo volumen. La API quedó `healthy` con el chequeo de `/api/v1/health/ready`.
+
+Medido en el puerto 8080: la búsqueda BOG–MDE mostró NV2100 programado con 39 asientos libres y NV2101 retrasado con 54. El mapa de NV2100 mostró «En vivo». `/health` trajo `nosniff` y `SAMEORIGIN`, sin `X-Powered-By`. `/health/ready` respondió `database: up`. `/api/docs` abrió Swagger y `/api/docs-json` listó 27 rutas. `/asistente` dijo que el asistente está apagado. El puerto 3000 y el 5173 siguieron respondiendo.
 
 Este corte no cambió el código y no volvió a correr las pruebas.
 
 ## Siguiente
 
-Reconstruir las imágenes de Compose. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.
+Escribir las preguntas de sustentación. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.

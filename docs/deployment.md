@@ -82,14 +82,14 @@ Las variables de Compose van en `docker-compose.yml`. `CORS_ORIGIN` es `http://l
 
 ## Medición
 
-Medido el 2026-12-12 sobre los contenedores que ya estaban arriba, sin reconstruirlos. Esas imágenes se crearon a las 02:54 UTC, antes de Helmet, de `/health/ready`, de `/api/docs` y de Pino.
+Medido el 2026-12-12 después de `docker compose up --build`. La imagen de la API se creó a las 22:26 UTC y la de la tienda a las 22:25 UTC. PostgreSQL siguió en el mismo volumen.
 
-- `skynova-postgres-1`, `skynova-api-1` y `skynova-web-1` estaban en ejecución. La API figuraba `healthy`.
+- `skynova-postgres-1`, `skynova-api-1` y `skynova-web-1` quedaron en ejecución. La API figuraba `healthy`.
 - http://localhost:8080 respondió HTML de Nginx con el título `SkyNova`.
-- http://localhost:8080/buscar?origin=BOG&destination=MDE&date=2026-12-12&adults=1 respondió 200.
-- `GET http://localhost:8080/api/v1/health` respondió 200 con `status: ok`. La respuesta todavía traía `X-Powered-By: Express`.
-- `GET http://localhost:8080/api/v1/health/ready` respondió 404. `/api/docs` también respondió 404.
-- La búsqueda BOG–MDE del 12 de diciembre, a través de Nginx, devolvió NV2100 programado con 40 asientos libres y NV2101 retrasado con 54.
-- El proceso local del puerto 3000 respondió 200 en `/api/v1/health`.
-
-El archivo actual de Compose ya pide `/api/v1/health/ready`. Esa imagen nueva entra cuando se vuelve a correr `docker compose up --build`. Este corte no reconstruyó los contenedores.
+- La búsqueda BOG–MDE del 12 de diciembre, en el navegador, mostró NV2100 programado de 06:40 a 07:35 con 39 asientos libres y NV2101 retrasado de 16:20 a 17:55 con 54. El mapa de NV2100 cargó y mostró «En vivo».
+- `GET http://localhost:8080/api/v1/health` respondió 200 con `status: ok`, `x-correlation-id`, `X-Content-Type-Options: nosniff` y `X-Frame-Options: SAMEORIGIN`. No trajo `X-Powered-By`.
+- `GET http://localhost:8080/api/v1/health/ready` respondió 200 con `database: up`. El cuerpo no trajo la URL de conexión.
+- `/api/docs` abrió Swagger UI con el título `SkyNova API`. `/api/docs-json` respondió OpenAPI 3.0.3 con 27 rutas.
+- `/asistente` dijo que el asistente está apagado. `GET /api/v1/assistant` respondió `enabled: false`.
+- Los logs de la API salieron en JSON. El worker de la ventana escribió `Flight window maintained. New flights: 0.`
+- El proceso local del puerto 3000 y la tienda del puerto 5173 siguieron respondiendo 200.

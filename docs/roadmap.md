@@ -17,7 +17,7 @@ El API tiene salud de la base, un solo sobre de error, Helmet, límite de solici
 Esto todavía no está escrito o no se volvió a medir:
 
 - La estimación de horas del desarrollador en `docs/ia.md`. Esa cifra no se inventa.
-- Reconstruir las imágenes de Compose. Las que estaban arriba el 2026-12-12 se crearon a las 02:54 UTC y todavía no traen `/health/ready` ni `/api/docs`.
+- Las 25 preguntas de sustentación en `docs/presentation.md`.
 
 Playwright sigue fuera de CI. CI corre typecheck, lint, build y las pruebas de integración.
 

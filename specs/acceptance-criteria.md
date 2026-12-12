@@ -78,7 +78,7 @@ Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración 
 
 `docs/api.md` describe el contrato HTTP. Medido el 2026-12-12: `/api/docs-json` listó 27 rutas, la búsqueda BOG–MDE devolvió NV2100 y NV2101, el mapa de NV2100 trajo 108 asientos, y el dashboard sin sesión respondió 401.
 
-`docs/deployment.md` describe el arranque local y Compose. Medido el 2026-12-12, sin reconstruir: http://localhost:8080 respondió la tienda, la búsqueda BOG–MDE devolvió NV2100 y NV2101, y `/api/v1/health` respondió `status: ok`. Esas imágenes son anteriores a `/health/ready` y a `/api/docs`.
+`docs/deployment.md` describe el arranque local y Compose. Medido el 2026-12-12, después de reconstruir: http://localhost:8080 mostró NV2100 y NV2101, el mapa de NV2100 mostró «En vivo», `/health/ready` respondió `database: up` y `/api/docs` abrió Swagger.
 
 `docs/roadmap.md` separa lo entregado, el cierre de la prueba y lo que queda después del MVP.
 
@@ -92,4 +92,4 @@ Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración 
 
 `corepack pnpm test:concurrency` corre la carrera de cien dueños. Medido el 2026-12-12 sobre el asiento 1D: 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 bloqueo, en 120 ms. El asiento volvió a `AVAILABLE`.
 
-`docs/compliance.md` compara el enunciado con el repositorio. Las historias HU01 a HU04 quedan listas. Las filas parciales dejan por escrito el filtro de llegada y equipaje, el asiento vencido hasta que corre el worker, Compose sin reconstruir y la estimación de horas.
+`docs/compliance.md` compara el enunciado con el repositorio. Las historias HU01 a HU04 quedan listas. Las filas parciales dejan por escrito el filtro de llegada y equipaje, el asiento vencido hasta que corre el worker y la estimación de horas.

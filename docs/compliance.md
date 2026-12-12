@@ -90,7 +90,7 @@ Fecha de esta lectura: 2026-12-12. Las mediciones citadas salen de `specs/accept
 | E2E | Parcial | Playwright cubre la reserva y el mismo asiento en dos navegadores. No hay un flujo E2E del dashboard. Playwright no corre en CI. |
 | `pnpm test:concurrency` | Lista | Medido el 2026-12-12 sobre el asiento 1D de NV2100 del 13 de diciembre: 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, en 120 ms. |
 | Otras carreras del enunciado | Pendiente | No hay prueba ejecutada de confirmación contra vencimiento, de dos pagos simultáneos ni de reinicio del backend. |
-| Docker Compose | Parcial | `docker compose up --build` está documentado. Las imágenes medidas el 2026-12-12 se crearon a las 02:54 UTC y todavía no traen `/health/ready` ni `/api/docs`. |
+| Docker Compose | Lista | `docker compose up --build` se volvió a correr el 2026-12-12. En el puerto 8080, `/health/ready` respondió `database: up`, `/api/docs` abrió Swagger y el mapa de NV2100 mostró «En vivo». |
 | Scripts de la raíz | Parcial | Están `dev`, `build`, `lint`, `format`, `typecheck`, `test`, `test:e2e`, `test:concurrency` y los comandos de base. `pnpm test` corre unitarias e integración juntas. No hay `test:integration`. |
 | CI | Parcial | El workflow instala con el lockfile, genera Prisma, corre typecheck, lint y build, migra, siembra y ejecuta `pnpm test`. No corre la carrera ni construye las imágenes. Este corte no volvió a leer el resultado en GitHub. |
 | Railway | Pendiente | No hay URL desplegada. `docs/deployment.md` describe el arranque local y Compose. |
@@ -114,8 +114,7 @@ Las cuatro historias obligatorias están listas, con los matices de filtro, venc
 
 Para cerrar la entrega quedan:
 
-- Reconstruir las imágenes de Compose y volver a medir `/health/ready` y `/api/docs` en el puerto 8080.
 - La estimación de horas del desarrollador en `docs/ia.md`.
-- Las preguntas de sustentación, si se quieren las 25 del enunciado.
+- Las 25 preguntas de sustentación en `docs/presentation.md`.
 
 Quedan fuera a propósito multidestino, varias cabinas, el cobro real de Wompi y los otros productos.

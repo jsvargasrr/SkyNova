@@ -45,6 +45,7 @@
 - [x] TASK-126 E2E con dos navegadores sobre el mismo asiento.
 - [x] TASK-127 Comando de la carrera de concurrencia.
 - [x] TASK-128 Matriz de cumplimiento contra el enunciado.
+- [x] TASK-129 Reconstruir las imágenes de Compose y volver a medir el puerto 8080.
 
 ## P2
 
