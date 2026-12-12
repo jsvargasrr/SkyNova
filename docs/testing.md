@@ -7,7 +7,9 @@
 - Dos dueños piden el mismo asiento libre. Uno recibe 201 y el otro 409. El asiento queda `HELD` y, al liberarlo, vuelve a `AVAILABLE`.
 - El checkout ignora un `totalCop` enviado por el cliente, copia la tarifa adulta, oculta el código mientras el pago no aprueba, confirma, repite la misma clave de idempotencia y descarga un PDF que empieza por `%PDF` y contiene el código. Después consulta ese código con el correo de la reserva y comprueba que otro correo recibe 404.
 
-Medido el 2026-12-12: 2 pruebas, 2 aprobadas.
+- La ventana de vuelos llena el último día buscable y, al repetirse, no crea vuelos nuevos. El asiento 3C de NV2100 sigue `BOOKED`.
+
+Medido el 2026-12-12: 3 pruebas, 3 aprobadas.
 
 ## Extremo a extremo
 

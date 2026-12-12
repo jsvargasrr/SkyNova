@@ -12,6 +12,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | AI   | Nova AI                  | P2        | Ai                 | `POST /api/v1/assistant/search`             | —                                            | Integración + E2E          | Lista, apagado |
 | PAY  | Wompi, QR y PDF          | P2        | Payments           | `POST /api/v1/bookings/:id/confirm`         | —                                            | Integración + E2E          | Lista          |
 | LOOK | Consulta de reserva      | P1        | Bookings           | `GET /api/v1/bookings/lookup`               | —                                            | Integración                | Lista          |
+| WIN  | Ventana de 90 días       | P1        | Inventory          | —                                           | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

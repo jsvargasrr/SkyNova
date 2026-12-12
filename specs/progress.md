@@ -211,6 +211,18 @@ Medido en el navegador: `58M5BV` con `otra@skynova.test` mostró «No hay una re
 
 `corepack pnpm test` siguió en 2 pruebas aprobadas. El checkout ahora también consulta el código recién confirmado y comprueba que otro correo recibe 404.
 
+## Corte 18 — ventana de vuelos
+
+Fecha: 2026-12-12.
+
+La semilla local sigue en 14 días. Al arrancar, el API mantiene la ventana de `FLIGHT_WINDOW_DAYS` (90) más el día final que el calendario deja elegir. Crea solo los vuelos que faltan, no borra reservas y no reescribe un vuelo que ya existe. El candado de PostgreSQL evita que dos procesos llenen la misma ventana a la vez. El ciclo se repite cada hora. `FLIGHT_WINDOW_ENABLED=false` lo apaga, y las pruebas de Jest lo dejan apagado.
+
+El primer arranque agregó 4.992 vuelos. El siguiente no agregó ninguno. Quedaron 5.824 vuelos, de hoy al 12 de marzo de 2027. Ese día, BOG–MDE mostró NV2100 a las 06:40 y NV2101 a las 16:20, ambos a `$189.000`. El 13 de marzo no devolvió ofertas. NV2100 del 12 de diciembre siguió `SCHEDULED` y NV2101 siguió `DELAYED`. El asiento 3C siguió `BOOKED`.
+
+`corepack pnpm test` quedó en 3 pruebas aprobadas.
+
+`backend/.env` no tiene llaves de Wompi, así que el cobro real del sandbox sigue pendiente.
+
 ## Siguiente
 
-El cobro real de Wompi con llaves de sandbox y el proceso programado de la ventana de 90 días.
+El cobro real de Wompi cuando existan llaves de sandbox.

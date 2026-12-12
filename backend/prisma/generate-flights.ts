@@ -8,7 +8,10 @@ async function main(): Promise<void> {
   if (!Number.isInteger(horizonDays) || horizonDays < 1 || horizonDays > 90) {
     throw new Error('Horizon must be an integer from 1 to 90');
   }
-  const created = await generateFlightWindow(prisma, horizonDays);
+  const created = await prisma.$transaction((tx) => generateFlightWindow(tx, horizonDays), {
+    maxWait: 10_000,
+    timeout: 180_000,
+  });
   console.log(`Flight window ready. New flights: ${created}. Horizon: ${horizonDays} days.`);
 }
 

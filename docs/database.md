@@ -36,6 +36,6 @@ Un asiento existe una sola vez por vuelo (`flight_id`, `seat_number`). El estado
 
 ## Ventana
 
-La semilla local genera 14 días desde hoy en `America/Bogota`. `pnpm db:generate-flights` extiende la ventana, con tope de 90 días, sin borrar reservas ni duplicar un mismo número de vuelo y hora de salida.
+La semilla local genera 14 días desde hoy en `America/Bogota`. El API, al arrancar y cada hora, extiende esa ventana hasta hoy más `FLIGHT_WINDOW_DAYS` (90) y el día final del calendario. `pnpm db:generate-flights` hace lo mismo a pedido, con tope de 90 días. Ninguno borra reservas ni duplica un mismo número de vuelo y hora de salida. Un vuelo ya creado conserva su estado.
 
 Algunos vuelos quedan retrasados, cancelados o agotados a propósito, con una regla fija, para que el dashboard tenga estados distintos.

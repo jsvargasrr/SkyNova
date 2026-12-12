@@ -43,7 +43,7 @@ corepack pnpm test:e2e
 - Tienda: http://localhost:5173
 - Salud del API: http://localhost:3000/api/v1/health
 
-La semilla cubre 14 días desde hoy en `America/Bogota` y omite salidas que ya pasaron. `corepack pnpm db:generate-flights` alarga esa ventana, con tope de 90 días.
+La semilla cubre 14 días desde hoy en `America/Bogota` y omite salidas que ya pasaron. El API mantiene después una ventana de 90 días futuros, más el último día que el calendario permite elegir. `corepack pnpm db:generate-flights` hace esa extensión a pedido.
 
 Para ver vuelos, el destino de Medellín es **José María Córdova (MDE)**. Enrique Olaya Herrera está en el catálogo y no tiene operación. El dashboard está en `/admin` y usa la misma ventana de fechas.
 

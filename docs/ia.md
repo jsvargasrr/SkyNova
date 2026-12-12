@@ -79,6 +79,10 @@ El desarrollador pidió continuar. Este corte agrega Jest con Supertest para el 
 
 El desarrollador pidió continuar con lo siguiente. La consulta pide el código y el correo, porque el token de la sesión que pagó no está en otro navegador. Un correo distinto recibe el mismo 404 que un código inexistente. La primera tarjeta del navegador mostró el asiento y omitió el tiquete; se agregó esa línea y se volvió a consultar.
 
+## Caso de la ventana de vuelos
+
+El desarrollador pidió seguir. No hay llaves de Wompi en `backend/.env`, así que el cobro real no se intentó. Este corte deja el proceso que mantiene la ventana de 90 días al arrancar y cada hora. El primer arranque creó 4.992 vuelos y el siguiente no creó ninguno.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

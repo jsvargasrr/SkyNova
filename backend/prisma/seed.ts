@@ -9,7 +9,10 @@ async function main(): Promise<void> {
     throw new Error('SEED_HORIZON_DAYS must be an integer from 1 to 90');
   }
   await seedReferenceData(prisma);
-  const created = await generateFlightWindow(prisma, horizonDays);
+  const created = await prisma.$transaction((tx) => generateFlightWindow(tx, horizonDays), {
+    maxWait: 10_000,
+    timeout: 180_000,
+  });
   console.log(`Seed ready. New flights: ${created}. Horizon: ${horizonDays} days.`);
 }
 

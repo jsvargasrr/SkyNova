@@ -27,6 +27,8 @@ services:
       CORS_ORIGIN: http://localhost:8080
       DATABASE_URL: postgresql://skynova:skynova@postgres:5432/skynova
       SEED_HORIZON_DAYS: 14
+      FLIGHT_WINDOW_DAYS: 90
+      FLIGHT_WINDOW_ENABLED: 'true'
       AI_ENABLED: 'false'
       PAYMENT_PROVIDER: mock
     depends_on:

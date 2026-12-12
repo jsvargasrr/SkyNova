@@ -22,6 +22,7 @@
 - [x] TASK-103 ADRs de PostgreSQL, Socket.IO, concurrencia, pagos y contratos.
 - [x] TASK-104 Pruebas de integración y un flujo E2E de la reserva.
 - [x] TASK-105 Consulta de una reserva confirmada por código y correo.
+- [x] TASK-106 Proceso programado de la ventana de vuelos.
 
 ## P2
 

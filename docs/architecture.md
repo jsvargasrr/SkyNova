@@ -59,6 +59,10 @@ El pago corre fuera de la transacción. `PAYMENT_PROVIDER` elige `mock` o `wompi
 
 `GET /api/v1/assistant` responde si Nova AI está encendido. El valor por defecto de `AI_ENABLED` es apagado. Encendido, `POST /api/v1/assistant/search` lee una frase, resuelve origen y destino contra los aeropuertos operativos de PostgreSQL y llama a la misma búsqueda de vuelos. No hay un modelo externo y el precio no se inventa: sale de `flight_fares`. Una frase que no trae origen, destino y fecha responde 400. Ida y vuelta exige la fecha de regreso. `/asistente` muestra el tablero de resultados cuando el flag está encendido.
 
+## Ventana de vuelos
+
+La semilla deja 14 días para el arranque local. `FlightWindowWorker` llama a `MaintainFlightWindow` al iniciar y cada hora. El horizonte sale de `FLIGHT_WINDOW_DAYS`, con valor 90. La generación usa lotes y omite un vuelo cuyo número y salida ya existen, así que no pisa reservas ni estados. El candado `pg_try_advisory_xact_lock` corre dentro de la misma transacción que la escritura. Las pruebas dejan `FLIGHT_WINDOW_ENABLED=false`.
+
 ## Entrega
 
 `docker compose up --build` construye la API y la tienda. La API aplica `prisma migrate deploy` y la semilla antes de escuchar. Nginx publica la tienda en el puerto 8080 y reenvía `/api` y `/socket.io` al proceso de Nest. PostgreSQL sigue siendo el único servicio con datos persistentes.
