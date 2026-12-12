@@ -91,3 +91,5 @@ Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración 
 `corepack pnpm test:e2e` cubre la reserva y el mismo asiento en dos navegadores. Medido el 2026-12-12: 2 pruebas aprobadas. El segundo navegador vio el asiento de NV2101 deshabilitado después del bloqueo y habilitado después de liberarlo. El detalle está en `docs/testing.md`.
 
 `corepack pnpm test:concurrency` corre la carrera de cien dueños. Medido el 2026-12-12 sobre el asiento 1D: 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 bloqueo, en 120 ms. El asiento volvió a `AVAILABLE`.
+
+`docs/compliance.md` compara el enunciado con el repositorio. Las historias HU01 a HU04 quedan listas. Las filas parciales dejan por escrito el filtro de llegada y equipaje, el asiento vencido hasta que corre el worker, Compose sin reconstruir y la estimación de horas.

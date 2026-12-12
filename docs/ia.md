@@ -171,6 +171,10 @@ El desarrollador pidió continuar. Dos contextos abrieron NV2101. El segundo vio
 
 El desarrollador pidió continuar. `corepack pnpm test:concurrency` corrió la carrera de cien dueños. El asiento 1D quedó con un solo bloqueo y después se liberó.
 
+## Caso de la matriz de cumplimiento
+
+El desarrollador pidió continuar. `docs/compliance.md` compara el enunciado con el código, las pruebas y las mediciones ya escritas. Las filas parciales quedan visibles. No se inventó un resultado de prueba.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

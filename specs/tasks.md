@@ -44,6 +44,7 @@
 - [x] TASK-125 Pruebas unitarias de reglas del API.
 - [x] TASK-126 E2E con dos navegadores sobre el mismo asiento.
 - [x] TASK-127 Comando de la carrera de concurrencia.
+- [x] TASK-128 Matriz de cumplimiento contra el enunciado.
 
 ## P2
 

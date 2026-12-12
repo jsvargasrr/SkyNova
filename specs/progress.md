@@ -445,6 +445,14 @@ La primera corrida encontró el API reiniciándose y falló con conexión rechaz
 
 `corepack pnpm typecheck` y `lint` terminaron bien. Jest y Playwright no se volvieron a correr.
 
+## Corte 41 — matriz de cumplimiento
+
+Fecha: 2026-12-12.
+
+`docs/compliance.md` compara el enunciado con el repositorio. Las cuatro historias obligatorias quedan listas. Las filas parciales dejan el filtro de llegada y equipaje, el asiento vencido hasta que corre el worker, las secciones comerciales de la home, el simulador con solo aprobado o rechazado, las pruebas que no se escribieron, Compose sin reconstruir y las preguntas de sustentación.
+
+Este corte no cambió el código y no volvió a correr las pruebas.
+
 ## Siguiente
 
-Escribir la matriz de cumplimiento. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.
+Reconstruir las imágenes de Compose. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.

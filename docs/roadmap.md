@@ -8,7 +8,7 @@ Las historias HU01 a HU04 están listas. La tienda busca en PostgreSQL, el bloqu
 
 También están el ida y vuelta, `/reservas`, la ventana de 90 días, la sesión del dashboard, la actividad, las gráficas, el detalle del vuelo, el restablecimiento, la duración de los bloqueos nuevos y las listas de reservas y pagos. Nova AI existe detrás de `AI_ENABLED`. Wompi, el QR y el PDF están detrás de `PAYMENT_PROVIDER`. El valor por defecto del pago es el simulador.
 
-El API tiene salud de la base, un solo sobre de error, Helmet, límite de solicitudes, identificador de correlación, Swagger en `/api/docs` y logs JSON con Pino. El contrato está en `docs/api.md`. El arranque local y Compose están en `docs/deployment.md`.
+El API tiene salud de la base, un solo sobre de error, Helmet, límite de solicitudes, identificador de correlación, Swagger en `/api/docs` y logs JSON con Pino. El contrato está en `docs/api.md`. El arranque local y Compose están en `docs/deployment.md`. El cruce con el enunciado está en `docs/compliance.md`.
 
 `corepack pnpm test` cubre el bloqueo, el checkout, la ventana y el dashboard. El flujo E2E de una reserva se midió el 2026-12-12. La carrera de cien solicitudes vive en `backend/scripts/hold-race.ts` y se corre con `corepack pnpm test:concurrency`. No forma parte de `pnpm test`.
 
@@ -17,7 +17,6 @@ El API tiene salud de la base, un solo sobre de error, Helmet, límite de solici
 Esto todavía no está escrito o no se volvió a medir:
 
 - La estimación de horas del desarrollador en `docs/ia.md`. Esa cifra no se inventa.
-- Una matriz de cumplimiento contra el enunciado.
 - Reconstruir las imágenes de Compose. Las que estaban arriba el 2026-12-12 se crearon a las 02:54 UTC y todavía no traen `/health/ready` ni `/api/docs`.
 
 Playwright sigue fuera de CI. CI corre typecheck, lint, build y las pruebas de integración.
