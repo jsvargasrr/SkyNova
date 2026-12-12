@@ -5,7 +5,7 @@
 `corepack pnpm test` levanta la aplicación Nest en memoria y habla con PostgreSQL. Hace falta la base local, con migración y semilla.
 
 - Dos dueños piden el mismo asiento libre. Uno recibe 201 y el otro 409. El asiento queda `HELD` y, al liberarlo, vuelve a `AVAILABLE`.
-- El checkout ignora un `totalCop` enviado por el cliente, copia la tarifa adulta, oculta el código mientras el pago no aprueba, confirma, repite la misma clave de idempotencia y descarga un PDF que empieza por `%PDF` y contiene el código.
+- El checkout ignora un `totalCop` enviado por el cliente, copia la tarifa adulta, oculta el código mientras el pago no aprueba, confirma, repite la misma clave de idempotencia y descarga un PDF que empieza por `%PDF` y contiene el código. Después consulta ese código con el correo de la reserva y comprueba que otro correo recibe 404.
 
 Medido el 2026-12-12: 2 pruebas, 2 aprobadas.
 

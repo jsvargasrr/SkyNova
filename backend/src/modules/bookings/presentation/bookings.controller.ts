@@ -8,6 +8,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  Query,
   Res,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
 import { ConfirmBooking } from '../application/confirm-booking';
 import { CreateBooking } from '../application/create-booking';
 import { DownloadTicket } from '../application/download-ticket';
+import { FindBooking } from '../application/find-booking';
 import { GetBooking } from '../application/get-booking';
 import { PaymentUnavailableError } from '../../payments/application/payment-errors';
 
@@ -78,8 +80,31 @@ export class BookingsController {
     private readonly createBooking: CreateBooking,
     private readonly confirmBooking: ConfirmBooking,
     private readonly getBooking: GetBooking,
+    private readonly findBooking: FindBooking,
     private readonly downloadTicket: DownloadTicket,
   ) {}
+
+  @Get('lookup/ticket.pdf')
+  async lookupTicket(
+    @Query('code') code: string | undefined,
+    @Query('email') email: string | undefined,
+    @Res() response: Response,
+  ): Promise<void> {
+    const lookup = parseLookup(code, email);
+    const pdf = await this.run(() => this.downloadTicket.executeByCode(lookup.code, lookup.email));
+    response.setHeader('content-type', 'application/pdf');
+    response.setHeader('content-disposition', 'attachment; filename="skynova-ticket.pdf"');
+    response.send(pdf);
+  }
+
+  @Get('lookup')
+  lookup(
+    @Query('code') code: string | undefined,
+    @Query('email') email: string | undefined,
+  ): Promise<BookingView> {
+    const lookup = parseLookup(code, email);
+    return this.run(() => this.findBooking.execute(lookup.code, lookup.email));
+  }
 
   @Post()
   create(
@@ -153,5 +178,23 @@ export class BookingsController {
 function parseUuid(value: string | undefined, message: string): string {
   const parsed = uuid.safeParse(value);
   if (!parsed.success) throw new BadRequestException(message);
+  return parsed.data;
+}
+
+function parseLookup(code: string | undefined, email: string | undefined): {
+  code: string;
+  email: string;
+} {
+  const parsed = z
+    .object({
+      code: z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^[A-Z0-9]{6}$/),
+      email: z.string().trim().email().max(120),
+    })
+    .safeParse({ code, email });
+  if (!parsed.success) throw new BadRequestException('Invalid booking lookup');
   return parsed.data;
 }

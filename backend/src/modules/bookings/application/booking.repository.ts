@@ -41,6 +41,7 @@ export interface ConfirmBookingResult {
 export abstract class BookingRepository {
   abstract create(command: CreateBookingCommand): Promise<BookingView>;
   abstract findOwned(id: string, ownerToken: string): Promise<OwnedBooking | null>;
+  abstract findConfirmed(code: string, email: string): Promise<BookingView | null>;
   abstract confirm(command: ConfirmBookingCommand): Promise<ConfirmBookingResult>;
   abstract recordLatePayment(command: LatePaymentCommand): Promise<void>;
   abstract recordProviderLatePayment(

@@ -75,6 +75,10 @@ Ida y vuelta usa un solo bloqueo y suma las dos tarifas. Nova AI convierte una f
 
 El desarrollador pidió continuar. Este corte agrega Jest con Supertest para el bloqueo y el checkout, y un flujo de Playwright que busca, paga y lee el código. `@nestjs/testing` quedó en la versión 11, la misma del servidor.
 
+## Caso de Mis reservas
+
+El desarrollador pidió continuar con lo siguiente. La consulta pide el código y el correo, porque el token de la sesión que pagó no está en otro navegador. Un correo distinto recibe el mismo 404 que un código inexistente. La primera tarjeta del navegador mostró el asiento y omitió el tiquete; se agregó esa línea y se volvió a consultar.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

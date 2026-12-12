@@ -5,6 +5,7 @@ import { ComingSoonPage } from '@/features/coming-soon/ComingSoonPage';
 import { CheckoutPage } from '@/features/checkout/CheckoutPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { HomePage } from '@/features/home/HomePage';
+import { ReservationsPage } from '@/features/reservations/ReservationsPage';
 import { SearchPage } from '@/features/search/SearchPage';
 
 export const router = createBrowserRouter([
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
       { path: 'reservar', element: <CheckoutPage /> },
       { path: 'admin', element: <DashboardPage /> },
       { path: 'asistente', element: <AssistantPage /> },
+      { path: 'reservas', element: <ReservationsPage /> },
       { path: 'proximamente/:product', element: <ComingSoonPage /> },
       { path: ':page', element: <ComingSoonPage /> },
     ],

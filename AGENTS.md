@@ -7,7 +7,7 @@ SkyNova es una prueba técnica Full Stack Senior: una OTA de vuelos con bloqueo 
 - Monolito modular con NestJS. Hexagonal solo en inventario, reservas y pagos.
 - PostgreSQL es la fuente de verdad del inventario. El navegador no decide precios, disponibilidad ni expiración.
 - REST para operaciones. Socket.IO para avisar. Los eventos se publican después del commit.
-- Solo ida e ida y vuelta. Multidestino queda después. Nova AI lee el inventario y queda apagado si `AI_ENABLED` no es `true`. El pago por defecto es `mock`. Wompi sandbox entra con `PAYMENT_PROVIDER=wompi` y llaves de prueba.
+- Solo ida e ida y vuelta. Multidestino queda después. Nova AI lee el inventario y queda apagado si `AI_ENABLED` no es `true`. El pago por defecto es `mock`. Wompi sandbox entra con `PAYMENT_PROVIDER=wompi` y llaves de prueba. `/reservas` consulta una reserva confirmada por código y correo.
 - Una cabina económica. Precios enteros en COP.
 - Bloqueo de asiento de 480 segundos.
 - Identidad visual de Davivienda: degradado `#B70412` → `#E1111C` → `#FF3A44`, texto blanco sobre rojo. Poppins y la composición del widget se toman de `viajes`, sin copiar su estructura Next.js ni sus clientes HTTP.

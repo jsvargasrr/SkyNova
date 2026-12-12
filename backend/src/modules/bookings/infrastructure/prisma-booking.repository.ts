@@ -86,6 +86,16 @@ export class PrismaBookingRepository extends BookingRepository {
     };
   }
 
+  async findConfirmed(code: string, email: string): Promise<BookingView | null> {
+    const booking = await this.prisma.booking.findUnique({
+      where: { code },
+      include: bookingInclude,
+    });
+    if (!booking || booking.status !== 'CONFIRMED') return null;
+    if (booking.contactEmail.trim().toLowerCase() !== email) return null;
+    return toView(booking);
+  }
+
   async confirm(command: ConfirmBookingCommand): Promise<ConfirmBookingResult> {
     return this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<Array<{ id: string; status: BookingStatus }>>`

@@ -252,6 +252,15 @@
     "infantOther": "bebês",
     "oneWay": "sem volta"
   },
+  "reservations": {
+    "title": "Minhas reservas",
+    "lead": "Digite o código de 6 caracteres e o e-mail da reserva confirmada.",
+    "code": "Código da reserva",
+    "search": "Consultar",
+    "searching": "Consultando…",
+    "missing": "Não há uma reserva confirmada com esse código e esse e-mail.",
+    "invalid": "Revise o código e o e-mail."
+  },
   "comingSoon": {
     "kicker": "Em breve",
     "back": "Voltar para voos",
@@ -260,7 +269,7 @@
     "productDescription": "Este produto aparece na navegação e ainda não tem lógica de negócio.",
     "reservations": {
       "title": "Minhas reservas",
-      "description": "Aqui você vai consultar um código de reserva. Ainda não está conectado."
+      "description": "Consulte uma reserva confirmada com o código e o e-mail."
     },
     "assistant": {
       "title": "Assistente Nova AI",

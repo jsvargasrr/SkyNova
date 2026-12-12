@@ -201,6 +201,16 @@ Fecha: 2026-12-12.
 
 Los runs de GitHub fallaban en typecheck: `PrismaService` no tenía `booking`, `$transaction` ni los enums. pnpm 10 no corre el postinstall de Prisma, así que en un checkout limpio `@prisma/client` llega sin generar. El workflow ahora ejecuta `prisma generate` antes de typecheck, lint y build. Las actions pasaron a `checkout` v5, `setup-node` v5 y `pnpm/action-setup` v6 para salir del aviso de Node 20.
 
+## Corte 17 — Mis reservas
+
+Fecha: 2026-12-12.
+
+`/reservas` consulta `GET /api/v1/bookings/lookup` con el código y el correo. Solo una reserva `CONFIRMED` cuya correo coincide devuelve el código, el QR, los vuelos, los asientos, el total y los tiquetes. El PDF sale de `GET /api/v1/bookings/lookup/ticket.pdf` con los mismos datos. No hace falta el token de la sesión que pagó.
+
+Medido en el navegador: `58M5BV` con `otra@skynova.test` mostró «No hay una reserva confirmada con ese código y ese correo.» Con `ana.ticket@skynova.test` apareció NV2100, asiento 3C, `$189.000`, el tiquete `NV304DBB30799C` y el QR. «Descargar PDF» respondió 200. `5XWDE8` con `ana.round@skynova.test` mostró NV2100 asiento 6A, CJ2110 asiento 1A y `$378.000`.
+
+`corepack pnpm test` siguió en 2 pruebas aprobadas. El checkout ahora también consulta el código recién confirmado y comprueba que otro correo recibe 404.
+
 ## Siguiente
 
-Mis reservas, el cobro real de Wompi con llaves de sandbox y el proceso programado de la ventana de 90 días.
+El cobro real de Wompi con llaves de sandbox y el proceso programado de la ventana de 90 días.

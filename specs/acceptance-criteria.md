@@ -4,7 +4,8 @@
 
 - La tienda abre en español, con la paleta de Davivienda y tipografía Poppins.
 - Vuelos es el único producto que muestra el widget.
-- Los otros productos y Mis reservas explican que llegan después.
+- Los otros productos explican que llegan después.
+- `/reservas` muestra una reserva confirmada solo si el código y el correo coinciden.
 - Con `AI_ENABLED` apagado, `/asistente` dice que el asistente no está activo.
 - Se puede intercambiar origen y destino.
 - Buscar no inventa vuelos ni precios.

@@ -252,6 +252,15 @@
     "infantOther": "infants",
     "oneWay": "none"
   },
+  "reservations": {
+    "title": "My bookings",
+    "lead": "Enter the 6-character code and the email of the confirmed booking.",
+    "code": "Booking code",
+    "search": "Look up",
+    "searching": "Looking up…",
+    "missing": "There is no confirmed booking for that code and email.",
+    "invalid": "Check the code and the email."
+  },
   "comingSoon": {
     "kicker": "Coming soon",
     "back": "Back to flights",
@@ -260,7 +269,7 @@
     "productDescription": "This product is in the navigation and does not have business logic yet.",
     "reservations": {
       "title": "My bookings",
-      "description": "You will look up a booking code here. It is not connected yet."
+      "description": "Look up a confirmed booking with the code and the email."
     },
     "assistant": {
       "title": "Nova AI assistant",

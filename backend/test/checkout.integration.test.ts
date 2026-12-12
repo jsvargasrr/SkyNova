@@ -117,5 +117,19 @@ describe('checkout', () => {
       select: { status: true },
     });
     expect(booked?.status).toBe(SeatStatus.BOOKED);
+
+    const lookup = await request(app.getHttpServer()).get('/api/v1/bookings/lookup').query({
+      code: confirmed.body.code,
+      email: 'ana.test@skynova.test',
+    });
+    expect(lookup.status).toBe(200);
+    expect(lookup.body.code).toBe(confirmed.body.code);
+    expect(lookup.body.qrSvg).toContain('<svg');
+
+    const wrongEmail = await request(app.getHttpServer()).get('/api/v1/bookings/lookup').query({
+      code: confirmed.body.code,
+      email: 'otra@skynova.test',
+    });
+    expect(wrongEmail.status).toBe(404);
   });
 });
