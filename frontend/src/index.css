@@ -6,16 +6,22 @@
 
 @theme {
   --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
-  --color-primary: #172554;
-  --color-secondary: #2563eb;
-  --color-accent: #ff6b35;
-  --color-canvas: #f8fafc;
-  --color-success: #16a34a;
-  --color-warning: #f59e0b;
-  --color-danger: #dc2626;
-  --color-ink: #0f172a;
-  --color-muted: #475569;
-  --color-line: #e2e8f0;
+  --color-primary: #e1111c;
+  --color-primary-dark: #b70412;
+  --color-primary-light: #ff3a44;
+  --color-secondary: #b70412;
+  --color-accent: #e1111c;
+  --color-canvas: #f4f6f7;
+  --color-success: #009056;
+  --color-warning: #f8991d;
+  --color-danger: #b70412;
+  --color-ink: #1d1d1d;
+  --color-muted: #5c5e60;
+  --color-line: #e0e0e0;
+}
+
+.bg-brand {
+  background-image: linear-gradient(105deg, #b70412 0%, #e1111c 52%, #ff3a44 100%);
 }
 
 @layer base {

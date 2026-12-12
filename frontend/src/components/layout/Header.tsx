@@ -16,10 +16,10 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="border-b border-line bg-white">
+    <header className="bg-brand text-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <NavLink to="/" aria-label={t('header.home')} onClick={() => setOpen(false)}>
-          <Logo />
+          <Logo inverted />
         </NavLink>
         <div className="hidden items-center gap-6 md:flex">
           <nav className="flex items-center gap-6" aria-label={t('header.account')}>
@@ -27,7 +27,7 @@ export function Header() {
               <NavLink
                 key={link.to}
                 to={link.to}
-                className="text-sm font-medium text-muted hover:text-primary"
+                className="text-sm font-medium text-white/90 hover:text-white"
               >
                 {t(link.labelKey)}
               </NavLink>
@@ -37,7 +37,7 @@ export function Header() {
         </div>
         <button
           type="button"
-          className="rounded-full p-2 text-primary md:hidden"
+          className="rounded-full p-2 text-white md:hidden"
           aria-expanded={open}
           aria-label={open ? t('header.closeMenu') : t('header.openMenu')}
           onClick={() => setOpen((value) => !value)}
@@ -46,13 +46,13 @@ export function Header() {
         </button>
       </div>
       {open ? (
-        <div className="flex flex-col gap-3 border-t border-line px-4 py-3 md:hidden">
+        <div className="flex flex-col gap-3 border-t border-white/20 px-4 py-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label={t('header.account')}>
             {links.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-primary"
+                className="rounded-xl px-3 py-2 text-sm font-medium text-white"
                 onClick={() => setOpen(false)}
               >
                 {t(link.labelKey)}

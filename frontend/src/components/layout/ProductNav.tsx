@@ -18,7 +18,7 @@ export function ProductNav() {
                 className={({ isActive }) =>
                   `flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${
                     isActive
-                      ? 'border-secondary text-secondary'
+                      ? 'border-primary text-primary'
                       : 'border-transparent text-muted hover:text-primary'
                   }`
                 }

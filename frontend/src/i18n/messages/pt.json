@@ -57,7 +57,39 @@
     "passengers": "Passageiros",
     "oneAdult": "1 adulto",
     "search": "Buscar",
-    "notice": "A busca se conecta ao inventário no próximo corte."
+    "pickPlace": "Escolha origem e destino na lista.",
+    "samePlace": "A origem e o destino precisam ser diferentes.",
+    "city": "Cidade",
+    "airport": "Aeroporto",
+    "noMatches": "Não há resultados.",
+    "loadingPlaces": "Carregando cidades…",
+    "catalogError": "Não foi possível carregar o catálogo de cidades."
+  },
+  "results": {
+    "title": "Voos",
+    "prompt": "Escolha origem, destino e data.",
+    "invalid": "A busca não tem origem, destino ou data válidos.",
+    "loading": "Buscando voos…",
+    "error": "Não foi possível consultar o inventário. Tente de novo.",
+    "outside": "Essa cidade não está na rede da SkyNova.",
+    "empty": "Não há voos para essa rota na data escolhida.",
+    "route": "{{origin}} para {{destination}}",
+    "direct": "Direto",
+    "perAdult": "por adulto",
+    "unavailable": "Não é possível reservar",
+    "duration": "{{hours}} h {{minutes}} min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "baggage_one": "{{count}} mala",
+    "baggage_other": "{{count}} malas",
+    "seats_one": "{{count}} assento livre",
+    "seats_other": "{{count}} assentos livres",
+    "status": {
+      "SCHEDULED": "No horário",
+      "DELAYED": "Atrasado",
+      "CANCELLED": "Cancelado",
+      "SOLD_OUT": "Esgotado"
+    }
   },
   "comingSoon": {
     "kicker": "Em breve",

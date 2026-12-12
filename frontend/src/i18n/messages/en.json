@@ -57,7 +57,39 @@
     "passengers": "Passengers",
     "oneAdult": "1 adult",
     "search": "Search",
-    "notice": "Search connects to inventory in the next slice."
+    "pickPlace": "Choose origin and destination from the list.",
+    "samePlace": "Origin and destination must be different.",
+    "city": "City",
+    "airport": "Airport",
+    "noMatches": "No matches.",
+    "loadingPlaces": "Loading cities…",
+    "catalogError": "The city catalog could not be loaded."
+  },
+  "results": {
+    "title": "Flights",
+    "prompt": "Choose an origin, a destination and a date.",
+    "invalid": "The search does not have a valid origin, destination or date.",
+    "loading": "Searching flights…",
+    "error": "Inventory could not be loaded. Try again.",
+    "outside": "That city is outside the SkyNova network.",
+    "empty": "There are no flights for that route on the selected date.",
+    "route": "{{origin}} to {{destination}}",
+    "direct": "Direct",
+    "perAdult": "per adult",
+    "unavailable": "Cannot be booked",
+    "duration": "{{hours}} h {{minutes}} min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "baggage_one": "{{count}} bag",
+    "baggage_other": "{{count}} bags",
+    "seats_one": "{{count}} seat left",
+    "seats_other": "{{count}} seats left",
+    "status": {
+      "SCHEDULED": "On time",
+      "DELAYED": "Delayed",
+      "CANCELLED": "Cancelled",
+      "SOLD_OUT": "Sold out"
+    }
   },
   "comingSoon": {
     "kicker": "Coming soon",

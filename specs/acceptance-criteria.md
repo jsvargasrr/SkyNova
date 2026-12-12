@@ -2,7 +2,7 @@
 
 ## Cáscara visual
 
-- La tienda abre en español, con la paleta de SkyNova y tipografía Poppins.
+- La tienda abre en español, con la paleta de Davivienda y tipografía Poppins.
 - Vuelos es el único producto que muestra el widget.
 - Los otros productos, Mis reservas, el asistente y el dashboard explican que llegan después.
 - Se puede intercambiar origen y destino.

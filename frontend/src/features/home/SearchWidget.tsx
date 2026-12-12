@@ -1,32 +1,77 @@
+import type { PlaceRecord } from '@skynova/shared';
 import { ArrowLeftRight, Calendar, Search, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/Button';
+import { filterPlaces, loadPlaces, placeLabel } from '@/features/search/place-catalog';
 
 function todayInBogota(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 }
 
-export function SearchWidget() {
-  const { t } = useTranslation();
-  const [origin, setOrigin] = useState('');
-  const [destination, setDestination] = useState('');
-  const [departureDate, setDepartureDate] = useState(todayInBogota());
-  const [notice, setNotice] = useState('');
+export function SearchWidget({
+  draft,
+}: {
+  draft?: { origin?: string; destination?: string; date?: string };
+}) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const [places, setPlaces] = useState<PlaceRecord[] | null>(null);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const [originText, setOriginText] = useState(draft?.origin ?? '');
+  const [destinationText, setDestinationText] = useState(draft?.destination ?? '');
+  const [originCode, setOriginCode] = useState(draft?.origin ?? '');
+  const [destinationCode, setDestinationCode] = useState(draft?.destination ?? '');
+  const [departureDate, setDepartureDate] = useState(draft?.date ?? todayInBogota());
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    void loadPlaces(i18n.language)
+      .then((next) => {
+        if (!active) return;
+        setCatalogFailed(false);
+        setPlaces(next);
+        if (draft?.origin) setOriginText(placeLabel(next, draft.origin));
+        if (draft?.destination) setDestinationText(placeLabel(next, draft.destination));
+      })
+      .catch(() => {
+        if (active) setCatalogFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [draft?.destination, draft?.origin, i18n.language]);
 
   function swapAirports() {
-    setOrigin(destination);
-    setDestination(origin);
+    setOriginText(destinationText);
+    setDestinationText(originText);
+    setOriginCode(destinationCode);
+    setDestinationCode(originCode);
+    setError('');
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!originCode || !destinationCode) {
+      setError(t('widget.pickPlace'));
+      return;
+    }
+    if (originCode === destinationCode) {
+      setError(t('widget.samePlace'));
+      return;
+    }
+    const params = new URLSearchParams({
+      origin: originCode,
+      destination: destinationCode,
+      date: departureDate,
+    });
+    navigate(`/buscar?${params.toString()}`);
   }
 
   return (
-    <form
-      className="rounded-3xl bg-white p-4 shadow-lg sm:p-5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setNotice(t('widget.notice'));
-      }}
-    >
+    <form className="rounded-3xl bg-white p-4 text-ink shadow-lg sm:p-5" onSubmit={submit}>
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('widget.tripType')}>
         <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
           {t('widget.oneWay')}
@@ -40,38 +85,50 @@ export function SearchWidget() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr_11rem_9rem_auto] lg:items-end">
-        <label className="block text-left">
-          <span className="mb-1 block text-xs font-semibold text-muted">{t('widget.origin')}</span>
-          <input
-            value={origin}
-            onChange={(event) => setOrigin(event.target.value)}
-            placeholder={t('widget.placeholder')}
-            className="w-full rounded-2xl border border-line px-3 py-3 text-sm outline-none focus:border-secondary"
-            autoComplete="off"
-          />
-        </label>
+        <PlaceField
+          label={t('widget.origin')}
+          placeholder={t('widget.placeholder')}
+          text={originText}
+          places={places}
+          catalogFailed={catalogFailed}
+          onTextChange={(value) => {
+            setOriginText(value);
+            setOriginCode('');
+            setError('');
+          }}
+          onSelect={(place) => {
+            setOriginText(`${place.name} (${place.code})`);
+            setOriginCode(place.code);
+            setError('');
+          }}
+        />
 
         <button
           type="button"
           onClick={swapAirports}
-          className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-line text-primary hover:border-secondary lg:mb-1"
+          className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-line text-primary hover:border-primary lg:mb-1"
           aria-label={t('widget.swap')}
         >
           <ArrowLeftRight size={16} />
         </button>
 
-        <label className="block text-left">
-          <span className="mb-1 block text-xs font-semibold text-muted">
-            {t('widget.destination')}
-          </span>
-          <input
-            value={destination}
-            onChange={(event) => setDestination(event.target.value)}
-            placeholder={t('widget.placeholder')}
-            className="w-full rounded-2xl border border-line px-3 py-3 text-sm outline-none focus:border-secondary"
-            autoComplete="off"
-          />
-        </label>
+        <PlaceField
+          label={t('widget.destination')}
+          placeholder={t('widget.placeholder')}
+          text={destinationText}
+          places={places}
+          catalogFailed={catalogFailed}
+          onTextChange={(value) => {
+            setDestinationText(value);
+            setDestinationCode('');
+            setError('');
+          }}
+          onSelect={(place) => {
+            setDestinationText(`${place.name} (${place.code})`);
+            setDestinationCode(place.code);
+            setError('');
+          }}
+        />
 
         <label className="block text-left">
           <span className="mb-1 flex items-center gap-1 text-xs font-semibold text-muted">
@@ -83,7 +140,7 @@ export function SearchWidget() {
             value={departureDate}
             min={todayInBogota()}
             onChange={(event) => setDepartureDate(event.target.value)}
-            className="w-full rounded-2xl border border-line px-3 py-3 text-sm outline-none focus:border-secondary"
+            className="w-full rounded-2xl border border-line px-3 py-3 text-sm outline-none focus:border-primary"
           />
         </label>
 
@@ -101,11 +158,124 @@ export function SearchWidget() {
         </Button>
       </div>
 
-      {notice ? (
-        <p className="mt-3 text-sm text-muted" role="status">
-          {notice}
+      {error ? (
+        <p className="mt-3 text-sm text-danger" role="alert">
+          {error}
         </p>
       ) : null}
     </form>
+  );
+}
+
+function PlaceField({
+  label,
+  placeholder,
+  text,
+  places,
+  catalogFailed,
+  onTextChange,
+  onSelect,
+}: {
+  label: string;
+  placeholder: string;
+  text: string;
+  places: PlaceRecord[] | null;
+  catalogFailed: boolean;
+  onTextChange: (value: string) => void;
+  onSelect: (place: PlaceRecord) => void;
+}) {
+  const { t } = useTranslation();
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const matches = places ? filterPlaces(places, text) : [];
+  const queryReady = text.trim().length >= 3;
+  const showList = open && queryReady;
+  const activeIndex = Math.min(active, Math.max(matches.length - 1, 0));
+
+  function choose(place: PlaceRecord) {
+    onSelect(place);
+    setOpen(false);
+  }
+
+  return (
+    <label className="relative block text-left">
+      <span className="mb-1 block text-xs font-semibold text-muted">{label}</span>
+      <input
+        value={text}
+        role="combobox"
+        aria-expanded={showList}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={
+          showList && matches[activeIndex] ? `${listId}-${activeIndex}` : undefined
+        }
+        placeholder={placeholder}
+        autoComplete="off"
+        spellCheck={false}
+            className="w-full rounded-2xl border border-line px-3 py-3 text-sm outline-none focus:border-primary"
+        onChange={(event) => {
+          onTextChange(event.target.value);
+          setActive(0);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(event) => {
+          if (!showList) return;
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            setActive((current) => Math.min(current + 1, matches.length - 1));
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            setActive((current) => Math.max(current - 1, 0));
+          } else if (event.key === 'Enter' && matches[activeIndex]) {
+            event.preventDefault();
+            choose(matches[activeIndex]);
+          } else if (event.key === 'Escape') {
+            setOpen(false);
+          }
+        }}
+      />
+      {showList ? (
+        <div
+          id={listId}
+          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-2xl border border-line bg-white shadow-lg"
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {catalogFailed ? (
+            <p className="px-3 py-2 text-sm text-danger">{t('widget.catalogError')}</p>
+          ) : places === null ? (
+            <p className="px-3 py-2 text-sm text-muted">{t('widget.loadingPlaces')}</p>
+          ) : matches.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-muted">{t('widget.noMatches')}</p>
+          ) : (
+            <ul role="listbox">
+              {matches.map((place, index) => (
+                <li key={`${place.type}-${place.code}-${place.name}`} role="presentation">
+                  <button
+                    id={`${listId}-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm ${
+                      index === activeIndex ? 'bg-canvas' : 'bg-white'
+                    }`}
+                    onClick={() => choose(place)}
+                  >
+                    <span>
+                      {place.name} ({place.code})
+                    </span>
+                    <span className="text-xs text-muted">
+                      {place.type === 'airport' ? t('widget.airport') : t('widget.city')}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </label>
   );
 }

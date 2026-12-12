@@ -13,13 +13,13 @@ export function HomePage() {
 
   return (
     <main>
-      <section className="bg-primary">
+      <section className="bg-brand">
         <div className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:pt-10">
-          <p className="text-sm font-medium text-white/70">{t('home.eyebrow')}</p>
+          <p className="text-sm font-medium text-white">{t('home.eyebrow')}</p>
           <h1 className="mt-1 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
             {t('home.title')}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-white/80 sm:text-base">{t('home.subtitle')}</p>
+          <p className="mt-2 max-w-xl text-sm text-white sm:text-base">{t('home.subtitle')}</p>
           <div className="mt-6">
             <SearchWidget />
           </div>
@@ -31,7 +31,7 @@ export function HomePage() {
           const Icon = benefit.icon;
           return (
             <article key={benefit.id} className="rounded-3xl border border-line bg-white p-5">
-              <Icon className="text-secondary" size={22} aria-hidden="true" />
+              <Icon className="text-primary" size={22} aria-hidden="true" />
               <h2 className="mt-3 text-base font-semibold">
                 {t(`home.benefits.${benefit.id}.title`)}
               </h2>

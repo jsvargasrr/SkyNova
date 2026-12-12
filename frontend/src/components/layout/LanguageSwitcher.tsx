@@ -15,7 +15,7 @@ export function LanguageSwitcher() {
             aria-pressed={active}
             onClick={() => setLocale(locale as Locale)}
             className={`rounded-full px-2 py-1 text-xs font-semibold uppercase ${
-              active ? 'bg-primary text-white' : 'text-muted hover:text-primary'
+              active ? 'bg-white text-primary' : 'text-white/80 hover:text-white'
             }`}
           >
             {locale}

@@ -16,5 +16,14 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    fs: {
+      allow: [root, path.resolve(root, '..')],
+    },
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+    },
   },
 });

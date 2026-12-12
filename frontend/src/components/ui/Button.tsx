@@ -7,8 +7,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<ButtonVariant, string> = {
-  accent: 'bg-accent text-primary hover:brightness-95',
-  primary: 'bg-primary text-white hover:bg-primary/90',
+  accent: 'bg-brand text-white hover:brightness-95',
+  primary: 'bg-primary text-white hover:bg-primary-dark',
   ghost: 'bg-transparent text-primary hover:bg-primary/5',
 };
 

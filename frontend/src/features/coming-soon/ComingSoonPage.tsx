@@ -27,12 +27,12 @@ export function ComingSoonPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start px-4 py-16">
-      <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
         {t('comingSoon.kicker')}
       </p>
       <h1 className="mt-2 text-3xl font-bold text-primary">{title}</h1>
       <p className="mt-3 text-muted">{description}</p>
-      <Link to="/" className="mt-6 text-sm font-semibold text-secondary">
+      <Link to="/" className="mt-6 text-sm font-semibold text-primary">
         {t('comingSoon.back')}
       </Link>
     </main>

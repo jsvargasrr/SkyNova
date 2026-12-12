@@ -6,8 +6,8 @@
 - [x] TASK-002 Modelo Prisma, migración e índices.
 - [x] TASK-003 Semilla de aeropuertos, aerolíneas y ventana de vuelos.
 - [x] TASK-003B Catálogos IATA en JSON e i18n es/en/pt de la tienda.
-- [ ] TASK-004 Búsqueda de solo ida.
-- [ ] TASK-005 Home conectada a la búsqueda y tarjetas de vuelo.
+- [x] TASK-004 Búsqueda de solo ida.
+- [x] TASK-005 Home conectada a la búsqueda y tarjetas de vuelo.
 - [ ] TASK-006 Bloqueo atómico de asientos y liberación.
 - [ ] TASK-007 Socket.IO y mapa de asientos.
 - [ ] TASK-008 Prueba de concurrencia de 100 contra 1.

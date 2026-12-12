@@ -29,6 +29,20 @@ Verificado:
 
 La ventana local es de 14 días. `pnpm db:generate-flights` puede llevarla hasta 90.
 
+## Corte 2 — paleta Davivienda y búsqueda
+
+Fecha: 2026-12-11.
+
+La tienda usa la paleta de Davivienda. El widget autocompleta ciudades y aeropuertos desde el JSON de lugares y `GET /api/v1/flights` devuelve la tarifa y la disponibilidad reales.
+
+Verificado:
+
+- BOG–MDE el 2026-12-12: NV2100 y NV2101, 06:40 y 16:20, 55 minutos, $189.000 COP, 55 asientos, seleccionables.
+- BOG–CTG el 2026-12-15: el vuelo de la tarde queda `SOLD_OUT` y no se puede reservar.
+- BAQ–BOG el 2026-12-17: el vuelo de la mañana queda `CANCELLED` y no se puede reservar.
+- MAD–BOG responde sin ofertas porque Madrid no está en la red.
+- Origen igual a destino responde HTTP 400.
+
 ## Siguiente
 
-TASK-004: búsqueda de solo ida contra este inventario.
+TASK-006: bloqueo atómico de asientos y liberación a los 8 minutos.

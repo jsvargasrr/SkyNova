@@ -2,15 +2,15 @@
 
 ## Identidad
 
-| Token      | Valor     | Uso                                                        |
-| ---------- | --------- | ---------------------------------------------------------- |
-| Primary    | `#172554` | Header de marca, banda del buscador, texto sobre el acento |
-| Secondary  | `#2563EB` | Enlace activo y foco                                       |
-| Accent     | `#FF6B35` | Botón de buscar                                            |
-| Background | `#F8FAFC` | Fondo de la tienda                                         |
-| Success    | `#16A34A` | Disponible                                                 |
-| Warning    | `#F59E0B` | Bloqueado                                                  |
-| Error      | `#DC2626` | Error y ocupado                                            |
+| Token      | Valor     | Uso                                                |
+| ---------- | --------- | -------------------------------------------------- |
+| Red dark   | `#B70412` | Extremo oscuro del degradado                       |
+| Red main   | `#E1111C` | Rojo de marca, precio y texto sobre blanco        |
+| Red light  | `#FF3A44` | Extremo claro del degradado                        |
+| Background | `#F4F6F7` | Fondo de la tienda                                 |
+| Ink        | `#1D1D1D` | Texto sobre blanco                                 |
+
+La cabecera, la banda del buscador y el pie usan el degradado `#B70412` → `#E1111C` → `#FF3A44`. El texto sobre ese fondo es blanco. El botón Buscar repite el degradado, también con letra blanca.
 
 Tipografía: Poppins, la misma familia que la referencia de `viajes`.
 
@@ -35,4 +35,4 @@ La composición, no el código.
 
 ## Shell actual
 
-Home en `/`. El resto de productos, Mis reservas, el asistente y el dashboard abren una pantalla de próxima disponibilidad. El botón Buscar no llama al API.
+Home en `/`. Buscar abre `/buscar` y consulta `GET /api/v1/flights`. El autocompletado filtra `shared/src/data/places/{es,en,pt}.json` a partir de tres letras, por nombre o código, y distingue ciudad y aeropuerto. El resto de productos, Mis reservas, el asistente y el dashboard abren una pantalla de próxima disponibilidad.

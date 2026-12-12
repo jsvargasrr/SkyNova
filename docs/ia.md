@@ -44,3 +44,9 @@ La URL está en `viajes/src/request/javascripts/airportscities/airportscities.js
 No se copió el catálogo completo de mensajes de Viajes Éxito. Esos archivos traen hoteles, carros y textos de esa marca. SkyNova tiene sus propios `es.json`, `en.json` y `pt.json` para la interfaz que ya existe.
 
 La semilla se ejecutó. La segunda pasada no duplicó vuelos.
+
+## Caso del corte de búsqueda
+
+El desarrollador pidió la paleta de Davivienda, porque la prueba es para ellos, y arrancar la búsqueda. Después corrigió los rojos del sitio: `#B70412`, `#E1111C` y `#FF3A44`, usados como degradado con letra blanca.
+
+La búsqueda consulta PostgreSQL. El autocompletado usa `places/{es,en,pt}.json` del mismo modo que `viajes` usa la lista de ciudades y aeropuertos: tres letras, nombre o código, ciudad o aeropuerto. No se volvió a llamar a CloudFront.
