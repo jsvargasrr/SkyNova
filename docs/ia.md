@@ -151,6 +151,10 @@ CI falló porque la lista de hoy llegó vacía después de la última salida. La
 
 El desarrollador pidió continuar. `docs/deployment.md` quedó escrito a partir de Compose, de los Dockerfiles y de lo que respondieron los contenedores que ya estaban arriba. Esas imágenes no se reconstruyeron en este corte.
 
+## Caso del roadmap
+
+El desarrollador pidió continuar. `docs/roadmap.md` quedó escrito a partir de las specs y de lo que todavía falta para cerrar la entrega. No se inventó una fecha ni un ahorro de horas.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

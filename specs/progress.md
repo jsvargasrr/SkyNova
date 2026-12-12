@@ -401,6 +401,14 @@ Medido el 2026-12-12, sin reconstruir los contenedores: la tienda en el puerto 8
 
 Las pruebas de integración y el flujo E2E no se volvieron a correr.
 
+## Corte 36 — roadmap
+
+Fecha: 2026-12-12.
+
+`docs/roadmap.md` separa lo ya entregado, el cierre de la prueba y lo que queda después del MVP. El README enlaza ese archivo.
+
+Este corte no cambió el API ni la tienda. Las pruebas de integración y el flujo E2E no se volvieron a correr.
+
 ## Siguiente
 
-Escribir `docs/roadmap.md`.
+Escribir ADR-007 de Nova AI.

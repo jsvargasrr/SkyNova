@@ -39,6 +39,7 @@
 - [x] TASK-120 Logs estructurados con Pino.
 - [x] TASK-121 Documentación escrita del API.
 - [x] TASK-122 Documentación de despliegue.
+- [x] TASK-123 Roadmap del producto.
 
 ## P2
 

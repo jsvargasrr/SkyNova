@@ -80,6 +80,8 @@ Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración 
 
 `docs/deployment.md` describe el arranque local y Compose. Medido el 2026-12-12, sin reconstruir: http://localhost:8080 respondió la tienda, la búsqueda BOG–MDE devolvió NV2100 y NV2101, y `/api/v1/health` respondió `status: ok`. Esas imágenes son anteriores a `/health/ready` y a `/api/docs`.
 
+`docs/roadmap.md` separa lo entregado, el cierre de la prueba y lo que queda después del MVP.
+
 ## Pruebas
 
 `corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de corregir la prueba del dashboard: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha. Los cortes de documentación no las volvieron a correr. El detalle está en `docs/testing.md`.
