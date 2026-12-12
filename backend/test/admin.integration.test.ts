@@ -325,6 +325,7 @@ describe('admin session', () => {
       error: 'Too Many Requests',
       message: 'Too Many Requests',
     });
+    expect(limited?.body.correlationId).toBe(limited?.headers['x-correlation-id']);
     expect(attempts.some((response) => response.status === 401)).toBe(true);
 
     const health = await request(app.getHttpServer()).get('/api/v1/health');

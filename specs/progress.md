@@ -337,6 +337,18 @@ En el navegador, `/admin` mostró «Demasiados intentos. Espera un momento.» al
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. Al final de la prueba del dashboard, varios inicios con contraseña incorrecta terminan en 429 con el sobre de error, y `/health` sigue en 200.
 
+## Corte 30 — identificador de correlación
+
+Fecha: 2026-12-12.
+
+Cada respuesta HTTP lleva `x-correlation-id`. Si la solicitud trae un valor de 8 a 128 caracteres entre letras, números, punto, guion y guion bajo, ese valor se reutiliza. Si falta o no cumple, el API genera un UUID. El cuerpo de éxito no cambia. El sobre de error incluye el mismo `correlationId` que la cabecera. Un fallo 500 escribe ese identificador en el log, sin la URL de PostgreSQL. CORS expone la cabecera para el origen de la tienda.
+
+Medido el 2026-12-12: `/api/v1/health` respondió 200 con un UUID en `x-correlation-id` y sin `correlationId` en el JSON. Con `x-correlation-id: demo-trace-01`, la respuesta devolvió ese mismo valor. Con `bad id`, el API generó otro UUID. Una ruta inexistente respondió 404 y el cuerpo trajo el mismo `correlationId` que la cabecera. El proxy de Vite también devolvió la cabecera. Con `Origin: http://localhost:5173`, la respuesta incluyó `Access-Control-Expose-Headers: x-correlation-id`.
+
+En el navegador, BOG–MDE del 12 de diciembre mostró NV2100 y NV2101. El mapa de NV2100 cargó y mostró «En vivo».
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba de salud comprueba el UUID generado, el valor reutilizado, el valor inválido reemplazado y que el 404 lleva el mismo identificador. El 429 del dashboard también lleva ese identificador.
+
 ## Siguiente
 
-Agregar un identificador de correlación a las solicitudes.
+Publicar la documentación del API en `/api/docs`.

@@ -24,6 +24,25 @@ describe('seat hold', () => {
     expect(live.headers['x-content-type-options']).toBe('nosniff');
     expect(live.headers['x-frame-options']).toBe('SAMEORIGIN');
     expect(live.headers['x-powered-by']).toBeUndefined();
+    expect(live.headers['x-correlation-id']).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
+    expect(live.body.correlationId).toBeUndefined();
+
+    const echoed = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .set('x-correlation-id', 'demo-trace-01');
+    expect(echoed.status).toBe(200);
+    expect(echoed.headers['x-correlation-id']).toBe('demo-trace-01');
+
+    const replaced = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .set('x-correlation-id', 'bad id');
+    expect(replaced.status).toBe(200);
+    expect(replaced.headers['x-correlation-id']).not.toBe('bad id');
+    expect(replaced.headers['x-correlation-id']).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
 
     const ready = await request(app.getHttpServer()).get('/api/v1/health/ready');
     expect(ready.status).toBe(200);
@@ -38,6 +57,7 @@ describe('seat hold', () => {
     expect(typeof missing.body.message).toBe('string');
     expect(missing.body.path).toBe('/api/v1/missing');
     expect(typeof missing.body.timestamp).toBe('string');
+    expect(missing.body.correlationId).toBe(missing.headers['x-correlation-id']);
     expect(missing.body.stack).toBeUndefined();
 
     const samePlace = await request(app.getHttpServer()).get('/api/v1/flights').query({

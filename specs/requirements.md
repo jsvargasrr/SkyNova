@@ -24,6 +24,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | ERR  | Sobre de error           | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
 | SEC  | Helmet                   | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
 | LIM  | Límite de solicitudes    | P1        | HTTP               | `POST /api/v1/admin/session`                | —                                            | Integración                | Lista          |
+| CID  | Identificador de correlación | P1    | HTTP               | —                                           | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

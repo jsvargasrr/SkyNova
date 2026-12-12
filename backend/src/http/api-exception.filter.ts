@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import type { ApiError } from '@skynova/shared';
 import type { Request, Response } from 'express';
+import { correlationIdOf } from './correlation';
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -12,7 +13,8 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
     const status = exception instanceof HttpException ? exception.getStatus() : 500;
-    if (status >= 500) this.logger.error(safeLog(exception));
+    const correlationId = correlationIdOf(request);
+    if (status >= 500) this.logger.error(`${correlationId ?? 'none'} ${safeLog(exception)}`);
 
     const body: ApiError = {
       statusCode: status,
@@ -21,6 +23,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       path: request.originalUrl || request.url,
       timestamp: new Date().toISOString(),
     };
+    if (correlationId) body.correlationId = correlationId;
     const database = readDatabase(exception);
     if (database) body.database = database;
     response.status(status).json(body);

@@ -70,6 +70,8 @@ Helmet deja `nosniff` y `SAMEORIGIN` en las respuestas del API. Medido el 2026-1
 
 El API limita las solicitudes por IP. Medido el 2026-12-12: el noveno inicio de sesión con contraseña incorrecta respondió 429 con `Too Many Requests`. `/admin` mostró «Demasiados intentos. Espera un momento.» La búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando. `/health` y `/health/ready` respondieron 200.
 
+Cada respuesta HTTP lleva `x-correlation-id`. Medido el 2026-12-12: `/health` devolvió un UUID, `demo-trace-01` se reutilizó y `bad id` se reemplazó. El 404 trajo el mismo `correlationId` que la cabecera. La búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después del límite de solicitudes: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después del identificador de correlación: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.

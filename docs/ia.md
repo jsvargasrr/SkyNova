@@ -127,6 +127,10 @@ El desarrollador pidió continuar. Las cabeceras protegen las respuestas del API
 
 El desarrollador pidió continuar. El API limita las solicitudes por IP y el inicio de sesión tiene un tope más bajo. En el navegador, `/admin` mostró «Demasiados intentos. Espera un momento.» La búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
 
+## Caso del identificador de correlación
+
+El desarrollador pidió continuar. Cada respuesta HTTP lleva `x-correlation-id` y el sobre de error repite ese valor. En el navegador, la búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.
