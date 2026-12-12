@@ -139,6 +139,10 @@ El desarrollador pidió continuar. `/api/docs` publica Swagger UI. En el navegad
 
 El desarrollador pidió continuar. El API escribe cada solicitud en JSON con el identificador de correlación y redacta las cabeceras sensibles. En el navegador, la búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
 
+## Caso de la documentación escrita del API
+
+El desarrollador pidió continuar. `docs/api.md` quedó escrito a partir de las rutas y de las respuestas medidas el mismo día. La búsqueda BOG–MDE, el mapa de NV2100 y el 401 del dashboard coincidieron con ese texto.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

@@ -87,7 +87,7 @@ Helmet agrega `nosniff` y `SAMEORIGIN`, y quita `X-Powered-By`. La política de 
 
 Cada IP puede hacer 600 solicitudes HTTP en 60 segundos. El inicio de sesión del dashboard tiene un tope de 8 en esa ventana. Las rutas de salud no se cuentan. Un 429 usa el mismo sobre de error, con `Too Many Requests`. El cupo se toma de la dirección del socket. `X-Forwarded-For` no se usa. El conteo vive en memoria de cada proceso. Los eventos de Socket.IO no pasan por este límite.
 
-`/api/docs` muestra Swagger UI. `/api/docs-json` entrega el documento OpenAPI de las rutas bajo `/api/v1`. Las rutas del dashboard quedan marcadas con el esquema Bearer.
+`/api/docs` muestra Swagger UI. `/api/docs-json` entrega el documento OpenAPI de las rutas bajo `/api/v1`. Las rutas del dashboard quedan marcadas con el esquema Bearer. El contrato de cada ruta, las cabeceras y el sobre de error están en `docs/api.md`.
 
 Los logs salen en JSON. Cada solicitud, salvo salud y `/api/docs`, deja método, ruta, código, tiempo y `correlationId`. Las cabeceras de sesión, cookie, dueño y checksum de Wompi se redactan. El cuerpo no se registra. `LOG_LEVEL` elige el nivel y el valor por defecto es `info`.
 

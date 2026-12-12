@@ -37,6 +37,7 @@
 - [x] TASK-118 Identificador de correlación en las respuestas.
 - [x] TASK-119 Documentación del API en `/api/docs`.
 - [x] TASK-120 Logs estructurados con Pino.
+- [x] TASK-121 Documentación escrita del API.
 
 ## P2
 

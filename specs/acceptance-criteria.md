@@ -76,6 +76,8 @@ Cada respuesta HTTP lleva `x-correlation-id`. Medido el 2026-12-12: `/health` de
 
 Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración encontró la línea de una búsqueda inválida con `demo-trace-log`, sin el dueño ni el token. La búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
 
+`docs/api.md` describe el contrato HTTP. Medido el 2026-12-12: `/api/docs-json` listó 27 rutas, la búsqueda BOG–MDE devolvió NV2100 y NV2101, el mapa de NV2100 trajo 108 asientos, y el dashboard sin sesión respondió 401.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de los logs con Pino: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de los logs con Pino: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha. Este corte de documentación no las volvió a correr. El detalle está en `docs/testing.md`.

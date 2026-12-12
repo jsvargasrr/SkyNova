@@ -371,6 +371,16 @@ El API escribe logs en JSON con Pino. Cada solicitud, salvo salud y la documenta
 
 En el navegador, BOG–MDE del 12 de diciembre mostró NV2100 y NV2101. El mapa de NV2100 cargó y mostró «En vivo». El proceso del puerto 3000 se reinició a las 17:07 con el logger compilado.
 
+## Corte 33 — documentación del API
+
+Fecha: 2026-12-12.
+
+`docs/api.md` describe las rutas bajo `/api/v1`, las cabeceras, el sobre de error, la búsqueda, el bloqueo, la reserva, el pago, el asistente, el dashboard y los eventos de Socket.IO. El README enlaza ese archivo.
+
+Medido el 2026-12-12 contra el proceso local: `/api/docs` respondió HTML y `/api/docs-json` listó 27 rutas. `GET /api/v1/health` respondió `status: ok`. `GET /api/v1/health/ready` respondió `database: up`. BOG–MDE del 12 de diciembre devolvió NV2100 programado con 40 asientos libres y NV2101 retrasado con 54. El mapa de NV2100 trajo 108 asientos y `holdSeconds` 480. Origen y destino iguales respondieron 400. Una ruta inexistente respondió 404. El dashboard sin sesión respondió 401 con `Admin session required`. `GET /api/v1/payments/config` respondió `provider: mock`. `GET /api/v1/assistant` respondió `enabled: true`, porque el archivo local tiene `AI_ENABLED=true`.
+
+Este corte no cambió el API. Las pruebas de integración y el flujo E2E no se volvieron a correr.
+
 ## Siguiente
 
-Escribir `docs/api.md`.
+Escribir `docs/deployment.md`.

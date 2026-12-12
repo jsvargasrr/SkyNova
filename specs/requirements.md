@@ -27,6 +27,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | CID  | Identificador de correlación | P1    | HTTP               | —                                           | —                                            | Integración                | Lista          |
 | DOC  | Documentación del API    | P1        | HTTP               | `GET /api/docs`                             | —                                            | Integración                | Lista          |
 | LOG  | Logs con Pino            | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
+| API  | Documentación escrita del API | P1   | Docs               | —                                           | —                                            | Lectura de rutas           | Lista          |
 
 ## Reglas ya fijadas
 
