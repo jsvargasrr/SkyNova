@@ -10,10 +10,11 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { FlightStatus } from '@skynova/shared';
+import { FlightStatus, type AdminFlightDetail } from '@skynova/shared';
 import { z } from 'zod';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { ChangeFlightStatus, FlightStatusConflictError } from './change-flight-status';
+import { FlightDetailQuery } from './flight-detail.query';
 import { FlightMetricsQuery } from './flight-metrics.query';
 
 const dateSchema = z.string().refine(isIsoDate);
@@ -28,6 +29,7 @@ const statusSchema = z.object({
 export class DashboardController {
   constructor(
     private readonly metrics: FlightMetricsQuery,
+    private readonly detail: FlightDetailQuery,
     private readonly changeStatus: ChangeFlightStatus,
   ) {}
 
@@ -36,6 +38,15 @@ export class DashboardController {
     const parsed = dateSchema.safeParse(firstString(date));
     if (!parsed.success) throw new BadRequestException('Invalid dashboard date');
     return this.metrics.forDate(parsed.data);
+  }
+
+  @Get(':flightId')
+  async detailOf(@Param('flightId') flightId: string): Promise<AdminFlightDetail> {
+    const parsed = flightIdSchema.safeParse(flightId);
+    if (!parsed.success) throw new BadRequestException('Invalid flight');
+    const detail = await this.detail.forFlight(parsed.data);
+    if (!detail) throw new NotFoundException('Flight not found');
+    return detail;
   }
 
   @Get(':flightId/metrics')

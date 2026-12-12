@@ -68,6 +68,11 @@ describe('admin session', () => {
     const closed = await request(app.getHttpServer()).get('/api/v1/admin/activity');
     expect(closed.status).toBe(401);
 
+    const flightId = (listed.body as Array<{ flightId: string }>)[0]?.flightId;
+    if (!flightId) throw new Error('No flight');
+    const closedDetail = await request(app.getHttpServer()).get(`/api/v1/admin/flights/${flightId}`);
+    expect(closedDetail.status).toBe(401);
+
     const seat = await prisma.flightSeat.findFirst({
       where: {
         status: SeatStatus.AVAILABLE,
@@ -85,6 +90,18 @@ describe('admin session', () => {
       .set('x-skynova-owner', owner)
       .send({});
     expect(held.status).toBe(201);
+
+    const detail = await request(app.getHttpServer())
+      .get(`/api/v1/admin/flights/${seat.flightId}`)
+      .set('authorization', `Bearer ${session.body.token}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.seats).toHaveLength(108);
+    expect(JSON.stringify(detail.body)).not.toContain('holdId');
+    expect(
+      (detail.body.holds as Array<{ seatNumber: string; expiresAt: string }>).some(
+        (hold) => hold.seatNumber === seat.seatNumber && Date.parse(hold.expiresAt) > Date.now(),
+      ),
+    ).toBe(true);
 
     let recorded = false;
     for (let attempt = 0; attempt < 10 && !recorded; attempt += 1) {

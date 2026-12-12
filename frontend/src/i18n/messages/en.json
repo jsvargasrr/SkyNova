@@ -245,6 +245,14 @@
       "EXPIRED": "Expired",
       "CANCELLED": "Cancelled"
     },
+    "openFlight": "View flight",
+    "flightDetail": "Flight detail",
+    "backToDashboard": "Back to the dashboard",
+    "detailError": "This flight could not be loaded.",
+    "bookings": "Confirmed bookings",
+    "seatMap": "Seat map",
+    "activeHolds": "Active holds",
+    "noHolds": "There are no active holds.",
     "activityTitle": "Activity",
     "activityEmpty": "There are no holds, sales, or status changes yet.",
     "activity": {

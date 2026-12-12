@@ -26,6 +26,7 @@
 - [x] TASK-107 Acceso del dashboard con sesión firmada.
 - [x] TASK-108 Registro de actividad del dashboard.
 - [x] TASK-109 Gráficas de ocupación del dashboard.
+- [x] TASK-110 Detalle del vuelo con mapa en vivo.
 
 ## P2
 

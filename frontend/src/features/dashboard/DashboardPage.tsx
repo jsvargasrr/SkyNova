@@ -7,6 +7,7 @@ import {
 } from '@skynova/shared';
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { OccupancyCharts } from '@/features/dashboard/OccupancyCharts';
 import { DateField } from '@/features/home/DateField';
@@ -253,7 +254,7 @@ function activityKey(type: ActivityEntry['type']): string {
   return 'status';
 }
 
-function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
+export function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
   const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -368,6 +369,12 @@ function FlightRow({
         <Metric label={t('occupancy.booked')} value={String(flight.seats.booked)} />
         <Metric label={t('occupancy.sales')} value={formatCop(flight.revenueCop, i18n.language)} />
       </dl>
+      <Link
+        to={`/admin/flights/${flight.flightId}`}
+        className="mt-4 inline-block text-sm font-semibold text-primary"
+      >
+        {t('occupancy.openFlight')}
+      </Link>
       {flight.status !== FlightStatus.Cancelled ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {flight.status === FlightStatus.Scheduled ? (

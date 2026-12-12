@@ -95,6 +95,10 @@ El desarrollador dejó Wompi en el simulador y pidió el siguiente paso. Este co
 
 El desarrollador pidió continuar. Las cinco series del prompt se leen de PostgreSQL y se dibujan con Recharts. La primera versión del eje de ventas juntaba las fechas; se acortó la etiqueta y se inclinó. En el navegador, cambiar del 12 al 13 de diciembre movió el último día de la serie.
 
+## Caso del detalle del vuelo
+
+El desarrollador pidió continuar. El detalle reutiliza las métricas y la actividad, y agrega el mapa con el vencimiento de cada bloqueo. El cuerpo no lleva el dueño. En el navegador, el 3B de NV2100 se pintó de naranja al bloquearlo y la cuenta regresiva arrancó en 8:00. Al liberarlo, el bloqueo desapareció.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

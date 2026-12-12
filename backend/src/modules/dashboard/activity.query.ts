@@ -17,9 +17,20 @@ type ActivityType = ActivityEntry['type'];
 export class ActivityQuery {
   constructor(private readonly prisma: PrismaService) {}
 
-  async recent(limit = 12): Promise<ActivityEntry[]> {
+  recent(limit = 12): Promise<ActivityEntry[]> {
+    return this.read({ action: { in: [...ACTIVITY_TYPES] } }, limit);
+  }
+
+  forFlight(flightId: string, limit = 20): Promise<ActivityEntry[]> {
+    return this.read({ action: { in: [...ACTIVITY_TYPES] }, aggregateId: flightId }, limit);
+  }
+
+  private async read(
+    where: { action: { in: string[] }; aggregateId?: string },
+    limit: number,
+  ): Promise<ActivityEntry[]> {
     const rows = await this.prisma.auditLog.findMany({
-      where: { action: { in: [...ACTIVITY_TYPES] } },
+      where,
       orderBy: { createdAt: 'desc' },
       take: limit,
     });

@@ -54,6 +54,8 @@ La sección Actividad lista la hora en Bogotá, el vuelo, el asiento y el tipo. 
 
 Las gráficas de `/admin` salen de `GET /api/v1/admin/charts`. Medido el 2026-12-12: el día mostró ocupación por vuelo, ventas de 14 días, 63 vuelos programados y 1 retrasado, Bogotá como destino con más asientos vendidos, y reservas confirmadas y vencidas. Al elegir el 13 de diciembre, el eje de ventas terminó en ese día.
 
+`/admin/flights/:id` muestra el vuelo, el mapa, los bloqueos con tiempo restante y la actividad de ese vuelo. Medido el 2026-12-12 sobre NV2100: 41 libres, 67 vendidos y 62% de ocupación. El 3C se ve vendido. El 3B pasó a bloqueado con «Tiempo restante 8:00» y, al liberarlo, la lista quedó vacía.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de las gráficas: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después del detalle del vuelo: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.

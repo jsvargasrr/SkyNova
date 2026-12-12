@@ -245,6 +245,14 @@
       "EXPIRED": "Vencida",
       "CANCELLED": "Cancelada"
     },
+    "openFlight": "Ver vuelo",
+    "flightDetail": "Detalle del vuelo",
+    "backToDashboard": "Volver al dashboard",
+    "detailError": "No se pudo leer este vuelo.",
+    "bookings": "Reservas confirmadas",
+    "seatMap": "Mapa de asientos",
+    "activeHolds": "Bloqueos activos",
+    "noHolds": "No hay bloqueos activos.",
     "activityTitle": "Actividad",
     "activityEmpty": "Todavía no hay bloqueos, ventas ni cambios de estado.",
     "activity": {

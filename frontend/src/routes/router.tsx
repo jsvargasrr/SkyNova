@@ -4,6 +4,7 @@ import { AssistantPage } from '@/features/assistant/AssistantPage';
 import { ComingSoonPage } from '@/features/coming-soon/ComingSoonPage';
 import { CheckoutPage } from '@/features/checkout/CheckoutPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { FlightDetailPage } from '@/features/dashboard/FlightDetailPage';
 import { HomePage } from '@/features/home/HomePage';
 import { ReservationsPage } from '@/features/reservations/ReservationsPage';
 import { SearchPage } from '@/features/search/SearchPage';
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
       { path: 'buscar', element: <SearchPage /> },
       { path: 'reservar', element: <CheckoutPage /> },
       { path: 'admin', element: <DashboardPage /> },
+      { path: 'admin/flights/:flightId', element: <FlightDetailPage /> },
       { path: 'asistente', element: <AssistantPage /> },
       { path: 'reservas', element: <ReservationsPage /> },
       { path: 'proximamente/:product', element: <ComingSoonPage /> },

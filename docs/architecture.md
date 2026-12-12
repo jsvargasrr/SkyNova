@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad y las gráficas del dashboard, el cambio de estado del vuelo y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
+Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 
@@ -56,6 +56,8 @@ El pago corre fuera de la transacción. `PAYMENT_PROVIDER` elige `mock` o `wompi
 Después del commit, el publicador guarda en `audit_logs` `seat.held`, `seat.released`, `seat.expired`, `seat.booked` y `flight.status_changed`. El payload guarda el asiento y el estado. `booking.confirmed` no se guarda, porque ese evento lleva el código. `GET /api/v1/admin/activity` devuelve los últimos 12 registros con la hora, el número de vuelo, el asiento y el estado. `activity.recorded` sale solo a la sala `admin`. Un fallo al guardar el registro no deshace el bloqueo ni la venta.
 
 `GET /api/v1/admin/charts` arma las gráficas del día desde PostgreSQL. La ocupación sale de los asientos `BOOKED` de cada vuelo. Las ventas suman el `totalCop` de cada reserva confirmada una sola vez, en el día de Bogotá del pago aprobado. Los destinos suman asientos vendidos. Las reservas se cuentan si alguno de sus vuelos sale ese día. Recharts dibuja esas series en `/admin`.
+
+`GET /api/v1/admin/flights/:id` lee un vuelo para `/admin/flights/:id`. Incluye el mapa, los bloqueos con `expiresAt` y la actividad de ese vuelo. No incluye el dueño ni el identificador del bloqueo. La pantalla entra a `flight:{flightId}` y vuelve a leer el detalle después de un cambio de asiento.
 
 `/admin` lista los vuelos de un día en `America/Bogota` con libres, bloqueados, vendidos y recaudo de reservas `CONFIRMED`. `GET /api/v1/admin/flights/:id/metrics` lee un vuelo. Después de un bloqueo, una liberación o una venta, `dashboard.updated` avisa a la sala `admin` con el identificador del vuelo y la pantalla vuelve a leer PostgreSQL. El evento no lleva el código de reserva.
 

@@ -257,6 +257,16 @@ En el navegador, el 12 de diciembre mostró 64 vuelos, 63 programados y 1 retras
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del dashboard pide las gráficas sin sesión y recibe 401. Con la sesión, la ocupación tiene un punto por vuelo y las ventas cubren 14 días.
 
+## Corte 22 — detalle del vuelo
+
+Fecha: 2026-12-12.
+
+`GET /api/v1/admin/flights/:id` pide la sesión y devuelve el vuelo, los 108 asientos, los bloqueos activos con su vencimiento y la actividad de ese vuelo. La respuesta no lleva el identificador del bloqueo ni el dueño. `/admin/flights/:id` dibuja el mapa y cuenta el tiempo restante. Un cambio de asiento vuelve a leer PostgreSQL.
+
+En el navegador, «Ver vuelo» abrió NV2100: 41 libres, 67 vendidos y 62% de ocupación. El asiento 3C se ve vendido. Al bloquear el 3B, el mapa lo pintó en naranja y la lista mostró «3B · Tiempo restante 8:00» sin recargar. Al liberarlo, la lista volvió a «No hay bloqueos activos.»
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del dashboard pide el detalle sin sesión y recibe 401. Con la sesión, el vuelo bloqueado aparece entre los bloqueos activos y el cuerpo no contiene `holdId`.
+
 ## Siguiente
 
-El detalle de un vuelo en `/admin/flights/:id`, con el mapa de asientos en vivo.
+Restablecer el estado de un vuelo de demostración.
