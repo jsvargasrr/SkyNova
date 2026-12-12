@@ -51,6 +51,8 @@ El pago corre fuera de la transacción. `PAYMENT_PROVIDER` elige `mock` o `wompi
 
 ## Dashboard
 
+`/admin` pide una sesión. `POST /api/v1/admin/session` compara `ADMIN_USER` y `ADMIN_PASSWORD` y devuelve un token firmado con `ADMIN_SESSION_SECRET`. Las lecturas y el cambio de estado exigen ese token. Sin las tres variables, el API responde 503. La sala `admin` solo admite el mismo token.
+
 `/admin` lista los vuelos de un día en `America/Bogota` con libres, bloqueados, vendidos y recaudo de reservas `CONFIRMED`. `GET /api/v1/admin/flights/:id/metrics` lee un vuelo. Después de un bloqueo, una liberación o una venta, `dashboard.updated` avisa a la sala `admin` con el identificador del vuelo y la pantalla vuelve a leer PostgreSQL. El evento no lleva el código de reserva.
 
 `POST /api/v1/admin/flights/:id/status` acepta `DELAYED` o `CANCELLED`. El retraso solo parte de `SCHEDULED` y suma 40 minutos a la llegada, con un `updateMany` sobre el estado actual para que dos clics no sumen dos veces. La cancelación parte de `SCHEDULED`, `DELAYED` o `SOLD_OUT` y no mueve los horarios. Si el vuelo ya está en ese estado, la respuesta repite las métricas y no publica otro evento. Después de la escritura, `flight.status_changed` lleva solo `{ flightId, status }` a las salas `admin` y `catalog`. La búsqueda abierta vuelve a pedir los vuelos. Un vuelo cancelado no admite un bloqueo nuevo.

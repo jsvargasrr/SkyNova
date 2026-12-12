@@ -83,6 +83,10 @@ El desarrollador pidió continuar con lo siguiente. La consulta pide el código 
 
 El desarrollador pidió seguir. No hay llaves de Wompi en `backend/.env`, así que el cobro real no se intentó. Este corte deja el proceso que mantiene la ventana de 90 días al arrancar y cada hora. El primer arranque creó 4.992 vuelos y el siguiente no creó ninguno.
 
+## Caso del acceso al dashboard
+
+El desarrollador pidió seguir. Siguen sin llaves de Wompi. Este corte cierra `/admin` con una sesión firmada. La primera contraseña probada en el navegador fue rechazada y la de demostración abrió la ocupación.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

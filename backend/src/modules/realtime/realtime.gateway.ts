@@ -14,6 +14,7 @@ import {
 } from '@skynova/shared';
 import type { Server, Socket } from 'socket.io';
 import { z } from 'zod';
+import { verifyAdminToken } from '../dashboard/admin-auth';
 
 const joinSchema = z.object({ flightId: z.string().uuid() });
 const seatPayload = z.object({
@@ -44,7 +45,9 @@ export class RealtimeGateway {
   }
 
   @SubscribeMessage('admin.join')
-  joinAdmin(@ConnectedSocket() client: Socket): void {
+  joinAdmin(@ConnectedSocket() client: Socket, @MessageBody() body: unknown): void {
+    const parsed = z.object({ token: z.string().min(1) }).safeParse(body);
+    if (!parsed.success || !verifyAdminToken(parsed.data.token)) return;
     void client.join(adminRoom);
   }
 

@@ -223,6 +223,13 @@
     "delay": "Retrasar 40 min",
     "cancelFlight": "Cancelar vuelo",
     "statusFailed": "No se pudo cambiar el estado del vuelo.",
+    "user": "Usuario",
+    "password": "Contraseña",
+    "signIn": "Entrar",
+    "signingIn": "Entrando…",
+    "logout": "Salir",
+    "denied": "Usuario o contraseña incorrectos.",
+    "unconfigured": "El acceso del dashboard no está configurado.",
     "status": {
       "SCHEDULED": "Programado",
       "DELAYED": "Retrasado",

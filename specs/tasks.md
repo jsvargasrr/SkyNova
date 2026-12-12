@@ -23,6 +23,7 @@
 - [x] TASK-104 Pruebas de integración y un flujo E2E de la reserva.
 - [x] TASK-105 Consulta de una reserva confirmada por código y correo.
 - [x] TASK-106 Proceso programado de la ventana de vuelos.
+- [x] TASK-107 Acceso del dashboard con sesión firmada.
 
 ## P2
 

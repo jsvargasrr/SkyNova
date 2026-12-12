@@ -223,6 +223,13 @@
     "delay": "Atrasar 40 min",
     "cancelFlight": "Cancelar voo",
     "statusFailed": "Não foi possível mudar o estado do voo.",
+    "user": "Usuário",
+    "password": "Senha",
+    "signIn": "Entrar",
+    "signingIn": "Entrando…",
+    "logout": "Sair",
+    "denied": "Usuário ou senha incorretos.",
+    "unconfigured": "O acesso do painel não está configurado.",
     "status": {
       "SCHEDULED": "Programado",
       "DELAYED": "Atrasado",

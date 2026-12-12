@@ -8,9 +8,11 @@ import {
   Param,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { FlightStatus } from '@skynova/shared';
 import { z } from 'zod';
+import { AdminAuthGuard } from './admin-auth.guard';
 import { ChangeFlightStatus, FlightStatusConflictError } from './change-flight-status';
 import { FlightMetricsQuery } from './flight-metrics.query';
 
@@ -22,6 +24,7 @@ const statusSchema = z.object({
 });
 
 @Controller('admin/flights')
+@UseGuards(AdminAuthGuard)
 export class DashboardController {
   constructor(
     private readonly metrics: FlightMetricsQuery,

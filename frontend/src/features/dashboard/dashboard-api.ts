@@ -1,8 +1,43 @@
 import type { FlightMetrics } from '@skynova/shared';
 
+const TOKEN_KEY = 'skynova.adminToken';
+
+export class DashboardRequestError extends Error {
+  constructor(readonly status: number) {
+    super('Dashboard failed');
+  }
+}
+
+export function adminToken(): string {
+  return sessionStorage.getItem(TOKEN_KEY) ?? '';
+}
+
+export function storeAdminToken(token: string): void {
+  sessionStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearAdminToken(): void {
+  sessionStorage.removeItem(TOKEN_KEY);
+}
+
+export async function loginAdmin(username: string, password: string): Promise<void> {
+  const response = await fetch('/api/v1/admin/session', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!response.ok) throw new DashboardRequestError(response.status);
+  const body = (await response.json()) as { token?: string };
+  if (!body.token) throw new DashboardRequestError(500);
+  storeAdminToken(body.token);
+}
+
 export async function loadDashboard(date: string, signal?: AbortSignal): Promise<FlightMetrics[]> {
-  const response = await fetch(`/api/v1/admin/flights?date=${date}`, { signal });
-  if (!response.ok) throw new Error('Dashboard failed');
+  const response = await fetch(`/api/v1/admin/flights?date=${date}`, {
+    signal,
+    headers: authHeaders(),
+  });
+  if (!response.ok) throw new DashboardRequestError(response.status);
   return response.json() as Promise<FlightMetrics[]>;
 }
 
@@ -12,15 +47,22 @@ export async function changeFlightStatus(
 ): Promise<FlightMetrics> {
   const response = await fetch(`/api/v1/admin/flights/${flightId}/status`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...authHeaders() },
     body: JSON.stringify({ status }),
   });
-  if (!response.ok) throw new Error('Flight status failed');
+  if (!response.ok) throw new DashboardRequestError(response.status);
   return response.json() as Promise<FlightMetrics>;
 }
 
 export async function loadFlightMetrics(flightId: string): Promise<FlightMetrics> {
-  const response = await fetch(`/api/v1/admin/flights/${flightId}/metrics`);
-  if (!response.ok) throw new Error('Flight metrics failed');
+  const response = await fetch(`/api/v1/admin/flights/${flightId}/metrics`, {
+    headers: authHeaders(),
+  });
+  if (!response.ok) throw new DashboardRequestError(response.status);
   return response.json() as Promise<FlightMetrics>;
+}
+
+function authHeaders(): Record<string, string> {
+  const token = adminToken();
+  return token ? { authorization: `Bearer ${token}` } : {};
 }

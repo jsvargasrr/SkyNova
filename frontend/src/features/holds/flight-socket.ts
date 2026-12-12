@@ -23,10 +23,10 @@ export function flightSocketConnected(): boolean {
   return flightSocket().connected;
 }
 
-export function joinAdminRoom(): () => void {
+export function joinAdminRoom(token: string): () => void {
   const socket = flightSocket();
   const join = () => {
-    socket.emit('admin.join');
+    socket.emit('admin.join', { token });
   };
   join();
   socket.on('connect', join);

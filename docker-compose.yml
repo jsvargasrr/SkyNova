@@ -31,6 +31,9 @@ services:
       FLIGHT_WINDOW_ENABLED: 'true'
       AI_ENABLED: 'false'
       PAYMENT_PROVIDER: mock
+      ADMIN_USER: skynova
+      ADMIN_PASSWORD: skynova
+      ADMIN_SESSION_SECRET: skynova-demo-session
     depends_on:
       postgres:
         condition: service_healthy

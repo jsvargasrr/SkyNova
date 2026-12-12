@@ -223,6 +223,18 @@ El primer arranque agregó 4.992 vuelos. El siguiente no agregó ninguno. Quedar
 
 `backend/.env` no tiene llaves de Wompi, así que el cobro real del sandbox sigue pendiente.
 
+## Corte 19 — acceso del dashboard
+
+Fecha: 2026-12-12.
+
+`GET /api/v1/admin/flights` y el cambio de estado piden `Authorization: Bearer`. `POST /api/v1/admin/session` compara el usuario y la contraseña de `ADMIN_USER` y `ADMIN_PASSWORD` y devuelve un token firmado con `ADMIN_SESSION_SECRET`, válido 8 horas. Sin esas tres variables el API responde 503. La sala `admin` de Socket.IO solo acepta el mismo token. El evento sigue llevando el identificador del vuelo, no el recaudo.
+
+En el navegador, `/admin` mostró el formulario. Una contraseña distinta dejó «Usuario o contraseña incorrectos.» Con el usuario de demostración `skynova` apareció la ocupación del 12 de diciembre: 64 vuelos, recaudo `$2.268.000` y el botón Salir.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas.
+
+`backend/.env` sigue sin llaves de Wompi.
+
 ## Siguiente
 
 El cobro real de Wompi cuando existan llaves de sandbox.

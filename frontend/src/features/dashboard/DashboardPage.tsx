@@ -1,12 +1,17 @@
 import { defaultSettings, FlightStatus, type FlightMetrics } from '@skynova/shared';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/Button';
 import { DateField } from '@/features/home/DateField';
 import { addCalendarDays } from '@/features/home/calendar';
 import {
+  DashboardRequestError,
+  adminToken,
   changeFlightStatus,
+  clearAdminToken,
   loadDashboard,
   loadFlightMetrics,
+  loginAdmin,
 } from '@/features/dashboard/dashboard-api';
 import {
   flightSocketConnected,
@@ -25,23 +30,35 @@ export function DashboardPage() {
   const minDate = todayInBogota();
   const maxDate = addCalendarDays(minDate, defaultSettings.searchWindowDays);
   const [date, setDate] = useState(minDate);
+  const [token, setToken] = useState(adminToken);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const state = loaded?.date === date ? loaded : ({ status: 'loading' } as const);
+  const state = !token
+    ? ({ status: 'signedOut' } as const)
+    : loaded?.date === date
+      ? loaded
+      : ({ status: 'loading' } as const);
 
   useEffect(() => {
+    if (!token) return;
     const controller = new AbortController();
     const requested = date;
     loadDashboard(requested, controller.signal)
       .then((flights) => setLoaded({ date: requested, status: 'ready', flights }))
       .catch((error: unknown) => {
         if (isAbort(error)) return;
+        if (error instanceof DashboardRequestError && error.status === 401) {
+          clearAdminToken();
+          setToken('');
+          return;
+        }
         setLoaded({ date: requested, status: 'error' });
       });
     return () => controller.abort();
-  }, [date]);
+  }, [date, token]);
 
   useEffect(() => {
-    const leave = joinAdminRoom();
+    if (!token) return;
+    const leave = joinAdminRoom(token);
     const unsubscribe = subscribeDashboardUpdates((flightId) => {
       void loadFlightMetrics(flightId)
         .then((metrics) => {
@@ -53,7 +70,7 @@ export function DashboardPage() {
       unsubscribe();
       leave();
     };
-  }, [date]);
+  }, [date, token]);
 
   const flights = state.status === 'ready' ? state.flights : [];
   const totals = summarize(flights);
@@ -72,16 +89,39 @@ export function DashboardPage() {
           </div>
           <p className="mt-2 max-w-xl text-sm text-muted">{t('occupancy.lead')}</p>
         </div>
-        <div className="w-full max-w-xs">
-          <DateField
-            label={t('occupancy.date')}
-            value={date}
-            min={minDate}
-            max={maxDate}
-            onChange={setDate}
-          />
+        <div className="flex w-full max-w-xs flex-col gap-3">
+          {token ? (
+            <DateField
+              label={t('occupancy.date')}
+              value={date}
+              min={minDate}
+              max={maxDate}
+              onChange={setDate}
+            />
+          ) : null}
+          {token ? (
+            <button
+              type="button"
+              className="self-start text-sm font-semibold text-primary"
+              onClick={() => {
+                clearAdminToken();
+                setToken('');
+                setLoaded(null);
+              }}
+            >
+              {t('occupancy.logout')}
+            </button>
+          ) : null}
         </div>
       </div>
+      {state.status === 'signedOut' ? (
+        <AdminLogin
+          onSignedIn={() => {
+            setLoaded(null);
+            setToken(adminToken());
+          }}
+        />
+      ) : null}
 
       {state.status === 'loading' ? (
         <p className="mt-8 text-sm text-muted" role="status">
@@ -122,6 +162,67 @@ export function DashboardPage() {
         </>
       ) : null}
     </main>
+  );
+}
+
+function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
+  const { t } = useTranslation();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setNotice('');
+    try {
+      await loginAdmin(username.trim(), password);
+      onSignedIn();
+    } catch (error) {
+      setNotice(
+        error instanceof DashboardRequestError && error.status === 503
+          ? t('occupancy.unconfigured')
+          : t('occupancy.denied'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="mt-8 max-w-md space-y-3 rounded-3xl border border-line bg-white p-4" onSubmit={submit}>
+      <label className="block text-sm">
+        <span className="font-semibold">{t('occupancy.user')}</span>
+        <input
+          required
+          autoComplete="username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          className={fieldClass}
+        />
+      </label>
+      <label className="block text-sm">
+        <span className="font-semibold">{t('occupancy.password')}</span>
+        <input
+          required
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          className={fieldClass}
+        />
+      </label>
+      {notice ? (
+        <p className="text-sm text-danger" role="alert">
+          {notice}
+        </p>
+      ) : null}
+      <Button type="submit" variant="primary" disabled={busy}>
+        {busy ? t('occupancy.signingIn') : t('occupancy.signIn')}
+      </Button>
+    </form>
   );
 }
 
@@ -268,6 +369,9 @@ function statusClass(status: FlightStatus): string {
   }
   return `${base} bg-canvas text-ink`;
 }
+
+const fieldClass =
+  'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary';
 
 function todayInBogota(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());

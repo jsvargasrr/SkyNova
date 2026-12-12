@@ -46,6 +46,10 @@ La reserva confirmada muestra el código QR y descarga un PDF. Medido el 2026-12
 
 El calendario llega hasta 90 días después de hoy. El API mantiene vuelos hasta esa fecha y no reescribe los que ya existen. Medido el 2026-12-12: BOG–MDE del 12 de marzo de 2027 mostró NV2100 y NV2101 a `$189.000`. El 13 de marzo no devolvió ofertas. NV2101 del 12 de diciembre siguió retrasado.
 
+## Dashboard
+
+`/admin` no muestra ocupación hasta iniciar sesión. Una contraseña distinta muestra el aviso de acceso incorrecto. Con el usuario de demostración se ve el día en Bogotá. Medido el 2026-12-12: 64 vuelos y recaudo `$2.268.000`.
+
 ## Pruebas
 
-`corepack pnpm test` y `corepack pnpm test:e2e` tienen que pasar con la base sembrada. Medido el 2026-12-12: 3 pruebas de integración y 1 flujo E2E, todas aprobadas. El detalle está en `docs/testing.md`.
+`corepack pnpm test` y `corepack pnpm test:e2e` tienen que pasar con la base sembrada. Medido el 2026-12-12: 4 pruebas de integración y 1 flujo E2E, todas aprobadas. El detalle está en `docs/testing.md`.
