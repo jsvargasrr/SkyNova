@@ -20,7 +20,8 @@
     "db:generate-flights": "corepack pnpm --filter @skynova/backend db:generate-flights",
     "db:studio": "corepack pnpm --filter @skynova/backend db:studio",
     "test": "corepack pnpm --filter @skynova/backend test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:concurrency": "corepack pnpm --filter @skynova/backend test:concurrency"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

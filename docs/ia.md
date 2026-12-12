@@ -167,6 +167,10 @@ El desarrollador pidió continuar. Las reglas de la frase, del bloqueo, del pago
 
 El desarrollador pidió continuar. Dos contextos abrieron NV2101. El segundo vio el asiento bloqueado y, al liberarlo, otra vez libre. `corepack pnpm test:e2e` quedó en 2 pruebas aprobadas.
 
+## Caso del comando de concurrencia
+
+El desarrollador pidió continuar. `corepack pnpm test:concurrency` corrió la carrera de cien dueños. El asiento 1D quedó con un solo bloqueo y después se liberó.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

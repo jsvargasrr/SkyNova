@@ -435,6 +435,16 @@ Fecha: 2026-12-12.
 
 `corepack pnpm test:e2e` quedó en 2 pruebas aprobadas. `corepack pnpm typecheck` y `lint` terminaron bien. Las pruebas de Jest no se volvieron a correr.
 
+## Corte 40 — comando de concurrencia
+
+Fecha: 2026-12-12.
+
+`corepack pnpm test:concurrency` corre la carrera de cien dueños contra un asiento libre. El script elige un vuelo que todavía no sale, cuenta el bloqueo por su identificador y libera el asiento al terminar.
+
+La primera corrida encontró el API reiniciándose y falló con conexión rechazada. La siguiente, con el API otra vez en el puerto 3000, dejó el asiento 1D con 1 respuesta 201, 99 respuestas 409, 0 respuestas 500 y 1 bloqueo, en 120 ms. La liberación respondió 200 y el asiento volvió a `AVAILABLE`.
+
+`corepack pnpm typecheck` y `lint` terminaron bien. Jest y Playwright no se volvieron a correr.
+
 ## Siguiente
 
-Agregar `pnpm test:concurrency`. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.
+Escribir la matriz de cumplimiento. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.

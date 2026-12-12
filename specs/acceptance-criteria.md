@@ -89,3 +89,5 @@ Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración 
 `corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de las pruebas unitarias: 10 suites y 20 pruebas aprobadas, 16 unitarias y 4 de integración. Este corte no las volvió a correr.
 
 `corepack pnpm test:e2e` cubre la reserva y el mismo asiento en dos navegadores. Medido el 2026-12-12: 2 pruebas aprobadas. El segundo navegador vio el asiento de NV2101 deshabilitado después del bloqueo y habilitado después de liberarlo. El detalle está en `docs/testing.md`.
+
+`corepack pnpm test:concurrency` corre la carrera de cien dueños. Medido el 2026-12-12 sobre el asiento 1D: 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 bloqueo, en 120 ms. El asiento volvió a `AVAILABLE`.

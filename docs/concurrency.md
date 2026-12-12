@@ -11,7 +11,7 @@ Los eventos `seat.held`, `seat.released` y `seat.expired` se publican después d
 Cien solicitudes distintas contra el mismo asiento dejan un solo bloqueo. La repetición está en `backend/scripts/hold-race.ts`:
 
 ```bash
-corepack pnpm --filter @skynova/backend exec tsx scripts/hold-race.ts
+corepack pnpm test:concurrency
 ```
 
-El 2026-12-11, sobre el 3D del vuelo `6d38e507-a38d-43e5-8812-4f4ac9c576c6`, el resultado fue 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 fila `HELD` y 1 bloqueo, en 125 ms. Después el script liberó ese asiento.
+El comando necesita el API en el puerto 3000. El 2026-12-11, sobre el 3D del vuelo `6d38e507-a38d-43e5-8812-4f4ac9c576c6`, el resultado fue 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 fila `HELD` y 1 bloqueo, en 125 ms. El 2026-12-12, sobre el asiento 1D, el resultado fue 1 respuesta 201, 99 respuestas 409, 0 respuestas 500 y 1 bloqueo, en 120 ms. En los dos casos el script liberó el asiento.

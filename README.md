@@ -38,6 +38,7 @@ corepack pnpm db:seed
 corepack pnpm dev
 corepack pnpm test
 corepack pnpm test:e2e
+corepack pnpm test:concurrency
 ```
 
 - Tienda: http://localhost:5173

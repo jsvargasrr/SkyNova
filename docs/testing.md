@@ -35,7 +35,9 @@ Medido el 2026-12-12: 2 pruebas, 2 aprobadas.
 
 ## Concurrencia
 
-La carrera de cien solicitudes sigue en `backend/scripts/hold-race.ts`. No forma parte de `pnpm test`.
+`corepack pnpm test:concurrency` corre `backend/scripts/hold-race.ts` contra `http://localhost:3000`. Hace falta el API arriba y la base sembrada. Cien dueños piden el mismo asiento libre de un vuelo que todavía no sale. El script exige 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 fila `HELD` y 1 bloqueo. Después libera ese asiento. No forma parte de `pnpm test`.
+
+Medido el 2026-12-12 sobre el asiento 1D de NV2100 del 13 de diciembre: 1 respuesta 201, 99 respuestas 409, 0 respuestas 500, 1 bloqueo, en 120 ms. La liberación respondió 200 y el asiento volvió a `AVAILABLE`.
 
 ## CI
 

@@ -10,7 +10,10 @@ async function main(): Promise<void> {
     const seat = await prisma.flightSeat.findFirst({
       where: {
         status: SeatStatus.AVAILABLE,
-        flight: { status: { in: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] } },
+        flight: {
+          status: { in: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] },
+          departureAt: { gt: new Date() },
+        },
       },
       select: { flightId: true, seatNumber: true },
     });
@@ -42,7 +45,8 @@ async function main(): Promise<void> {
       where: { flightId: seat.flightId, seatNumber: seat.seatNumber },
       select: { status: true, holdId: true },
     });
-    const holds = await prisma.seatHold.count({ where: { ownerToken: { in: owners } } });
+    const holdId = stored[0]?.holdId;
+    const holds = holdId ? await prisma.seatHold.count({ where: { id: holdId } }) : 0;
     const winner = results.find((result) => result.status === 201);
     const report = {
       flightId: seat.flightId,

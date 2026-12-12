@@ -33,6 +33,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | ADR  | ADR de Nova AI              | P1        | Docs               | `POST /api/v1/assistant/search`             | —                                            | Lectura del asistente      | Lista          |
 | UNI  | Pruebas unitarias           | P1        | Tests              | —                                           | —                                            | Jest                       | Lista          |
 | E2E2 | E2E con dos navegadores     | P1        | Tests              | —                                           | `seat.held`, `seat.released`                 | Playwright                 | Lista          |
+| RAC  | Comando de concurrencia     | P1        | Tests              | `POST /api/v1/flights/:id/seats/:seat/hold` | `seat.held`                                  | `test:concurrency`         | Lista          |
 
 ## Reglas ya fijadas
 

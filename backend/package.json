@@ -9,6 +9,7 @@
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "eslint .",
     "test": "jest --runInBand",
+    "test:concurrency": "tsx scripts/hold-race.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma generate && tsx prisma/seed.ts",
     "db:generate-flights": "tsx prisma/generate-flights.ts",

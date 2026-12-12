@@ -10,14 +10,13 @@ También están el ida y vuelta, `/reservas`, la ventana de 90 días, la sesión
 
 El API tiene salud de la base, un solo sobre de error, Helmet, límite de solicitudes, identificador de correlación, Swagger en `/api/docs` y logs JSON con Pino. El contrato está en `docs/api.md`. El arranque local y Compose están en `docs/deployment.md`.
 
-`corepack pnpm test` cubre el bloqueo, el checkout, la ventana y el dashboard. El flujo E2E de una reserva se midió el 2026-12-12. La carrera de cien solicitudes vive en `backend/scripts/hold-race.ts` y no forma parte de `pnpm test`.
+`corepack pnpm test` cubre el bloqueo, el checkout, la ventana y el dashboard. El flujo E2E de una reserva se midió el 2026-12-12. La carrera de cien solicitudes vive en `backend/scripts/hold-race.ts` y se corre con `corepack pnpm test:concurrency`. No forma parte de `pnpm test`.
 
 ## Cierre de la entrega
 
 Esto todavía no está escrito o no se volvió a medir:
 
 - La estimación de horas del desarrollador en `docs/ia.md`. Esa cifra no se inventa.
-- Un comando `pnpm test:concurrency` que envuelva `backend/scripts/hold-race.ts`.
 - Una matriz de cumplimiento contra el enunciado.
 - Reconstruir las imágenes de Compose. Las que estaban arriba el 2026-12-12 se crearon a las 02:54 UTC y todavía no traen `/health/ready` ni `/api/docs`.
 
