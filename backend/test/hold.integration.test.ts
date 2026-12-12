@@ -18,6 +18,16 @@ describe('seat hold', () => {
   });
 
   it('lets one owner hold a free seat and rejects the other with 409', async () => {
+    const live = await request(app.getHttpServer()).get('/api/v1/health');
+    expect(live.status).toBe(200);
+    expect(live.body.status).toBe('ok');
+
+    const ready = await request(app.getHttpServer()).get('/api/v1/health/ready');
+    expect(ready.status).toBe(200);
+    expect(ready.body.status).toBe('ok');
+    expect(ready.body.database).toBe('up');
+    expect(JSON.stringify(ready.body)).not.toContain('postgresql://');
+
     const seat = await prisma.flightSeat.findFirst({
       where: {
         status: SeatStatus.AVAILABLE,

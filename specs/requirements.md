@@ -20,6 +20,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | RST  | Restablecer un vuelo     | P1        | Dashboard          | `POST /api/v1/admin/flights/:id/status`     | `flight.status_changed`                      | Integración                | Lista          |
 | HLD  | Duración de bloqueos     | P1        | Dashboard          | `PUT /api/v1/admin/settings/hold-duration`  | —                                            | Integración                | Lista          |
 | LST  | Reservas y pagos         | P1        | Dashboard          | `GET /api/v1/admin/bookings`                | `dashboard.updated`                          | Integración                | Lista          |
+| RDY  | Salud de la base         | P1        | Health             | `GET /api/v1/health/ready`                  | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

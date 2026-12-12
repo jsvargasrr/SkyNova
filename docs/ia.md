@@ -111,6 +111,10 @@ El desarrollador pidió el siguiente paso. La duración sale de `system_settings
 
 El desarrollador pidió el siguiente paso. Las listas leen PostgreSQL y ocultan el código mientras la reserva no está confirmada. En el navegador, Reservas mostró `58M5BV` y la ida y vuelta `5XWDE8`. Pagos mostró el cobro aprobado de `58M5BV` y, al filtrar Rechazado, solo el pago rechazado de `3VMBVW`.
 
+## Caso de la salud de la base
+
+El desarrollador pidió continuar. La ruta de listo consulta PostgreSQL y no publica la URL. En el navegador, `/api/v1/health/ready` mostró `database: up`.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

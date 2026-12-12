@@ -297,6 +297,16 @@ En el navegador, `/admin` mostró los enlaces Reservas y Pagos. El 12 de diciemb
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba pide las dos listas sin sesión y recibe 401. Con la sesión, un estado inválido responde 400, la lista del día incluye `58M5BV` y el cuerpo no contiene `ownerToken`, `holdId` ni `idempotencyKey`.
 
+## Corte 26 — salud de la base
+
+Fecha: 2026-12-12.
+
+`GET /api/v1/health` sigue diciendo que el proceso está vivo. `GET /api/v1/health/ready` ejecuta `SELECT 1` en PostgreSQL. Si la base responde, el cuerpo trae `status: ok` y `database: up`. Si no responde, la API contesta 503 con `database: down`. El cuerpo no incluye la URL de conexión. El healthcheck de Compose pasa a pedir `/health/ready`.
+
+Medido el 2026-12-12: `/api/v1/health` respondió 200 y `status: ok`. `/api/v1/health/ready`, directo en el puerto 3000 y a través del proxy de Vite, respondió 200 con `database: up`. El navegador mostró ese mismo JSON.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del bloqueo pide las dos rutas y comprueba que la de listo responde `database: up` sin la cadena de conexión.
+
 ## Siguiente
 
-Agregar la salud de la base en `GET /api/v1/health/ready`.
+Unificar las respuestas de error del API.

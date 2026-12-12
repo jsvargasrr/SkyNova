@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos, las listas de reservas y pagos, y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
+Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos, las listas de reservas y pagos, la salud de la base y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 
@@ -74,6 +74,10 @@ Después del commit, el publicador guarda en `audit_logs` `seat.held`, `seat.rel
 ## Ventana de vuelos
 
 La semilla deja 14 días para el arranque local. `FlightWindowWorker` llama a `MaintainFlightWindow` al iniciar y cada hora. El horizonte sale de `FLIGHT_WINDOW_DAYS`, con valor 90. La generación usa lotes y omite un vuelo cuyo número y salida ya existen, así que no pisa reservas ni estados. El candado `pg_try_advisory_xact_lock` corre dentro de la misma transacción que la escritura. Las pruebas dejan `FLIGHT_WINDOW_ENABLED=false`.
+
+## Salud
+
+`GET /api/v1/health` responde que el proceso está vivo. `GET /api/v1/health/ready` ejecuta `SELECT 1`. Si PostgreSQL responde, el cuerpo trae `database: up`. Si no, la API responde 503 y `database: down`. Ninguna de las dos rutas publica la URL de conexión. El healthcheck de Compose pide la ruta de listo.
 
 ## Entrega
 
