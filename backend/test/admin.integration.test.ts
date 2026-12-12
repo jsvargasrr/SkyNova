@@ -4,6 +4,7 @@ import { FlightStatus, PrismaClient, SeatStatus } from '@prisma/client';
 import request from 'supertest';
 import { loginLimit } from '../src/http/throttle';
 import { readAdminSettings } from '../src/modules/dashboard/admin-auth';
+import { addCalendarDays, zonedTimeToUtc } from '../src/modules/inventory/infrastructure/zoned-time';
 import { createApp } from './create-app';
 
 describe('admin session', () => {
@@ -25,9 +26,10 @@ describe('admin session', () => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(
       new Date(),
     );
+    const day = await firstDayWithFlights(prisma, today);
 
     const open = await request(app.getHttpServer()).get('/api/v1/admin/flights').query({
-      date: today,
+      date: day,
     });
     expect(open.status).toBe(401);
 
@@ -44,22 +46,23 @@ describe('admin session', () => {
 
     const listed = await request(app.getHttpServer())
       .get('/api/v1/admin/flights')
-      .query({ date: today })
+      .query({ date: day })
       .set('authorization', `Bearer ${session.body.token}`);
     expect(listed.status).toBe(200);
     expect(Array.isArray(listed.body)).toBe(true);
+    expect(listed.body.length).toBeGreaterThan(0);
 
     const closedCharts = await request(app.getHttpServer()).get('/api/v1/admin/charts').query({
-      date: today,
+      date: day,
     });
     expect(closedCharts.status).toBe(401);
 
     const charts = await request(app.getHttpServer())
       .get('/api/v1/admin/charts')
-      .query({ date: today })
+      .query({ date: day })
       .set('authorization', `Bearer ${session.body.token}`);
     expect(charts.status).toBe(200);
-    expect(charts.body.date).toBe(today);
+    expect(charts.body.date).toBe(day);
     expect(charts.body.occupancyByFlight).toHaveLength(listed.body.length);
     expect(charts.body.salesByDay).toHaveLength(14);
     expect(charts.body.flightStatus).toEqual(
@@ -165,23 +168,23 @@ describe('admin session', () => {
 
     const closedBookings = await request(app.getHttpServer())
       .get('/api/v1/admin/bookings')
-      .query({ date: today });
+      .query({ date: day });
     expect(closedBookings.status).toBe(401);
 
     const closedPayments = await request(app.getHttpServer())
       .get('/api/v1/admin/payments')
-      .query({ date: today });
+      .query({ date: day });
     expect(closedPayments.status).toBe(401);
 
     const badBookingStatus = await request(app.getHttpServer())
       .get('/api/v1/admin/bookings')
-      .query({ date: today, status: 'OPEN' })
+      .query({ date: day, status: 'OPEN' })
       .set('authorization', `Bearer ${session.body.token}`);
     expect(badBookingStatus.status).toBe(400);
 
     const bookings = await request(app.getHttpServer())
       .get('/api/v1/admin/bookings')
-      .query({ date: today })
+      .query({ date: day })
       .set('authorization', `Bearer ${session.body.token}`);
     expect(bookings.status).toBe(200);
     expect(Array.isArray(bookings.body)).toBe(true);
@@ -192,9 +195,16 @@ describe('admin session', () => {
 
     const known = await prisma.booking.findUnique({
       where: { code: '58M5BV' },
-      select: { id: true, status: true },
+      select: {
+        id: true,
+        status: true,
+        segments: { select: { flight: { select: { departureAt: true } } } },
+      },
     });
-    if (known?.status === 'CONFIRMED') {
+    const knownOnDay = known?.segments.some(
+      (segment) => bogotaDate(segment.flight.departureAt) === day,
+    );
+    if (known?.status === 'CONFIRMED' && knownOnDay) {
       expect(
         (bookings.body as Array<{ id: string; code: string | null }>).some(
           (row) => row.id === known.id && row.code === '58M5BV',
@@ -209,7 +219,7 @@ describe('admin session', () => {
       expect(confirmed.code).toMatch(/^[A-Z0-9]{6}$/);
       const onlyConfirmed = await request(app.getHttpServer())
         .get('/api/v1/admin/bookings')
-        .query({ date: today, status: 'CONFIRMED' })
+        .query({ date: day, status: 'CONFIRMED' })
         .set('authorization', `Bearer ${session.body.token}`);
       expect(onlyConfirmed.status).toBe(200);
       expect(
@@ -227,7 +237,7 @@ describe('admin session', () => {
 
     const payments = await request(app.getHttpServer())
       .get('/api/v1/admin/payments')
-      .query({ date: today })
+      .query({ date: day })
       .set('authorization', `Bearer ${session.body.token}`);
     expect(payments.status).toBe(200);
     expect(Array.isArray(payments.body)).toBe(true);
@@ -337,4 +347,21 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
+}
+
+function bogotaDate(value: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(value);
+}
+
+async function firstDayWithFlights(prisma: PrismaClient, today: string): Promise<string> {
+  for (let offset = 0; offset < 14; offset += 1) {
+    const date = addCalendarDays(today, offset);
+    const from = zonedTimeToUtc(date, 0, 0, 'America/Bogota');
+    const until = zonedTimeToUtc(addCalendarDays(date, 1), 0, 0, 'America/Bogota');
+    const count = await prisma.flight.count({
+      where: { departureAt: { gte: from, lt: until } },
+    });
+    if (count > 0) return date;
+  }
+  throw new Error('No flight');
 }

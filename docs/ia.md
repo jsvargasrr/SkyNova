@@ -143,6 +143,10 @@ El desarrollador pidió continuar. El API escribe cada solicitud en JSON con el 
 
 El desarrollador pidió continuar. `docs/api.md` quedó escrito a partir de las rutas y de las respuestas medidas el mismo día. La búsqueda BOG–MDE, el mapa de NV2100 y el 401 del dashboard coincidieron con ese texto.
 
+## Caso de la prueba del dashboard
+
+CI falló porque la lista de hoy llegó vacía después de la última salida. La prueba pasó a usar el primer día con vuelos. En local, `corepack pnpm test` quedó en 4 pruebas aprobadas.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

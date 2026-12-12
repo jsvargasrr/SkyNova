@@ -381,6 +381,16 @@ Medido el 2026-12-12 contra el proceso local: `/api/docs` respondió HTML y `/ap
 
 Este corte no cambió el API. Las pruebas de integración y el flujo E2E no se volvieron a correr.
 
+## Corte 34 — prueba del dashboard después de la última salida
+
+Fecha: 2026-12-12.
+
+CI falló en `admin.integration.test.ts` con `No flight`. La semilla omite una salida que ya pasó. El último horario del día es 16:20 en la zona del aeropuerto. Una corrida de CI después de esa hora, sobre una base nueva, deja el día de hoy sin vuelos. La prueba pedía la lista de hoy y encontraba un arreglo vacío.
+
+La prueba ahora toma el primer día, desde hoy en Bogotá, que tiene vuelos. `58M5BV` se exige en la lista solo si ese vuelo sale el día elegido.
+
+`corepack pnpm typecheck`, `lint` y `test` terminaron bien. Quedaron 4 pruebas aprobadas. El flujo E2E no se volvió a correr.
+
 ## Siguiente
 
 Escribir `docs/deployment.md`.

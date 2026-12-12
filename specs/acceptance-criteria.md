@@ -80,4 +80,4 @@ Los logs del API salen en JSON. Medido el 2026-12-12: la prueba de integración 
 
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de los logs con Pino: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha. Este corte de documentación no las volvió a correr. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de corregir la prueba del dashboard: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
