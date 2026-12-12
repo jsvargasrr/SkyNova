@@ -19,9 +19,31 @@ export interface CreateBookingRequest {
   passengers: CheckoutPassenger[];
 }
 
+export interface PaymentCard {
+  number: string;
+  cvc: string;
+  expMonth: string;
+  expYear: string;
+  holder: string;
+}
+
 export interface ConfirmBookingRequest {
   idempotencyKey: string;
-  outcome: 'APPROVED' | 'DECLINED';
+  outcome?: 'APPROVED' | 'DECLINED';
+  acceptedTerms?: boolean;
+  card?: PaymentCard;
+}
+
+export interface PaymentConfig {
+  provider: 'mock' | 'wompi';
+  ready: boolean;
+  termsUrl: string | null;
+  personalDataUrl: string | null;
+}
+
+export interface BookingTicketView {
+  ticketNumber: string;
+  passengerName: string;
 }
 
 export interface BookingPassengerView {
@@ -54,4 +76,7 @@ export interface BookingView {
   flights: BookingFlightView[];
   passengers: BookingPassengerView[];
   paymentStatus: PaymentStatus | null;
+  paymentProvider: string | null;
+  tickets: BookingTicketView[];
+  qrSvg: string | null;
 }

@@ -13,4 +13,4 @@ La tienda busca solo ida o ida y vuelta, bloquea el asiento, confirma con pago s
 
 ## Fuera del primer entregable
 
-Multidestino, varias cabinas, Wompi, código QR y PDF. Nova AI existe detrás de `AI_ENABLED` y el valor por defecto es apagado.
+Multidestino y varias cabinas. Nova AI existe detrás de `AI_ENABLED` y el valor por defecto es apagado. Wompi queda listo detrás de `PAYMENT_PROVIDER=wompi`; sin llaves de sandbox el pago sigue siendo el simulador. El boleto confirmado muestra el código QR y se descarga en PDF.

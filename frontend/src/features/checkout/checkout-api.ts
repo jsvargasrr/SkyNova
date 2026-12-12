@@ -1,4 +1,4 @@
-import type { BookingView, CheckoutPassenger } from '@skynova/shared';
+import type { BookingView, CheckoutPassenger, PaymentCard, PaymentConfig } from '@skynova/shared';
 import { holdOwner } from '@/features/holds/owner';
 
 export class CheckoutRequestError extends Error {
@@ -24,15 +24,33 @@ export function loadBooking(id: string): Promise<BookingView> {
   return request<BookingView>(`/api/v1/bookings/${id}`);
 }
 
+export function paymentConfig(): Promise<PaymentConfig> {
+  return request<PaymentConfig>('/api/v1/payments/config');
+}
+
 export function confirmBooking(
   id: string,
   idempotencyKey: string,
-  outcome: 'APPROVED' | 'DECLINED',
+  payment: { outcome?: 'APPROVED' | 'DECLINED'; acceptedTerms?: boolean; card?: PaymentCard },
 ): Promise<BookingView> {
   return request<BookingView>(`/api/v1/bookings/${id}/confirm`, {
     method: 'POST',
-    body: JSON.stringify({ idempotencyKey, outcome }),
+    body: JSON.stringify({ idempotencyKey, ...payment }),
   });
+}
+
+export async function downloadTicket(id: string): Promise<void> {
+  const headers = new Headers();
+  headers.set('x-skynova-owner', holdOwner());
+  const response = await fetch(`/api/v1/bookings/${id}/ticket.pdf`, { headers });
+  if (!response.ok) throw new CheckoutRequestError(response.status);
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'skynova-ticket.pdf';
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

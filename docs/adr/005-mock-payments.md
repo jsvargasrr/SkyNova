@@ -2,11 +2,11 @@
 
 ## Contexto
 
-La historia de confirmación pide un pago y un código de reserva. Wompi, el código QR y el PDF quedan fuera del primer entregable. Aun así, el checkout no debe quedar atado a un proveedor concreto.
+La historia de confirmación pide un pago y un código de reserva. El checkout no debe quedar atado a un proveedor concreto, y la tienda tiene que funcionar sin credenciales externas.
 
 ## Decisión
 
-`PaymentGateway` es el puerto. La implementación actual es `MockPaymentGateway`, con proveedor `mock`. El cuerpo de `POST /api/v1/bookings/:id/confirm` trae `idempotencyKey` y `outcome` (`APPROVED` o `DECLINED`). El cobro usa el total que el servidor copió de `flight_fares`.
+`PaymentGateway` es el puerto. `PAYMENT_PROVIDER=mock` usa `MockPaymentGateway`. `PAYMENT_PROVIDER=wompi` usa `WompiPaymentGateway` contra el sandbox, y solo si existen llaves `pub_test_`, `prv_test_` y `test_integrity_`. Sin esas llaves el cobro responde 503. El cuerpo de `POST /api/v1/bookings/:id/confirm` trae `idempotencyKey`. En el simulador también trae `outcome`. En Wompi trae la tarjeta y la aceptación de los contratos; el resultado lo decide el sandbox. El cobro usa el total que el servidor copió de `flight_fares`. La tarjeta no se guarda. La reserva confirmada incluye el código QR y `GET /api/v1/bookings/:id/ticket.pdf`.
 
 El cobro se espera fuera de la transacción. Después, una transacción corta bloquea la reserva. Si ya está `CONFIRMED`, o si esa clave de idempotencia ya existe, se devuelve la misma vista y no se publican otra vez `seat.booked` ni `booking.confirmed`.
 
@@ -14,7 +14,7 @@ Un `APPROVED` pasa los asientos de `HELD` a `BOOKED`, emite el tiquete y recién
 
 ## Alternativas
 
-- Wompi en este corte: suma credenciales, webhooks y un sandbox antes de cerrar la reserva.
+- Llamar a Wompi con llaves de producción: el adaptador solo acepta prefijos de sandbox.
 - Cobrar dentro de la transacción: mantiene filas bloqueadas mientras espera al proveedor.
 - Dejar que el cliente envíe el total: el precio dejaría de salir del inventario.
 

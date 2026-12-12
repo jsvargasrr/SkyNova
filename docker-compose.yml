@@ -28,6 +28,7 @@ services:
       DATABASE_URL: postgresql://skynova:skynova@postgres:5432/skynova
       SEED_HORIZON_DAYS: 14
       AI_ENABLED: 'false'
+      PAYMENT_PROVIDER: mock
     depends_on:
       postgres:
         condition: service_healthy

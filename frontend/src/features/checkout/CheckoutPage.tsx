@@ -3,6 +3,8 @@ import {
   countries,
   type BookingView,
   type CheckoutPassenger,
+  type PaymentCard,
+  type PaymentConfig,
   type PassengerType as PassengerKind,
 } from '@skynova/shared';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
@@ -13,7 +15,9 @@ import {
   CheckoutRequestError,
   confirmBooking,
   createBooking,
+  downloadTicket,
   loadBooking,
+  paymentConfig,
 } from '@/features/checkout/checkout-api';
 import { loadSeatMap } from '@/features/holds/hold-api';
 import { formatClock, formatCop } from '@/features/search/format';
@@ -43,6 +47,16 @@ export function CheckoutPage() {
   const [booking, setBooking] = useState<BookingView | null>(null);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [payment, setPayment] = useState<PaymentConfig | null>(null);
+  const [card, setCard] = useState<PaymentCard>({
+    number: '',
+    cvc: '',
+    expMonth: '',
+    expYear: '',
+    holder: '',
+  });
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedData, setAcceptedData] = useState(false);
   const countryOptions = useMemo(
     () => [...countries].sort((left, right) => left.name.localeCompare(right.name)),
     [],
@@ -62,6 +76,21 @@ export function CheckoutPage() {
       active = false;
     };
   }, [holdId]);
+
+  useEffect(() => {
+    let active = true;
+    paymentConfig()
+      .then((next) => {
+        if (active) setPayment(next);
+      })
+      .catch(() => {
+        if (active)
+          setPayment({ provider: 'mock', ready: true, termsUrl: null, personalDataUrl: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function updateDraft(index: number, patch: Partial<Draft>) {
     setDrafts((current) =>
@@ -91,12 +120,19 @@ export function CheckoutPage() {
         {booking?.status === 'CONFIRMED' ? t('checkout.confirmed') : t('checkout.title')}
       </h1>
       {booking?.status === 'CONFIRMED' && booking.code ? (
-        <Confirmed booking={booking} />
+        <Confirmed booking={booking} onDownload={() => void downloadTicket(booking.id)} />
       ) : booking ? (
         <Payment
           booking={booking}
           busy={busy}
           notice={notice}
+          payment={payment}
+          card={card}
+          acceptedTerms={acceptedTerms}
+          acceptedData={acceptedData}
+          onCard={setCard}
+          onAcceptedTerms={setAcceptedTerms}
+          onAcceptedData={setAcceptedData}
           onPay={(outcome) => void pay(outcome)}
         />
       ) : (
@@ -213,9 +249,18 @@ export function CheckoutPage() {
     setBusy(true);
     setNotice('');
     try {
-      const next = await confirmBooking(booking.id, crypto.randomUUID(), outcome);
+      const next = await confirmBooking(booking.id, crypto.randomUUID(), {
+        outcome: payment?.provider === 'wompi' ? undefined : outcome,
+        acceptedTerms: payment?.provider === 'wompi' ? acceptedTerms && acceptedData : undefined,
+        card:
+          payment?.provider === 'wompi'
+            ? { ...card, number: card.number.replace(/\s/g, '') }
+            : undefined,
+      });
       setBooking(next);
-      if (next.paymentStatus === 'DECLINED') setNotice(t('checkout.declined'));
+      if (next.paymentStatus === 'DECLINED' || next.paymentStatus === 'FAILED') {
+        setNotice(t('checkout.declined'));
+      }
     } catch (error) {
       setNotice(messageFor(error instanceof CheckoutRequestError ? error.status : 0, t));
     } finally {
@@ -228,14 +273,29 @@ function Payment({
   booking,
   busy,
   notice,
+  payment,
+  card,
+  acceptedTerms,
+  acceptedData,
+  onCard,
+  onAcceptedTerms,
+  onAcceptedData,
   onPay,
 }: {
   booking: BookingView;
   busy: boolean;
   notice: string;
+  payment: PaymentConfig | null;
+  card: PaymentCard;
+  acceptedTerms: boolean;
+  acceptedData: boolean;
+  onCard: (card: PaymentCard) => void;
+  onAcceptedTerms: (value: boolean) => void;
+  onAcceptedData: (value: boolean) => void;
   onPay: (outcome: 'APPROVED' | 'DECLINED') => void;
 }) {
   const { t, i18n } = useTranslation();
+  const wompi = payment?.provider === 'wompi';
   return (
     <section className="mt-6 rounded-3xl border border-line bg-white p-4">
       <FlightLine booking={booking} />
@@ -252,29 +312,180 @@ function Payment({
       <p className="mt-4 text-lg font-semibold">
         {t('checkout.total')} {formatCop(booking.totalCop, i18n.language)}
       </p>
+      {wompi ? (
+        <CardFields
+          card={card}
+          acceptedTerms={acceptedTerms}
+          acceptedData={acceptedData}
+          termsUrl={payment?.termsUrl ?? null}
+          personalDataUrl={payment?.personalDataUrl ?? null}
+          ready={Boolean(payment?.ready)}
+          onCard={onCard}
+          onAcceptedTerms={onAcceptedTerms}
+          onAcceptedData={onAcceptedData}
+        />
+      ) : null}
       {notice ? (
         <p className="mt-3 text-sm text-danger" role="alert">
           {notice}
         </p>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button variant="primary" disabled={busy} onClick={() => onPay('APPROVED')}>
+        <Button
+          variant="primary"
+          disabled={busy || (wompi && (!payment?.ready || !acceptedTerms || !acceptedData))}
+          onClick={() => onPay('APPROVED')}
+        >
           {busy ? t('checkout.paying') : t('checkout.pay')}
         </Button>
-        <Button variant="ghost" disabled={busy} onClick={() => onPay('DECLINED')}>
-          {t('checkout.decline')}
-        </Button>
+        {wompi ? null : (
+          <Button variant="ghost" disabled={busy} onClick={() => onPay('DECLINED')}>
+            {t('checkout.decline')}
+          </Button>
+        )}
       </div>
     </section>
   );
 }
 
-function Confirmed({ booking }: { booking: BookingView }) {
+function CardFields({
+  card,
+  acceptedTerms,
+  acceptedData,
+  termsUrl,
+  personalDataUrl,
+  ready,
+  onCard,
+  onAcceptedTerms,
+  onAcceptedData,
+}: {
+  card: PaymentCard;
+  acceptedTerms: boolean;
+  acceptedData: boolean;
+  termsUrl: string | null;
+  personalDataUrl: string | null;
+  ready: boolean;
+  onCard: (card: PaymentCard) => void;
+  onAcceptedTerms: (value: boolean) => void;
+  onAcceptedData: (value: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <p className="text-sm text-muted sm:col-span-2">
+        {ready ? t('checkout.sandboxHint') : t('checkout.providerOff')}
+      </p>
+      <Field label={t('checkout.cardNumber')}>
+        <input
+          required
+          inputMode="numeric"
+          autoComplete="cc-number"
+          value={card.number}
+          onChange={(event) => onCard({ ...card, number: event.target.value })}
+          className={fieldClass}
+        />
+      </Field>
+      <Field label={t('checkout.cardHolder')}>
+        <input
+          required
+          autoComplete="cc-name"
+          value={card.holder}
+          onChange={(event) => onCard({ ...card, holder: event.target.value })}
+          className={fieldClass}
+        />
+      </Field>
+      <Field label={t('checkout.cardExpiry')}>
+        <span className="grid grid-cols-2 gap-2">
+          <input
+            required
+            inputMode="numeric"
+            placeholder="MM"
+            autoComplete="cc-exp-month"
+            value={card.expMonth}
+            onChange={(event) => onCard({ ...card, expMonth: event.target.value })}
+            className={fieldClass}
+          />
+          <input
+            required
+            inputMode="numeric"
+            placeholder="AA"
+            autoComplete="cc-exp-year"
+            value={card.expYear}
+            onChange={(event) => onCard({ ...card, expYear: event.target.value })}
+            className={fieldClass}
+          />
+        </span>
+      </Field>
+      <Field label={t('checkout.cardCvc')}>
+        <input
+          required
+          inputMode="numeric"
+          autoComplete="cc-csc"
+          value={card.cvc}
+          onChange={(event) => onCard({ ...card, cvc: event.target.value })}
+          className={fieldClass}
+        />
+      </Field>
+      <label className="flex items-start gap-2 text-sm sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={acceptedTerms}
+          onChange={(event) => onAcceptedTerms(event.target.checked)}
+        />
+        <span>
+          {t('checkout.acceptTerms')}
+          {termsUrl ? (
+            <>
+              {' '}
+              <a
+                className="font-semibold text-primary"
+                href={termsUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Wompi
+              </a>
+            </>
+          ) : null}
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={acceptedData}
+          onChange={(event) => onAcceptedData(event.target.checked)}
+        />
+        <span>
+          {t('checkout.acceptData')}
+          {personalDataUrl ? (
+            <>
+              {' '}
+              <a
+                className="font-semibold text-primary"
+                href={personalDataUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Wompi
+              </a>
+            </>
+          ) : null}
+        </span>
+      </label>
+    </div>
+  );
+}
+
+function Confirmed({ booking, onDownload }: { booking: BookingView; onDownload: () => void }) {
   const { t, i18n } = useTranslation();
+  const qr = booking.qrSvg
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(booking.qrSvg)}`
+    : null;
   return (
     <section className="mt-6 rounded-3xl border border-line bg-white p-6">
       <p className="text-sm text-muted">{t('checkout.code')}</p>
       <p className="mt-1 text-4xl font-semibold tracking-[0.3em] text-primary">{booking.code}</p>
+      {qr ? <img className="mt-4 h-40 w-40" src={qr} alt={t('checkout.qr')} /> : null}
       <FlightLine booking={booking} />
       <ul className="mt-4 space-y-2 text-sm">
         {booking.passengers.map((passenger) => (
@@ -288,7 +499,17 @@ function Confirmed({ booking }: { booking: BookingView }) {
         ))}
       </ul>
       <p className="mt-4 font-semibold">{formatCop(booking.totalCop, i18n.language)}</p>
+      <ul className="mt-2 space-y-1 text-sm text-muted">
+        {booking.tickets.map((ticket) => (
+          <li key={ticket.ticketNumber}>
+            {ticket.passengerName} · {ticket.ticketNumber}
+          </li>
+        ))}
+      </ul>
       <p className="mt-2 text-sm text-muted">{booking.contactEmail}</p>
+      <Button className="mt-4" variant="primary" onClick={onDownload}>
+        {t('checkout.download')}
+      </Button>
     </section>
   );
 }

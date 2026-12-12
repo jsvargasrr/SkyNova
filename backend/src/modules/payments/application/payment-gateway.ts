@@ -1,13 +1,24 @@
+export interface PaymentCard {
+  number: string;
+  cvc: string;
+  expMonth: string;
+  expYear: string;
+  holder: string;
+}
+
 export interface PaymentCharge {
   bookingId: string;
   amountCop: number;
   idempotencyKey: string;
   outcome: 'APPROVED' | 'DECLINED';
+  customerEmail: string;
+  card?: PaymentCard;
 }
 
 export interface PaymentDecision {
-  provider: 'mock';
-  status: 'APPROVED' | 'DECLINED';
+  provider: 'mock' | 'wompi';
+  status: 'APPROVED' | 'DECLINED' | 'FAILED';
+  providerReference: string | null;
 }
 
 export abstract class PaymentGateway {

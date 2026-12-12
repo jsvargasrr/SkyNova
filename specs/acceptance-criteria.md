@@ -32,3 +32,7 @@ El servidor copia la tarifa de `flight_fares`. El código de 6 caracteres aparec
 ## Nova AI
 
 `AI_ENABLED` por defecto es `false`. Apagado, `/asistente` no busca y el POST responde 503. Encendido, la frase se resuelve contra los aeropuertos de PostgreSQL y las ofertas salen de la misma búsqueda. Medido el 2026-12-11: «Quiero ir de Bogotá a Medellín el 12 de diciembre» devolvió NV2100 y NV2101 a `$189.000`. El flag local se dejó otra vez en `false`.
+
+## Boleto
+
+La reserva confirmada muestra el código QR y descarga un PDF. Medido el 2026-12-11 sobre NV2100, asiento 3C: código `58M5BV`, total `$189.000`, PDF con el código y el tiquete `NV304DBB30799C`. Sin llaves de Wompi, `PAYMENT_PROVIDER=wompi` deja `ready: false` y confirmar con tarjeta responde 503. El proveedor local vuelve a `mock`.

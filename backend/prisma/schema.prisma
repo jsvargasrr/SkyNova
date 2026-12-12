@@ -248,8 +248,9 @@ model Payment {
   bookingId      String        @map("booking_id") @db.Uuid
   status         PaymentStatus @default(PENDING)
   amountCop      Int           @map("amount_cop")
-  provider       String
-  idempotencyKey String        @unique @map("idempotency_key")
+  provider          String
+  providerReference String?       @map("provider_reference") @db.VarChar(80)
+  idempotencyKey    String        @unique @map("idempotency_key")
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   booking        Booking       @relation(fields: [bookingId], references: [id])
 

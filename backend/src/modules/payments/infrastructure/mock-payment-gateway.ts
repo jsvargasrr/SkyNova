@@ -8,6 +8,10 @@ import {
 @Injectable()
 export class MockPaymentGateway extends PaymentGateway {
   charge(charge: PaymentCharge): Promise<PaymentDecision> {
-    return Promise.resolve({ provider: 'mock', status: charge.outcome });
+    return Promise.resolve({
+      provider: 'mock',
+      status: charge.outcome,
+      providerReference: null,
+    });
   }
 }

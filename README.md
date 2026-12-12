@@ -46,7 +46,7 @@ docker compose up --build
 
 ## Qué queda fuera
 
-Multidestino, varias cabinas, Wompi, código QR y PDF. Nova AI está en `/asistente` y permanece apagado mientras `AI_ENABLED` sea `false`. Hoteles y el resto de productos de la barra siguen en próximamente.
+Multidestino y varias cabinas. Nova AI está en `/asistente` y permanece apagado mientras `AI_ENABLED` sea `false`. El pago por defecto es el simulador. `PAYMENT_PROVIDER=wompi` usa el sandbox de Wompi cuando `backend/.env` tiene las llaves `pub_test_`, `prv_test_` y `test_integrity_`. La reserva confirmada muestra un código QR y descarga el PDF. Hoteles y el resto de productos de la barra siguen en próximamente.
 
 ## Documentación
 

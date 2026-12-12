@@ -3,15 +3,24 @@ import { Injectable } from '@nestjs/common';
 import { RealtimeEventType, type BookingView, type DomainEvent } from '@skynova/shared';
 import { DomainEventPublisher } from '../../inventory/application/domain-event-publisher';
 import { publishDashboardUpdated, publishSeatEvent } from '../../inventory/application/seat-events';
-import { PaymentGateway } from '../../payments/application/payment-gateway';
-import { BookingNotFoundError } from './booking-errors';
-import { BookingRepository } from './booking.repository';
+import { PaymentUnavailableError } from '../../payments/application/payment-errors';
+import {
+  PaymentGateway,
+  type PaymentCard,
+  type PaymentDecision,
+} from '../../payments/application/payment-gateway';
+import { readPaymentSettings, wompiReady } from '../../payments/wompi-settings';
+import { BookingNotFoundError, HoldExpiredError, InvalidCheckoutError } from './booking-errors';
+import { bookingQrSvg } from './booking-qr';
+import { BookingRepository, type ConfirmBookingResult } from './booking.repository';
 
 export interface ConfirmBookingInput {
   bookingId: string;
   ownerToken: string;
   idempotencyKey: string;
-  outcome: 'APPROVED' | 'DECLINED';
+  outcome?: 'APPROVED' | 'DECLINED';
+  acceptedTerms?: boolean;
+  card?: PaymentCard;
 }
 
 @Injectable()
@@ -26,39 +35,99 @@ export class ConfirmBooking {
     const current = await this.bookings.findOwned(input.bookingId, input.ownerToken);
     if (!current) throw new BookingNotFoundError();
     if (current.status === 'CONFIRMED' || current.paymentKeys.includes(input.idempotencyKey)) {
-      return current.view;
+      return withQr(current.view);
+    }
+    if (new Date(current.expiresAt).getTime() <= Date.now()) throw new HoldExpiredError();
+
+    const settings = readPaymentSettings();
+    if (
+      settings.provider === 'wompi' &&
+      (!wompiReady(settings) || !input.card || !input.acceptedTerms)
+    ) {
+      throw input.card && input.acceptedTerms
+        ? new PaymentUnavailableError()
+        : new InvalidCheckoutError('Card payment requires acceptance');
+    }
+    if (settings.provider === 'mock' && !input.outcome) {
+      throw new InvalidCheckoutError('Payment outcome');
     }
 
     const decision = await this.payments.charge({
       bookingId: input.bookingId,
       amountCop: current.totalCop,
       idempotencyKey: input.idempotencyKey,
-      outcome: input.outcome,
+      outcome: input.outcome ?? 'DECLINED',
+      customerEmail: current.contactEmail,
+      card: input.card,
     });
-    const saved = await this.bookings.confirm({
-      bookingId: input.bookingId,
-      ownerToken: input.ownerToken,
-      idempotencyKey: input.idempotencyKey,
-      decision,
-    });
-    if (saved.fresh) {
-      for (const seat of saved.bookedSeats) {
-        publishSeatEvent(this.events, RealtimeEventType.SeatBooked, seat, {});
+    try {
+      const saved = await this.bookings.confirm({
+        bookingId: input.bookingId,
+        ownerToken: input.ownerToken,
+        idempotencyKey: input.idempotencyKey,
+        decision,
+      });
+      this.publish(saved);
+      return withQr(saved.view);
+    } catch (error) {
+      if (error instanceof HoldExpiredError && decision.status === 'APPROVED') {
+        await this.bookings.recordLatePayment({
+          bookingId: input.bookingId,
+          ownerToken: input.ownerToken,
+          idempotencyKey: input.idempotencyKey,
+          decision,
+        });
       }
-      publishDashboardUpdated(
-        this.events,
-        saved.bookedSeats.map((seat) => seat.flightId),
-      );
-      const confirmed: DomainEvent<{ bookingId: string; code: string | null }> = {
-        eventId: randomUUID(),
-        eventType: RealtimeEventType.BookingConfirmed,
-        occurredAt: new Date().toISOString(),
-        aggregateId: saved.view.id,
-        version: 1,
-        payload: { bookingId: saved.view.id, code: saved.view.code },
-      };
-      this.events.publish(confirmed);
+      throw error;
     }
-    return saved.view;
   }
+
+  async settle(input: {
+    bookingId: string;
+    idempotencyKey: string;
+    decision: PaymentDecision;
+  }): Promise<void> {
+    try {
+      const saved = await this.bookings.settleProviderPayment({
+        bookingId: input.bookingId,
+        ownerToken: '',
+        idempotencyKey: input.idempotencyKey,
+        decision: input.decision,
+      });
+      this.publish(saved);
+    } catch (error) {
+      if (error instanceof HoldExpiredError && input.decision.status === 'APPROVED') {
+        await this.bookings.recordProviderLatePayment(
+          input.bookingId,
+          input.idempotencyKey,
+          input.decision,
+        );
+      }
+    }
+  }
+
+  private publish(saved: ConfirmBookingResult): void {
+    if (!saved.fresh) return;
+    for (const seat of saved.bookedSeats) {
+      publishSeatEvent(this.events, RealtimeEventType.SeatBooked, seat, {});
+    }
+    publishDashboardUpdated(
+      this.events,
+      saved.bookedSeats.map((seat) => seat.flightId),
+    );
+    const confirmed: DomainEvent<{ bookingId: string; code: string | null }> = {
+      eventId: randomUUID(),
+      eventType: RealtimeEventType.BookingConfirmed,
+      occurredAt: new Date().toISOString(),
+      aggregateId: saved.view.id,
+      version: 1,
+      payload: { bookingId: saved.view.id, code: saved.view.code },
+    };
+    this.events.publish(confirmed);
+  }
+}
+
+async function withQr(view: BookingView): Promise<BookingView> {
+  if (!view.code) return view;
+  return { ...view, qrSvg: await bookingQrSvg(view.code) };
 }

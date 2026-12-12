@@ -45,7 +45,7 @@ Socket.IO comparte el proceso de Nest. Al abrir el mapa, el cliente entra a la s
 
 Una reserva de ida y vuelta usa un solo bloqueo con asientos de los dos vuelos. El regreso sale del destino hacia el origen, después de la llegada de la ida. El total suma las tarifas de ambos tramos. El asiento de regreso se guarda en `passengers.return_seat_number`.
 
-El pago simulado corre fuera de la transacción. `POST /api/v1/bookings/:id/confirm` luego bloquea la reserva. Un `APPROVED` pasa los asientos de `HELD` a `BOOKED` solo si siguen siendo de ese bloqueo, emite el tiquete y recién entonces devuelve el código. Un `DECLINED` deja la reserva pendiente y los asientos bloqueados. La misma clave de idempotencia, o una reserva ya `CONFIRMED`, devuelve la vista sin volver a emitir `seat.booked`.
+El pago corre fuera de la transacción. `PAYMENT_PROVIDER` elige `mock` o `wompi`. El valor por defecto es `mock`. Wompi usa `https://sandbox.wompi.co/v1`, tokeniza la tarjeta y no la guarda. El monto en centavos sale de `totalCop * 100`. `POST /api/v1/bookings/:id/confirm` luego bloquea la reserva. Un `APPROVED` pasa los asientos de `HELD` a `BOOKED` solo si siguen siendo de ese bloqueo, emite el tiquete y recién entonces devuelve el código, el QR y el PDF. Un `DECLINED` deja la reserva pendiente y los asientos bloqueados. Si el cobro aprueba y el bloqueo ya venció, el pago queda en `REFUND_PENDING` y la reserva no se confirma. La misma clave de idempotencia, o una reserva ya `CONFIRMED`, devuelve la vista sin volver a emitir `seat.booked`. `POST /api/v1/payments/wompi/events` solo acepta un evento cuya firma coincida con `WOMPI_EVENTS_SECRET`.
 
 ## Dashboard
 

@@ -160,6 +160,14 @@ Fecha: 2026-12-11.
 
 `GET /api/v1/assistant` dice si el asistente está encendido. Con `AI_ENABLED=false`, `/asistente` muestra que está apagado y `POST /api/v1/assistant/search` responde 503. Con el flag en `true`, la frase «Quiero ir de Bogotá a Medellín el 12 de diciembre» se entendió como BOG → MDE el 2026-12-12 y devolvió NV2100 y NV2101, los mismos vuelos de `GET /api/v1/flights`. El precio adulto siguió en `$189.000`. Una frase sin origen, destino y fecha respondió 400. Ida y vuelta con regreso el 13 abrió CJ2110 y CJ2111. El asiento 3A se bloqueó desde ese tablero y se liberó. El flag local quedó otra vez en `false`.
 
+## Corte 13 — Wompi, QR y PDF
+
+Fecha: 2026-12-11.
+
+`PAYMENT_PROVIDER` sigue en `mock` si no se pide Wompi. Con `wompi` y sin llaves `pub_test_` / `prv_test_` / `test_integrity_`, `GET /api/v1/payments/config` responde `ready: false`. Confirmar una reserva pendiente con tarjeta respondió 503 y la reserva siguió en `PENDING_PAYMENT`, con el código oculto. Un evento sin firma válida responde 401.
+
+El pago simulado confirmó NV2100, asiento 3C, código `58M5BV`, total `$189.000`. La pantalla mostró el QR y el PDF descargado trae el código, el asiento y el tiquete `NV304DBB30799C`. El asiento quedó `BOOKED`.
+
 ## Siguiente
 
-TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. Siguen Wompi, QR y PDF.
+TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero.

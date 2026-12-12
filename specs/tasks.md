@@ -25,7 +25,7 @@
 
 - [x] TASK-201 Nova AI detrás de `AI_ENABLED`.
 - [x] TASK-202 Ida y vuelta.
-- [ ] TASK-203 Wompi sandbox, QR y PDF.
+- [x] TASK-203 Wompi sandbox, QR y PDF.
 
 ## Dependencias
 

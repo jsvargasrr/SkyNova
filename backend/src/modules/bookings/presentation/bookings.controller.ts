@@ -8,7 +8,10 @@ import {
   NotFoundException,
   Param,
   Post,
+  Res,
+  ServiceUnavailableException,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { PassengerType, type BookingView } from '@skynova/shared';
 import { z } from 'zod';
 import {
@@ -20,7 +23,9 @@ import {
 } from '../application/booking-errors';
 import { ConfirmBooking } from '../application/confirm-booking';
 import { CreateBooking } from '../application/create-booking';
+import { DownloadTicket } from '../application/download-ticket';
 import { GetBooking } from '../application/get-booking';
+import { PaymentUnavailableError } from '../../payments/application/payment-errors';
 
 const uuid = z.string().uuid();
 const passengerSchema = z.object({
@@ -54,7 +59,17 @@ const createSchema = z.object({
 
 const confirmSchema = z.object({
   idempotencyKey: uuid,
-  outcome: z.enum(['APPROVED', 'DECLINED']),
+  outcome: z.enum(['APPROVED', 'DECLINED']).optional(),
+  acceptedTerms: z.boolean().optional(),
+  card: z
+    .object({
+      number: z.string().regex(/^\d{13,19}$/),
+      cvc: z.string().regex(/^\d{3,4}$/),
+      expMonth: z.string().regex(/^(0[1-9]|1[0-2])$/),
+      expYear: z.string().regex(/^\d{2}$/),
+      holder: z.string().trim().min(3).max(80),
+    })
+    .optional(),
 });
 
 @Controller('bookings')
@@ -63,6 +78,7 @@ export class BookingsController {
     private readonly createBooking: CreateBooking,
     private readonly confirmBooking: ConfirmBooking,
     private readonly getBooking: GetBooking,
+    private readonly downloadTicket: DownloadTicket,
   ) {}
 
   @Post()
@@ -74,6 +90,20 @@ export class BookingsController {
     const parsed = createSchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException('Invalid checkout');
     return this.run(() => this.createBooking.execute({ ...parsed.data, ownerToken: owner }));
+  }
+
+  @Get(':id/ticket.pdf')
+  async ticket(
+    @Param('id') id: string,
+    @Headers('x-skynova-owner') ownerHeader: string | undefined,
+    @Res() response: Response,
+  ): Promise<void> {
+    const bookingId = parseUuid(id, 'Invalid booking');
+    const owner = parseUuid(ownerHeader, 'Invalid hold owner');
+    const pdf = await this.run(() => this.downloadTicket.execute(bookingId, owner));
+    response.setHeader('content-type', 'application/pdf');
+    response.setHeader('content-disposition', 'attachment; filename="skynova-ticket.pdf"');
+    response.send(pdf);
   }
 
   @Get(':id')
@@ -111,6 +141,9 @@ export class BookingsController {
       if (error instanceof InvalidCheckoutError) throw new BadRequestException(error.message);
       if (error instanceof HoldExpiredError || error instanceof CheckoutConflictError) {
         throw new ConflictException(error.message);
+      }
+      if (error instanceof PaymentUnavailableError) {
+        throw new ServiceUnavailableException(error.message);
       }
       throw error;
     }

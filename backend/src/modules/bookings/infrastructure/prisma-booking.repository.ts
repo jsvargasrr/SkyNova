@@ -17,6 +17,7 @@ import {
 } from '@skynova/shared';
 import { PrismaService } from '../../../prisma/prisma.service';
 import {
+  BookingNotFoundError,
   CheckoutConflictError,
   HoldExpiredError,
   HoldNotFoundError,
@@ -27,8 +28,10 @@ import {
   type ConfirmBookingCommand,
   type ConfirmBookingResult,
   type CreateBookingCommand,
+  type LatePaymentCommand,
   type OwnedBooking,
 } from '../application/booking.repository';
+import type { PaymentDecision } from '../../payments/application/payment-gateway';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -36,6 +39,7 @@ const bookingInclude = {
   hold: true,
   payments: { orderBy: { createdAt: 'desc' as const } },
   passengers: { orderBy: { id: 'asc' as const } },
+  tickets: true,
   segments: {
     include: {
       flight: {
@@ -77,6 +81,8 @@ export class PrismaBookingRepository extends BookingRepository {
       totalCop: booking.totalCop,
       status: toBookingStatus(booking.status),
       paymentKeys: booking.payments.map((payment) => payment.idempotencyKey),
+      contactEmail: booking.contactEmail,
+      expiresAt: booking.hold?.expiresAt.toISOString() ?? new Date(0).toISOString(),
     };
   }
 
@@ -111,13 +117,16 @@ export class PrismaBookingRepository extends BookingRepository {
           status:
             command.decision.status === 'APPROVED'
               ? PaymentStatus.APPROVED
-              : PaymentStatus.DECLINED,
+              : command.decision.status === 'FAILED'
+                ? PaymentStatus.FAILED
+                : PaymentStatus.DECLINED,
           amountCop: booking.totalCop,
           provider: command.decision.provider,
+          providerReference: command.decision.providerReference,
           idempotencyKey: command.idempotencyKey,
         },
       });
-      if (command.decision.status === 'DECLINED') {
+      if (command.decision.status !== 'APPROVED') {
         const declined = await tx.booking.findUniqueOrThrow({
           where: { id: booking.id },
           include: bookingInclude,
@@ -158,6 +167,58 @@ export class PrismaBookingRepository extends BookingRepository {
       });
       return { view: toView(confirmed), bookedSeats: booked, fresh: true };
     });
+  }
+
+  async recordLatePayment(command: LatePaymentCommand): Promise<void> {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: command.bookingId },
+      include: { hold: true, payments: true },
+    });
+    if (!booking || booking.hold?.ownerToken !== command.ownerToken) throw new HoldNotFoundError();
+    if (booking.payments.some((payment) => payment.idempotencyKey === command.idempotencyKey))
+      return;
+    await this.prisma.payment.create({
+      data: {
+        bookingId: booking.id,
+        status:
+          command.decision.status === 'APPROVED'
+            ? PaymentStatus.REFUND_PENDING
+            : command.decision.status === 'FAILED'
+              ? PaymentStatus.FAILED
+              : PaymentStatus.DECLINED,
+        amountCop: booking.totalCop,
+        provider: command.decision.provider,
+        providerReference: command.decision.providerReference,
+        idempotencyKey: command.idempotencyKey,
+      },
+    });
+  }
+
+  async recordProviderLatePayment(
+    bookingId: string,
+    idempotencyKey: string,
+    decision: PaymentDecision,
+  ): Promise<void> {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: { hold: true },
+    });
+    if (!booking?.hold) return;
+    await this.recordLatePayment({
+      bookingId,
+      ownerToken: booking.hold.ownerToken,
+      idempotencyKey,
+      decision,
+    });
+  }
+
+  async settleProviderPayment(command: ConfirmBookingCommand): Promise<ConfirmBookingResult> {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: command.bookingId },
+      include: { hold: true },
+    });
+    if (!booking?.hold) throw new BookingNotFoundError();
+    return this.confirm({ ...command, ownerToken: booking.hold.ownerToken });
   }
 
   private async insert(
@@ -379,6 +440,18 @@ function toView(booking: BookingRecord): BookingView {
       appliedFareCop: passenger.appliedFareCop,
     })),
     paymentStatus: latest ? toPaymentStatus(latest.status) : null,
+    paymentProvider: latest?.provider ?? null,
+    tickets:
+      booking.status === 'CONFIRMED'
+        ? booking.tickets.map((ticket) => {
+            const passenger = booking.passengers.find((item) => item.id === ticket.passengerId);
+            return {
+              ticketNumber: ticket.ticketNumber,
+              passengerName: passenger ? `${passenger.firstName} ${passenger.lastName}` : '',
+            };
+          })
+        : [],
+    qrSvg: null,
   };
 }
 
