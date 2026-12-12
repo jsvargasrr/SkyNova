@@ -13,6 +13,10 @@
 
 HU01, HU02, HU03 y HU04 están cerradas.
 
+## Filtros
+
+El tablero filtra por escala, horario y aerolínea, y ordena por recomendados, precio o directos. Medido el 2026-12-12 sobre BOG–MDE del 12 de diciembre: Tarde dejó solo NV2101, Mañana dejó solo NV2100, 1 escala dejó la lista vacía y Limpiar devolvió los dos vuelos.
+
 ## Estado del vuelo
 
 `POST /api/v1/admin/flights/:id/status` retrasa o cancela. El retraso suma 40 minutos a la llegada y solo sale de `SCHEDULED`. La cancelación deja el vuelo sin reserva nueva. `flight.status_changed` sale después de la escritura, con el identificador y el estado. Medido el 2026-12-11 sobre BOG–MDE del 12 de diciembre, en dos pestañas abiertas: NV2101 pasó a Retrasado y la llegada de 17:15 a 17:55, con Seleccionar activo. NV2100 pasó a Cancelado y el botón quedó en «No se puede reservar». Un segundo retraso no sumó otros 40 minutos. Retrasar el vuelo cancelado respondió 409. Bloquear un asiento de ese vuelo respondió 409. El filtro Tarde dejó solo NV2101.

@@ -1,6 +1,19 @@
 # SkyNova
 
-Reserva de vuelos de solo ida, en tiempo real. La tienda busca en PostgreSQL, bloquea un asiento ocho minutos, confirma con un pago simulado y muestra la ocupación del día.
+Reserva de vuelos de solo ida o ida y vuelta, en tiempo real. La tienda busca en PostgreSQL, bloquea un asiento ocho minutos, confirma con un pago simulado y muestra la ocupación del día.
+
+## Arquitectura
+
+SkyNova es un monolito modular. La tienda React habla REST para buscar, bloquear y pagar, y Socket.IO para avisar el cambio de asiento o de vuelo. NestJS guarda el inventario en PostgreSQL. El bloqueo es un `UPDATE` condicional: si el asiento ya no está libre, la respuesta es 409. Los eventos salen después del commit.
+
+```mermaid
+flowchart LR
+  Web[Tienda React] -->|REST| Api[NestJS]
+  Web -->|Socket.IO| Api
+  Api --> Db[(PostgreSQL)]
+```
+
+El detalle está en [docs/architecture.md](docs/architecture.md).
 
 ## Stack
 
@@ -55,5 +68,6 @@ Multidestino y varias cabinas. Nova AI está en `/asistente` y permanece apagado
 - [Concurrencia](docs/concurrency.md)
 - [Base de datos](docs/database.md)
 - [Uso de IA](docs/ia.md)
+- [Sustentación](docs/presentation.md)
 - [Producto](specs/product.md)
 - [Progreso](specs/progress.md)

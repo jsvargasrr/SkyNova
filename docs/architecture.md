@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, el bloqueo, el mapa en vivo, el checkout, el dashboard, el cambio de estado del vuelo y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
+Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, el cambio de estado del vuelo y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 

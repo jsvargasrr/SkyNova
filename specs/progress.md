@@ -168,6 +168,23 @@ Fecha: 2026-12-11.
 
 El pago simulado confirmó NV2100, asiento 3C, código `58M5BV`, total `$189.000`. La pantalla mostró el QR y el PDF descargado trae el código, el asiento y el tiquete `NV304DBB30799C`. El asiento quedó `BOOKED`.
 
+## Corte 14 — filtros y cierre de entrega
+
+Fecha: 2026-12-12.
+
+El tablero de `/buscar` filtra y ordena en el cliente, sobre las ofertas que ya devolvió PostgreSQL. Precio y duración muestran el rango de esa búsqueda. En BOG–MDE del 12 de diciembre los dos vuelos cuestan `$189.000` y duran 55 minutos, así que esos rangos no tienen recorrido.
+
+Verificado en el navegador, BOG–MDE, 12 de diciembre:
+
+- Tarde dejó solo NV2101, retrasado, 16:20.
+- Mañana dejó solo NV2100, 06:40.
+- Directo junto con Mañana siguió mostrando NV2100.
+- 1 escala dejó la lista vacía y el aviso «Ningún vuelo coincide con esos filtros.»
+- Limpiar devolvió NV2100 y NV2101.
+- Vuelos baratos y Vuelos directos mantuvieron los dos vuelos. Con el mismo precio y la misma escala, el desempate es la hora de salida.
+
+`docs/ia.md` registra las herramientas, los prompts y las correcciones de los cortes. El ahorro de tiempo sigue pendiente del desarrollador. El README explica la arquitectura y enlaza el detalle.
+
 ## Siguiente
 
-TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero.
+Las pruebas automatizadas de Jest, Supertest y Playwright todavía no están en el repositorio. El CI corre typecheck, lint y build.

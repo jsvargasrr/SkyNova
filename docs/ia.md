@@ -4,13 +4,15 @@ Registro vivo. Solo se anota lo ocurrido en el repositorio.
 
 ## Herramientas
 
-| Herramienta | Modelo   | Uso en este corte                                             |
-| ----------- | -------- | ------------------------------------------------------------- |
-| Cursor      | Grok 4.7 | Estructura del monorepo, shell visual, specs y este documento |
+| Herramienta | Modelo   | Uso                                                                 |
+| ----------- | -------- | ------------------------------------------------------------------- |
+| Cursor      | Grok 4.7 | Estructura, inventario, tienda, API, tiempo real, docs y este corte |
 
 Pendiente de confirmación del desarrollador: otras herramientas o modelos que haya usado fuera de esta sesión.
 
-## Caso de este corte
+## Prompts y casos de uso
+
+### Estructura
 
 Prompt de trabajo: implementar SkyNova en el monorepo, reutilizar la composición visual de `viajes` y la paleta del enunciado, y empezar por la estructura. El catálogo indicado fue `viajes/src/resources/listCountries.json`.
 
@@ -21,36 +23,55 @@ Qué se generó:
 - Copia del catálogo de países y un mapeo a un contrato camelCase.
 - Specs, `AGENTS.md`, ADR-001 y reglas de Cursor. Los ADR 002 a 006 se escribieron después, cuando esas decisiones ya estaban en el código.
 
-## Criterio aplicado
-
-- No se copió la estructura Next.js de `viajes`, ni sus clientes HTTP, ni `setConfig`.
-- Los colores son los del enunciado, no el rojo y el amarillo de Viajes Éxito.
-- El widget muestra la misma anatomía (banda, tarjeta, origen, intercambio, destino, fecha, pasajeros) y el botón de buscar todavía no consulta vuelos.
-
-## Correcciones
-
-Ninguna corrección del desarrollador registrada todavía. Pendiente.
-
-## Tiempo
-
-Pendiente de estimación del desarrollador. No se inventa un ahorro.
-
-## Caso del corte de inventario
+### Inventario y catálogos
 
 El desarrollador pidió seguir con el modelo y la semilla, sumar i18n como los JSON `es`/`en`/`pt` de `viajes`, y localizar la URL de IATA para pasarla a JSON.
 
 La URL está en `viajes/src/request/javascripts/airportscities/airportscities.js`. Se descargó con un user agent de navegador porque sin él CloudFront responde 403. El texto `var external_file_AirportsCities = [...]` se convirtió a JSON.
 
-No se copió el catálogo completo de mensajes de Viajes Éxito. Esos archivos traen hoteles, carros y textos de esa marca. SkyNova tiene sus propios `es.json`, `en.json` y `pt.json` para la interfaz que ya existe.
+No se copió el catálogo completo de mensajes de Viajes Éxito. Esos archivos traen hoteles, carros y textos de esa marca. SkyNova tiene sus propios `es.json`, `en.json` y `pt.json`.
 
-La semilla se ejecutó. La segunda pasada no duplicó vuelos.
+### Búsqueda
 
-## Caso del corte de búsqueda
+El desarrollador pidió la paleta de Davivienda y arrancar la búsqueda. Después fijó los rojos `#B70412`, `#E1111C` y `#FF3A44`, en degradado y con letra blanca.
 
-El desarrollador pidió la paleta de Davivienda, porque la prueba es para ellos, y arrancar la búsqueda. Después corrigió los rojos del sitio: `#B70412`, `#E1111C` y `#FF3A44`, usados como degradado con letra blanca.
+La búsqueda consulta PostgreSQL. El autocompletado usa `places/{es,en,pt}.json`: tres letras, nombre o código, ciudad o aeropuerto. No se volvió a llamar a CloudFront.
 
-La búsqueda consulta PostgreSQL. El autocompletado usa `places/{es,en,pt}.json` del mismo modo que `viajes` usa la lista de ciudades y aeropuertos: tres letras, nombre o código, ciudad o aeropuerto. No se volvió a llamar a CloudFront.
+### Bloqueo, mapa y concurrencia
 
-## Caso del corte de entrega
+Los cortes siguientes pidieron continuar. Quedó el `UPDATE` condicional del asiento, Socket.IO después del commit y el script `backend/scripts/hold-race.ts`.
 
-El desarrollador pidió continuar. Este corte agrega el compose de la aplicación, el workflow de CI y el README de cómo correr la tienda. No se inventa un ahorro de tiempo.
+### Checkout, dashboard y entrega
+
+El checkout copia la tarifa en el servidor y esconde el código hasta el pago aprobado. El dashboard lee ocupación y ventas. Compose levanta PostgreSQL, la API y la tienda. El CI corre typecheck, lint y build.
+
+### Ida y vuelta, Nova AI y boleto
+
+Ida y vuelta usa un solo bloqueo y suma las dos tarifas. Nova AI convierte una frase en la misma búsqueda y queda apagado si `AI_ENABLED` no es `true`. El boleto confirmado muestra el QR y descarga el PDF. Wompi entra solo con `PAYMENT_PROVIDER=wompi` y llaves de sandbox.
+
+## Criterio aplicado
+
+- No se copió la estructura Next.js de `viajes`, ni sus clientes HTTP, ni `setConfig`.
+- Los colores son los de Davivienda, no el rojo y el amarillo de Viajes Éxito.
+- El JSON de lugares sirve para autocompletar. El inventario operativo son los 12 aeropuertos de PostgreSQL.
+- El precio, la disponibilidad y el vencimiento los decide el servidor.
+- Nova AI no llama a un modelo externo y no inventa tarifas.
+
+## Correcciones
+
+- El desarrollador corrigió la paleta: el rojo de marca es el degradado de Davivienda, con letra blanca sobre ese fondo.
+- El desarrollador pidió no hacer más commits desde esta sesión. El mensaje se entrega y él lo agrega en local.
+- Una búsqueda a Medellín usó Enrique Olaya Herrera (`EOH`). Ese código está en el catálogo y no tiene vuelos. El aeropuerto con operación es José María Córdova (`MDE`).
+- Poner `color: #fff` en `.bg-brand` dejaba el formulario blanco sobre blanco. El texto blanco quedó en la cabecera, la banda y el pie. El formulario usa `text-ink`.
+- El patrón `.env` de `.dockerignore` no excluía `backend/.env`. Se cambió a `**/.env` y `**/.env.*`, con excepción de `.env.example`.
+- El distintivo «En vivo» no se encendía porque el socket ya estaba conectado antes de suscribir el efecto. Quedó con `useSyncExternalStore`.
+- La ruta `POST /api/v1/flights/:id/holds` respondía 404. El bloqueo es `POST /api/v1/flights/:flightId/seats/:seatNumber/hold`.
+- La primera carrera de 100 contra 1 usó un asiento que ya estaba `BOOKED`. Se repitió sobre un asiento libre.
+- El typecheck de Wompi falló porque `prisma-booking.repository.ts` usaba `BookingNotFoundError` sin importarlo.
+- El PDF del boleto dejó de incrustar un PNG y dibuja los módulos del QR, porque el camino del PNG era frágil.
+
+## Tiempo
+
+Pendiente de estimación del desarrollador. No se inventa un ahorro.
+
+La IA aportó en armar el monorepo, traducir el catálogo de lugares, repetir el flujo de búsqueda y checkout, y dejar por escrito las decisiones. La medición de horas queda a cargo del desarrollador.
