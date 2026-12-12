@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, el bloqueo, el mapa en vivo y el checkout con pago simulado ya están. El dashboard todavía no existe.
+Estado: la búsqueda, el bloqueo, el mapa en vivo, el checkout y el dashboard de ocupación ya están.
 
 ## Decisión
 
@@ -42,6 +42,10 @@ Socket.IO comparte el proceso de Nest. Al abrir el mapa, el cliente entra a la s
 `POST /api/v1/bookings` exige el dueño del bloqueo. Valida país, teléfono y edad contra la salida del vuelo, y copia las tarifas de `flight_fares`. El total que envíe el cliente no entra al esquema. El código de 6 caracteres se guarda al crear la reserva y la respuesta lo oculta mientras sigue en `PENDING_PAYMENT`.
 
 El pago simulado corre fuera de la transacción. `POST /api/v1/bookings/:id/confirm` luego bloquea la reserva. Un `APPROVED` pasa los asientos de `HELD` a `BOOKED` solo si siguen siendo de ese bloqueo, emite el tiquete y recién entonces devuelve el código. Un `DECLINED` deja la reserva pendiente y los asientos bloqueados. La misma clave de idempotencia, o una reserva ya `CONFIRMED`, devuelve la vista sin volver a emitir `seat.booked`.
+
+## Dashboard
+
+`/admin` lista los vuelos de un día en `America/Bogota` con libres, bloqueados, vendidos y recaudo de reservas `CONFIRMED`. `GET /api/v1/admin/flights/:id/metrics` lee un vuelo. Después de un bloqueo, una liberación o una venta, `dashboard.updated` avisa a la sala `admin` con el identificador del vuelo y la pantalla vuelve a leer PostgreSQL. El evento no lleva el código de reserva.
 
 ## Alternativa descartada
 

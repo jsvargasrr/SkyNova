@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { RealtimeEventType, type BookingView, type DomainEvent } from '@skynova/shared';
 import { DomainEventPublisher } from '../../inventory/application/domain-event-publisher';
-import { publishSeatEvent } from '../../inventory/application/seat-events';
+import { publishDashboardUpdated, publishSeatEvent } from '../../inventory/application/seat-events';
 import { PaymentGateway } from '../../payments/application/payment-gateway';
 import { BookingNotFoundError } from './booking-errors';
 import { BookingRepository } from './booking.repository';
@@ -45,6 +45,10 @@ export class ConfirmBooking {
       for (const seat of saved.bookedSeats) {
         publishSeatEvent(this.events, RealtimeEventType.SeatBooked, seat, {});
       }
+      publishDashboardUpdated(
+        this.events,
+        saved.bookedSeats.map((seat) => seat.flightId),
+      );
       const confirmed: DomainEvent<{ bookingId: string; code: string | null }> = {
         eventId: randomUUID(),
         eventType: RealtimeEventType.BookingConfirmed,

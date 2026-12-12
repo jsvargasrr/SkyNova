@@ -97,6 +97,18 @@ Verificado:
 - En el navegador: bloqueo del 16A, formulario de Ana Rojas, total `$189.000`, pago aprobado y código `E243SL`. PostgreSQL quedó con ese código, pago `APPROVED` y asiento `BOOKED`.
 - La otra pestaña, al buscar de nuevo, mostró 53 asientos libres en NV2100. En su mapa, 13A y 16A quedaron deshabilitados y 16B siguió libre.
 
+## Corte 7 — dashboard de ocupación
+
+Fecha: 2026-12-11.
+
+`/admin` muestra los vuelos de la fecha elegida. Los conteos salen de `flight_seats` y el recaudo, de las reservas `CONFIRMED`. Un cambio de asiento publica `dashboard.updated` después del commit y la fila se vuelve a leer.
+
+Verificado el 12 de diciembre de 2026:
+
+- 64 vuelos. NV2100 quedó con 53 libres, 55 vendidos, 2 reservas y `$378.000`.
+- El 11 de diciembre, que no tiene inventario, muestra la pantalla vacía.
+- Al bloquear el 16B, la fila pasó a 52 libres y 1 bloqueado sin recargar. Al liberarlo volvió a 53 y 0.
+
 ## Siguiente
 
-TASK-010: dashboard de ocupación.
+TASK-011: Docker Compose de la aplicación, CI y documentación de entrega.

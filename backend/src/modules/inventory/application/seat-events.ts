@@ -26,4 +26,28 @@ export function publishReleased(
   seats: ReleasedSeat[],
 ): void {
   for (const seat of seats) publishSeatEvent(events, eventType, seat, {});
+  publishDashboardUpdated(
+    events,
+    seats.map((seat) => seat.flightId),
+  );
+}
+
+export function publishDashboardUpdated(
+  events: DomainEventPublisher,
+  flightIds: Iterable<string>,
+): void {
+  const seen = new Set<string>();
+  for (const flightId of flightIds) {
+    if (seen.has(flightId)) continue;
+    seen.add(flightId);
+    const event: DomainEvent<{ flightId: string }> = {
+      eventId: randomUUID(),
+      eventType: RealtimeEventType.DashboardUpdated,
+      occurredAt: new Date().toISOString(),
+      aggregateId: flightId,
+      version: 1,
+      payload: { flightId },
+    };
+    events.publish(event);
+  }
 }

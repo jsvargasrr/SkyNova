@@ -4,14 +4,17 @@
 
 - La tienda abre en español, con la paleta de Davivienda y tipografía Poppins.
 - Vuelos es el único producto que muestra el widget.
-- Los otros productos, Mis reservas, el asistente y el dashboard explican que llegan después.
+- Los otros productos, Mis reservas y el asistente explican que llegan después.
 - Se puede intercambiar origen y destino.
 - Buscar no inventa vuelos ni precios.
 
 ## Historias, todavía abiertas
 
 - HU01: resultados reales, filtros y un cambio de estado visible en dos pestañas.
-- HU04: métricas leídas de PostgreSQL y actualizadas con cada evento.
+
+## Ocupación
+
+`/admin` lee `GET /api/v1/admin/flights` y `GET /api/v1/admin/flights/:id/metrics` desde PostgreSQL. `dashboard.updated` llega después del commit y la pantalla vuelve a leer ese vuelo. Medido el 2026-12-11 sobre el 12 de diciembre: 64 vuelos, NV2100 con 55 vendidos, 2 reservas y `$378.000`. Al bloquear el 16B, la fila pasó a 52 libres y 1 bloqueado sin recargar; al liberarlo volvió a 53 y 0.
 
 ## Confirmación
 

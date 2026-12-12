@@ -4,5 +4,6 @@ export * from './contracts/events';
 export * from './contracts/flights';
 export * from './contracts/holds';
 export * from './contracts/bookings';
+export * from './contracts/dashboard';
 export * from './catalog/countries';
 export * from './catalog/places';

@@ -187,6 +187,28 @@
       "TI": "Identity card"
     }
   },
+  "occupancy": {
+    "title": "Occupancy",
+    "lead": "Open, held, and sold seats, read from the database at that moment.",
+    "live": "Live",
+    "date": "Date",
+    "loading": "Loading occupancy…",
+    "error": "Occupancy could not be loaded.",
+    "empty": "There are no flights on that date. The local inventory covers the following days.",
+    "flights": "Flights",
+    "available": "Open",
+    "held": "Held",
+    "booked": "Sold",
+    "sales": "Confirmed sales",
+    "revenue": "Revenue",
+    "bar": "Occupancy {{percent}}%",
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "DELAYED": "Delayed",
+      "CANCELLED": "Cancelled",
+      "SOLD_OUT": "Sold out"
+    }
+  },
   "comingSoon": {
     "kicker": "Coming soon",
     "back": "Back to flights",

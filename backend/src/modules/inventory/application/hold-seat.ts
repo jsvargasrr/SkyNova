@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RealtimeEventType, defaultSettings, type SeatHoldView } from '@skynova/shared';
 import { DomainEventPublisher } from './domain-event-publisher';
-import { publishSeatEvent } from './seat-events';
+import { publishDashboardUpdated, publishSeatEvent } from './seat-events';
 import { SeatHoldRepository } from './seat-hold.repository';
 
 export interface HoldSeatInput {
@@ -28,6 +28,7 @@ export class HoldSeat {
         holdId: held.holdId,
         expiresAt: held.expiresAt,
       });
+      publishDashboardUpdated(this.events, [held.flightId]);
     }
     return {
       holdId: held.holdId,

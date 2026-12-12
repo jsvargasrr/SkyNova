@@ -187,6 +187,28 @@
       "TI": "Carteira de identidade"
     }
   },
+  "occupancy": {
+    "title": "Ocupação",
+    "lead": "Assentos livres, bloqueados e vendidos, lidos do banco naquele momento.",
+    "live": "Ao vivo",
+    "date": "Data",
+    "loading": "Carregando ocupação…",
+    "error": "Não foi possível ler a ocupação.",
+    "empty": "Não há voos nessa data. O inventário local cobre os dias seguintes.",
+    "flights": "Voos",
+    "available": "Livres",
+    "held": "Bloqueados",
+    "booked": "Vendidos",
+    "sales": "Vendas confirmadas",
+    "revenue": "Receita",
+    "bar": "Ocupação {{percent}}%",
+    "status": {
+      "SCHEDULED": "Programado",
+      "DELAYED": "Atrasado",
+      "CANCELLED": "Cancelado",
+      "SOLD_OUT": "Esgotado"
+    }
+  },
   "comingSoon": {
     "kicker": "Em breve",
     "back": "Voltar para voos",

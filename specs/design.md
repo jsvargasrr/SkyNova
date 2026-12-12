@@ -35,4 +35,4 @@ La composición, no el código.
 
 ## Shell actual
 
-Home en `/`. Buscar abre `/buscar` y consulta `GET /api/v1/flights`. El autocompletado filtra `shared/src/data/places/{es,en,pt}.json` a partir de tres letras, por nombre o código, y distingue ciudad y aeropuerto. El resto de productos, Mis reservas, el asistente y el dashboard abren una pantalla de próxima disponibilidad.
+Home en `/`. Buscar abre `/buscar` y consulta `GET /api/v1/flights`. El autocompletado filtra `shared/src/data/places/{es,en,pt}.json` a partir de tres letras, por nombre o código, y distingue ciudad y aeropuerto. El dashboard abre `/admin`. El resto de productos, Mis reservas y el asistente abren una pantalla de próxima disponibilidad.

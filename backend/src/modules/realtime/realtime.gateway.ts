@@ -43,15 +43,39 @@ export class RealtimeGateway {
     void client.leave(flightRoom(parsed.data.flightId));
   }
 
+  @SubscribeMessage('admin.join')
+  joinAdmin(@ConnectedSocket() client: Socket): void {
+    void client.join(adminRoom);
+  }
+
+  @SubscribeMessage('admin.leave')
+  leaveAdmin(@ConnectedSocket() client: Socket): void {
+    void client.leave(adminRoom);
+  }
+
   broadcast(event: DomainEvent<unknown>): void {
+    if (!this.server) return;
+    const flightId = dashboardFlight(event);
+    if (flightId) {
+      this.server.to(adminRoom).emit(event.eventType, { flightId });
+      return;
+    }
     const payload = seatChange(event);
-    if (!payload || !this.server) return;
+    if (!payload) return;
     this.server.to(flightRoom(payload.flightId)).emit(event.eventType, payload);
   }
 }
 
+const adminRoom = 'admin';
+
 function flightRoom(flightId: string): string {
   return `flight:${flightId}`;
+}
+
+function dashboardFlight(event: DomainEvent<unknown>): string | null {
+  if (event.eventType !== RealtimeEventType.DashboardUpdated) return null;
+  const parsed = z.object({ flightId: z.string().uuid() }).safeParse(event.payload);
+  return parsed.success ? parsed.data.flightId : null;
 }
 
 function seatChange(event: DomainEvent<unknown>): SeatChangedPayload | null {
