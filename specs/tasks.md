@@ -18,7 +18,7 @@
 ## P1
 
 - [ ] TASK-101 Filtros y orden de resultados.
-- [ ] TASK-102 Retraso y cancelación de un vuelo desde el admin.
+- [x] TASK-102 Retraso y cancelación de un vuelo desde el admin.
 - [ ] TASK-103 ADRs de PostgreSQL, Socket.IO, concurrencia, pagos y contratos.
 
 ## P2

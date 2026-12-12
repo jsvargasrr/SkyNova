@@ -202,6 +202,9 @@
     "sales": "Confirmed sales",
     "revenue": "Revenue",
     "bar": "Occupancy {{percent}}%",
+    "delay": "Delay 40 min",
+    "cancelFlight": "Cancel flight",
+    "statusFailed": "The flight status could not be changed.",
     "status": {
       "SCHEDULED": "Scheduled",
       "DELAYED": "Delayed",

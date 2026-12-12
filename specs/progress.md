@@ -122,6 +122,20 @@ Verificado:
 - La búsqueda BOG–MDE del 12 de diciembre devolvió NV2100 y NV2101 a `$189.000`.
 - La tienda en ese puerto entrega el HTML del shell.
 
+## Corte 9 — retraso y cancelación
+
+Fecha: 2026-12-11.
+
+El dashboard puede retrasar un vuelo programado o cancelarlo. El cambio se guarda en PostgreSQL y `flight.status_changed` avisa a las salas `admin` y `catalog`. Las búsquedas abiertas vuelven a leer el vuelo.
+
+Verificado el 12 de diciembre de 2026, BOG–MDE, dos pestañas:
+
+- NV2101 pasó a Retrasado. La llegada pasó de 17:15 a 17:55 y Seleccionar siguió activo.
+- NV2100 pasó a Cancelado. El botón quedó en «No se puede reservar».
+- El filtro Tarde dejó solo NV2101.
+- Un segundo retraso de NV2101 no movió la llegada. Retrasar NV2100 cancelado respondió 409. Bloquear el 20A de ese vuelo respondió 409.
+- Después de la prueba, NV2100 volvió a `SCHEDULED` en la base. NV2101 quedó retrasado.
+
 ## Siguiente
 
-TASK-101: filtros y orden, si se quiere cerrar el resto de HU01. TASK-102 publica el cambio de estado de un vuelo. TASK-103 deja los ADR que faltan.
+TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. TASK-103 deja los ADR que faltan.

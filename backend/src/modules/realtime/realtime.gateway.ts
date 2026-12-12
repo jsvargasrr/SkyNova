@@ -53,8 +53,24 @@ export class RealtimeGateway {
     void client.leave(adminRoom);
   }
 
+  @SubscribeMessage('catalog.join')
+  joinCatalog(@ConnectedSocket() client: Socket): void {
+    void client.join(catalogRoom);
+  }
+
+  @SubscribeMessage('catalog.leave')
+  leaveCatalog(@ConnectedSocket() client: Socket): void {
+    void client.leave(catalogRoom);
+  }
+
   broadcast(event: DomainEvent<unknown>): void {
     if (!this.server) return;
+    const status = flightStatus(event);
+    if (status) {
+      this.server.to(adminRoom).emit(event.eventType, status);
+      this.server.to(catalogRoom).emit(event.eventType, status);
+      return;
+    }
     const flightId = dashboardFlight(event);
     if (flightId) {
       this.server.to(adminRoom).emit(event.eventType, { flightId });
@@ -67,9 +83,21 @@ export class RealtimeGateway {
 }
 
 const adminRoom = 'admin';
+const catalogRoom = 'catalog';
 
 function flightRoom(flightId: string): string {
   return `flight:${flightId}`;
+}
+
+function flightStatus(event: DomainEvent<unknown>): { flightId: string; status: string } | null {
+  if (event.eventType !== RealtimeEventType.FlightStatusChanged) return null;
+  const parsed = z
+    .object({
+      flightId: z.string().uuid(),
+      status: z.enum(['SCHEDULED', 'DELAYED', 'CANCELLED', 'SOLD_OUT']),
+    })
+    .safeParse(event.payload);
+  return parsed.success ? parsed.data : null;
 }
 
 function dashboardFlight(event: DomainEvent<unknown>): string | null {

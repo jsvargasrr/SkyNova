@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { readParty } from '@/features/home/party';
+import { joinCatalog, subscribeFlightStatus } from '@/features/holds/flight-socket';
 import { SearchWidget } from '@/features/home/SearchWidget';
 import { FlightBoard } from '@/features/search/FlightBoard';
 import { searchFlights } from '@/features/search/search-flights';
@@ -44,6 +45,25 @@ export function SearchPage() {
         setLoaded({ key, status: 'error' });
       });
     return () => controller.abort();
+  }, [adults, children, date, destination, infants, origin, requestKey, valid]);
+
+  useEffect(() => {
+    if (!valid || adults === undefined || children === undefined || infants === undefined) return;
+    const leave = joinCatalog();
+    const unsubscribe = subscribeFlightStatus((flightId) => {
+      const party = { adults, children, infants };
+      void searchFlights({ origin, destination, date, party }).then((result) => {
+        setLoaded((current) => {
+          if (!current || current.status !== 'ready' || current.key !== requestKey) return current;
+          if (!current.result.offers.some((offer) => offer.id === flightId)) return current;
+          return { key: requestKey, status: 'ready', result };
+        });
+      });
+    });
+    return () => {
+      unsubscribe();
+      leave();
+    };
   }, [adults, children, date, destination, infants, origin, requestKey, valid]);
 
   return (
