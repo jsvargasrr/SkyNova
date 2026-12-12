@@ -60,6 +60,8 @@ Restablecer devuelve un vuelo a `SCHEDULED` y a la llegada de la ruta. Medido el
 
 La duración de los bloqueos nuevos se cambia en `/admin`. Medido el 2026-12-12: guardar 2 minutos dejó `holdSeconds` en 120 y el 3B de NV2100 mostró «Tiempo restante 1:50». Volver a 8 minutos no alargó ese bloqueo.
 
+`/admin/bookings` y `/admin/payments` listan el día elegido. Medido el 2026-12-12: Reservas mostró `58M5BV` con NV2100 y el asiento 3C, y `5XWDE8` con los dos tramos. Una reserva vencida mostró «Código oculto». Pagos mostró el cobro aprobado de `58M5BV`. El filtro Rechazado dejó solo el pago rechazado de `3VMBVW`.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de la duración de los bloqueos: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de las listas de reservas y pagos: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.

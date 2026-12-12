@@ -1,4 +1,4 @@
-import type { BookingStatus, FlightStatus, SeatStatus } from '../enums/inventory';
+import type { BookingStatus, FlightStatus, PaymentStatus, SeatStatus } from '../enums/inventory';
 
 export interface FlightMetrics {
   flightId: string;
@@ -52,6 +52,39 @@ export interface AdminFlightDetail {
   seats: AdminFlightSeat[];
   holds: AdminFlightHold[];
   activity: ActivityEntry[];
+}
+
+export interface AdminBookingSegment {
+  flightId: string;
+  flightNumber: string;
+  origin: string;
+  destination: string;
+  departureAt: string;
+  seats: string[];
+}
+
+export interface AdminBookingRow {
+  id: string;
+  code: string | null;
+  status: BookingStatus;
+  totalCop: number;
+  contactEmail: string;
+  createdAt: string;
+  passengerCount: number;
+  paymentStatus: PaymentStatus | null;
+  segments: AdminBookingSegment[];
+}
+
+export interface AdminPaymentRow {
+  id: string;
+  bookingId: string;
+  bookingCode: string | null;
+  bookingStatus: BookingStatus;
+  status: PaymentStatus;
+  amountCop: number;
+  provider: string;
+  providerReference: string | null;
+  createdAt: string;
 }
 
 export interface ActivityEntry {

@@ -107,6 +107,10 @@ El desarrollador pidió continuar. Restablecer usa la duración de la ruta para 
 
 El desarrollador pidió el siguiente paso. La duración sale de `system_settings` y solo entra en los bloqueos nuevos. En el navegador, 2 minutos dejó el 3B con menos de dos minutos de cuenta. Volver a 8 minutos no alargó ese bloqueo. La sesión de demostración había vencido, así que hubo que entrar de nuevo.
 
+## Caso de las listas de reservas y pagos
+
+El desarrollador pidió el siguiente paso. Las listas leen PostgreSQL y ocultan el código mientras la reserva no está confirmada. En el navegador, Reservas mostró `58M5BV` y la ida y vuelta `5XWDE8`. Pagos mostró el cobro aprobado de `58M5BV` y, al filtrar Rechazado, solo el pago rechazado de `3VMBVW`.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

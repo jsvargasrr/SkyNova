@@ -29,6 +29,7 @@
 - [x] TASK-110 Detalle del vuelo con mapa en vivo.
 - [x] TASK-111 Restablecer un vuelo de demostración.
 - [x] TASK-112 Duración de los bloqueos nuevos.
+- [x] TASK-113 Consulta de reservas y pagos del dashboard.
 
 ## P2
 

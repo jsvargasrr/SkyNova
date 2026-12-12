@@ -1,8 +1,12 @@
 import type {
   ActivityEntry,
+  AdminBookingRow,
   AdminFlightDetail,
+  AdminPaymentRow,
+  BookingStatus,
   DashboardCharts,
   FlightMetrics,
+  PaymentStatus,
 } from '@skynova/shared';
 
 const TOKEN_KEY = 'skynova.adminToken';
@@ -104,6 +108,36 @@ export async function loadFlightDetail(
   });
   if (!response.ok) throw new DashboardRequestError(response.status);
   return response.json() as Promise<AdminFlightDetail>;
+}
+
+export async function loadAdminBookings(
+  date: string,
+  status: BookingStatus | '',
+  signal?: AbortSignal,
+): Promise<AdminBookingRow[]> {
+  const query = new URLSearchParams({ date });
+  if (status) query.set('status', status);
+  const response = await fetch(`/api/v1/admin/bookings?${query}`, {
+    signal,
+    headers: authHeaders(),
+  });
+  if (!response.ok) throw new DashboardRequestError(response.status);
+  return response.json() as Promise<AdminBookingRow[]>;
+}
+
+export async function loadAdminPayments(
+  date: string,
+  status: PaymentStatus | '',
+  signal?: AbortSignal,
+): Promise<AdminPaymentRow[]> {
+  const query = new URLSearchParams({ date });
+  if (status) query.set('status', status);
+  const response = await fetch(`/api/v1/admin/payments?${query}`, {
+    signal,
+    headers: authHeaders(),
+  });
+  if (!response.ok) throw new DashboardRequestError(response.status);
+  return response.json() as Promise<AdminPaymentRow[]>;
 }
 
 export async function loadFlightMetrics(flightId: string): Promise<FlightMetrics> {

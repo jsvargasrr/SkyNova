@@ -145,6 +145,16 @@ export function DashboardPage() {
             ) : null}
           </div>
           <p className="mt-2 max-w-xl text-sm text-muted">{t('occupancy.lead')}</p>
+          {token ? (
+            <p className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
+              <Link to="/admin/bookings" className="text-primary">
+                {t('occupancy.bookingsTitle')}
+              </Link>
+              <Link to="/admin/payments" className="text-primary">
+                {t('occupancy.paymentsTitle')}
+              </Link>
+            </p>
+          ) : null}
         </div>
         <div className="flex w-full max-w-xs flex-col gap-3">
           {token ? (

@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
+Estado: la búsqueda, los filtros del tablero, el bloqueo, el mapa en vivo, el checkout, el QR, el PDF, el dashboard, la actividad, las gráficas, el detalle del vuelo, el cambio de estado, el restablecimiento, la duración de los bloqueos nuevos, las listas de reservas y pagos, y el asistente detrás de `AI_ENABLED` ya están. `docker compose up --build` levanta PostgreSQL, la API y la tienda. El workflow de CI corre typecheck, lint y build.
 
 ## Decisión
 
@@ -58,6 +58,8 @@ Después del commit, el publicador guarda en `audit_logs` `seat.held`, `seat.rel
 `GET /api/v1/admin/charts` arma las gráficas del día desde PostgreSQL. La ocupación sale de los asientos `BOOKED` de cada vuelo. Las ventas suman el `totalCop` de cada reserva confirmada una sola vez, en el día de Bogotá del pago aprobado. Los destinos suman asientos vendidos. Las reservas se cuentan si alguno de sus vuelos sale ese día. Recharts dibuja esas series en `/admin`.
 
 `SEAT_HOLD_SECONDS` vive en `system_settings`. El valor por defecto es 480 y un administrador puede dejarlo entre 60 y 1.800 segundos. `HoldSeat` lo lee al crear el bloqueo. Un bloqueo existente no se reescribe. `GET /api/v1/flights/:id/seats` incluye `holdSeconds` para que la tienda muestre los minutos vigentes.
+
+`GET /api/v1/admin/bookings` lista las reservas con un vuelo que sale ese día en Bogotá. `GET /api/v1/admin/payments` lista los pagos creados ese día. Las dos piden la sesión y aceptan `status`. El código sale solo con `CONFIRMED`. No incluyen el dueño, el identificador del bloqueo ni la clave de idempotencia. `/admin/bookings` y `/admin/payments` dibujan esas listas.
 
 `GET /api/v1/admin/flights/:id` lee un vuelo para `/admin/flights/:id`. Incluye el mapa, los bloqueos con `expiresAt` y la actividad de ese vuelo. No incluye el dueño ni el identificador del bloqueo. La pantalla entra a `flight:{flightId}` y vuelve a leer el detalle después de un cambio de asiento.
 

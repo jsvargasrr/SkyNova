@@ -287,6 +287,16 @@ En el navegador, el formulario mostró 8 minutos. Al guardar 2, el mapa de NV210
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba rechaza 30 segundos, acepta 120, comprueba el vencimiento del bloqueo nuevo y verifica que cambiar la duración no altera ese vencimiento.
 
+## Corte 25 — reservas y pagos del dashboard
+
+Fecha: 2026-12-12.
+
+`GET /api/v1/admin/bookings?date=` y `GET /api/v1/admin/payments?date=` piden la sesión. Las reservas son las que tienen un vuelo que sale ese día en Bogotá. Los pagos son los creados ese día. Un `status` válido filtra la lista; uno desconocido responde 400. El código de 6 caracteres sale solo si la reserva está `CONFIRMED`. La respuesta no lleva el dueño, el bloqueo ni la clave de idempotencia. `/admin/bookings` y `/admin/payments` muestran esas listas, con filtro de estado, y vuelven a leer PostgreSQL cuando llega `dashboard.updated`.
+
+En el navegador, `/admin` mostró los enlaces Reservas y Pagos. El 12 de diciembre, Reservas incluyó `58M5BV` con NV2100 y el asiento 3C a `$189.000`, y `5XWDE8` con NV2100 6A y CJ2110 1A a `$378.000`. Una reserva vencida mostró «Código oculto». El filtro Confirmada dejó fuera esa reserva vencida. Pagos mostró el cobro aprobado de `58M5BV` a las 00:13, proveedor `mock`. El filtro Rechazado dejó solo el pago rechazado de `3VMBVW`.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba pide las dos listas sin sesión y recibe 401. Con la sesión, un estado inválido responde 400, la lista del día incluye `58M5BV` y el cuerpo no contiene `ownerToken`, `holdId` ni `idempotencyKey`.
+
 ## Siguiente
 
-Consultar reservas y pagos desde el dashboard.
+Agregar la salud de la base en `GET /api/v1/health/ready`.

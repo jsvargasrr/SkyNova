@@ -162,6 +162,84 @@ describe('admin session', () => {
     });
     expect(bookedAfter).toBe(bookedBefore);
 
+    const closedBookings = await request(app.getHttpServer())
+      .get('/api/v1/admin/bookings')
+      .query({ date: today });
+    expect(closedBookings.status).toBe(401);
+
+    const closedPayments = await request(app.getHttpServer())
+      .get('/api/v1/admin/payments')
+      .query({ date: today });
+    expect(closedPayments.status).toBe(401);
+
+    const badBookingStatus = await request(app.getHttpServer())
+      .get('/api/v1/admin/bookings')
+      .query({ date: today, status: 'OPEN' })
+      .set('authorization', `Bearer ${session.body.token}`);
+    expect(badBookingStatus.status).toBe(400);
+
+    const bookings = await request(app.getHttpServer())
+      .get('/api/v1/admin/bookings')
+      .query({ date: today })
+      .set('authorization', `Bearer ${session.body.token}`);
+    expect(bookings.status).toBe(200);
+    expect(Array.isArray(bookings.body)).toBe(true);
+    const bookingJson = JSON.stringify(bookings.body);
+    expect(bookingJson).not.toContain('ownerToken');
+    expect(bookingJson).not.toContain('holdId');
+    expect(bookingJson).not.toContain('idempotencyKey');
+
+    const known = await prisma.booking.findUnique({
+      where: { code: '58M5BV' },
+      select: { id: true, status: true },
+    });
+    if (known?.status === 'CONFIRMED') {
+      expect(
+        (bookings.body as Array<{ id: string; code: string | null }>).some(
+          (row) => row.id === known.id && row.code === '58M5BV',
+        ),
+      ).toBe(true);
+    }
+
+    const confirmed = (bookings.body as Array<{ id: string; code: string | null; status: string }>).find(
+      (row) => row.status === 'CONFIRMED',
+    );
+    if (confirmed) {
+      expect(confirmed.code).toMatch(/^[A-Z0-9]{6}$/);
+      const onlyConfirmed = await request(app.getHttpServer())
+        .get('/api/v1/admin/bookings')
+        .query({ date: today, status: 'CONFIRMED' })
+        .set('authorization', `Bearer ${session.body.token}`);
+      expect(onlyConfirmed.status).toBe(200);
+      expect(
+        (onlyConfirmed.body as Array<{ status: string }>).every((row) => row.status === 'CONFIRMED'),
+      ).toBe(true);
+      expect(
+        (onlyConfirmed.body as Array<{ id: string }>).some((row) => row.id === confirmed.id),
+      ).toBe(true);
+    }
+
+    const hidden = (bookings.body as Array<{ code: string | null; status: string }>).find(
+      (row) => row.status !== 'CONFIRMED',
+    );
+    if (hidden) expect(hidden.code).toBeNull();
+
+    const payments = await request(app.getHttpServer())
+      .get('/api/v1/admin/payments')
+      .query({ date: today })
+      .set('authorization', `Bearer ${session.body.token}`);
+    expect(payments.status).toBe(200);
+    expect(Array.isArray(payments.body)).toBe(true);
+    const paymentJson = JSON.stringify(payments.body);
+    expect(paymentJson).not.toContain('ownerToken');
+    expect(paymentJson).not.toContain('holdId');
+    expect(paymentJson).not.toContain('idempotencyKey');
+
+    const approved = (payments.body as Array<{ status: string; bookingCode: string | null }>).find(
+      (row) => row.status === 'APPROVED',
+    );
+    if (approved?.bookingCode) expect(approved.bookingCode).toMatch(/^[A-Z0-9]{6}$/);
+
     const closedSettings = await request(app.getHttpServer()).get('/api/v1/admin/settings');
     expect(closedSettings.status).toBe(401);
 
