@@ -23,4 +23,4 @@ La carrera de cien solicitudes sigue en `backend/scripts/hold-race.ts`. No forma
 
 ## CI
 
-El workflow levanta PostgreSQL 17, migra, siembra y corre `pnpm test`. Playwright no corre en CI: necesita la tienda y el navegador.
+El workflow genera el cliente de Prisma antes del typecheck, porque pnpm no ejecuta el postinstall de Prisma. Después levanta PostgreSQL 17, migra, siembra y corre `pnpm test`. Playwright no corre en CI: necesita la tienda y el navegador.

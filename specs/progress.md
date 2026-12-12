@@ -195,6 +195,12 @@ Fecha: 2026-12-12.
 
 El CI ahora levanta PostgreSQL, migra, siembra y corre `pnpm test`. Playwright queda para la máquina local.
 
+## Corte 16 — CI y el cliente de Prisma
+
+Fecha: 2026-12-12.
+
+Los runs de GitHub fallaban en typecheck: `PrismaService` no tenía `booking`, `$transaction` ni los enums. pnpm 10 no corre el postinstall de Prisma, así que en un checkout limpio `@prisma/client` llega sin generar. El workflow ahora ejecuta `prisma generate` antes de typecheck, lint y build. Las actions pasaron a `checkout` v5, `setup-node` v5 y `pnpm/action-setup` v6 para salir del aviso de Node 20.
+
 ## Siguiente
 
 Mis reservas, el cobro real de Wompi con llaves de sandbox y el proceso programado de la ventana de 90 días.

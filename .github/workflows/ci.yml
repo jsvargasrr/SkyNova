@@ -27,17 +27,17 @@ jobs:
       PAYMENT_PROVIDER: mock
       AI_ENABLED: 'false'
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @skynova/backend exec prisma generate
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm build
-      - run: pnpm --filter @skynova/backend exec prisma generate
       - run: pnpm db:migrate
       - run: pnpm db:seed
       - run: pnpm test
