@@ -163,6 +163,10 @@ El desarrollador pidió continuar. ADR-007 deja por escrito que el asistente lee
 
 El desarrollador pidió continuar. Las reglas de la frase, del bloqueo, del pago, de la sesión y de la correlación quedaron en pruebas que no levantan Nest. `corepack pnpm test` quedó en 20 pruebas aprobadas.
 
+## Caso del E2E con dos navegadores
+
+El desarrollador pidió continuar. Dos contextos abrieron NV2101. El segundo vio el asiento bloqueado y, al liberarlo, otra vez libre. `corepack pnpm test:e2e` quedó en 2 pruebas aprobadas.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

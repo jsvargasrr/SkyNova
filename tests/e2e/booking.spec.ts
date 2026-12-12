@@ -22,7 +22,12 @@ test('busca, bloquea, paga y muestra el código de reserva', async ({ page, requ
   await page.goto(
     '/buscar?origin=BOG&destination=MDE&date=2026-12-12&adults=1&children=0&infants=0',
   );
-  await page.getByRole('button', { name: 'Seleccionar' }).first().click();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: offer.flightNumber })
+    .getByRole('button', { name: 'Seleccionar' })
+    .click();
+  await expect(page.getByRole('region', { name: 'Elige tus asientos' })).toBeVisible();
   await page.getByRole('button', { name: seat.seatNumber, exact: true }).click();
   await page.getByRole('link', { name: 'Continuar al pago' }).click();
 

@@ -27,9 +27,11 @@ Medido el 2026-12-12, después de las pruebas unitarias: 10 suites, 20 pruebas, 
 
 `corepack pnpm test:e2e` usa Playwright contra `http://localhost:5173`. Si la tienda no está arriba, el comando levanta `corepack pnpm dev`.
 
-El flujo abre BOG–MDE del 12 de diciembre, elige un asiento libre, calcula el total, paga y comprueba el código, el QR y el botón del PDF.
+El flujo de reserva abre BOG–MDE del 12 de diciembre, elige un asiento libre de NV2100, calcula el total, paga y comprueba el código, el QR y el botón del PDF.
 
-Medido el 2026-12-12: 1 prueba, 1 aprobada.
+El flujo de dos navegadores abre NV2101 en dos contextos. El primero bloquea un asiento libre. El segundo ve ese asiento deshabilitado, sin recargar. Al liberarlo, el segundo lo vuelve a ver habilitado. Playwright corre un solo worker, porque las dos pruebas comparten el inventario.
+
+Medido el 2026-12-12: 2 pruebas, 2 aprobadas.
 
 ## Concurrencia
 

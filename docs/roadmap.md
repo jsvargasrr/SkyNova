@@ -17,7 +17,6 @@ El API tiene salud de la base, un solo sobre de error, Helmet, límite de solici
 Esto todavía no está escrito o no se volvió a medir:
 
 - La estimación de horas del desarrollador en `docs/ia.md`. Esa cifra no se inventa.
-- Un flujo E2E con dos navegadores sobre el mismo asiento.
 - Un comando `pnpm test:concurrency` que envuelva `backend/scripts/hold-race.ts`.
 - Una matriz de cumplimiento contra el enunciado.
 - Reconstruir las imágenes de Compose. Las que estaban arriba el 2026-12-12 se crearon a las 02:54 UTC y todavía no traen `/health/ready` ni `/api/docs`.

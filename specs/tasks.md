@@ -42,6 +42,7 @@
 - [x] TASK-123 Roadmap del producto.
 - [x] TASK-124 ADR de Nova AI.
 - [x] TASK-125 Pruebas unitarias de reglas del API.
+- [x] TASK-126 E2E con dos navegadores sobre el mismo asiento.
 
 ## P2
 

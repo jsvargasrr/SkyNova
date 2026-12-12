@@ -427,6 +427,14 @@ Jest ahora cubre la lectura de la frase del asistente, la duración del bloqueo,
 
 `corepack pnpm typecheck`, `lint` y `test` terminaron bien. Quedaron 10 suites y 20 pruebas aprobadas: 16 unitarias y 4 de integración. El flujo E2E no se volvió a correr.
 
+## Corte 39 — E2E con dos navegadores
+
+Fecha: 2026-12-12.
+
+`tests/e2e/seat-race.spec.ts` abre NV2101 en dos contextos. El primero bloquea un asiento libre. El segundo, ya en «En vivo», ve ese asiento deshabilitado. Al liberarlo, el segundo lo vuelve a ver habilitado. El flujo de reserva ahora abre el vuelo de la oferta elegida y espera el mapa. Playwright corre un worker, porque las dos pruebas comparten el inventario.
+
+`corepack pnpm test:e2e` quedó en 2 pruebas aprobadas. `corepack pnpm typecheck` y `lint` terminaron bien. Las pruebas de Jest no se volvieron a correr.
+
 ## Siguiente
 
-Agregar un flujo E2E con dos navegadores. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.
+Agregar `pnpm test:concurrency`. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.
