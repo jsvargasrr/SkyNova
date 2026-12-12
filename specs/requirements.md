@@ -26,6 +26,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | LIM  | Límite de solicitudes    | P1        | HTTP               | `POST /api/v1/admin/session`                | —                                            | Integración                | Lista          |
 | CID  | Identificador de correlación | P1    | HTTP               | —                                           | —                                            | Integración                | Lista          |
 | DOC  | Documentación del API    | P1        | HTTP               | `GET /api/docs`                             | —                                            | Integración                | Lista          |
+| LOG  | Logs con Pino            | P1        | HTTP               | —                                           | —                                            | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

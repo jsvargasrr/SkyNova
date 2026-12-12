@@ -361,6 +361,16 @@ En el navegador, `http://localhost:5173/api/docs` mostró Health, Flights, Booki
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba de salud pide `/api/docs` y `/api/docs-json`, y comprueba el título, OpenAPI, las rutas de salud, vuelos e inicio de sesión, y la cabecera de correlación.
 
+## Corte 32 — logs con Pino
+
+Fecha: 2026-12-12.
+
+El API escribe logs en JSON con Pino. Cada solicitud, salvo salud y la documentación, deja una línea con método, ruta, código, tiempo y `correlationId`. `authorization`, `cookie`, `x-skynova-owner` y `x-event-checksum` salen como `[redacted]`. El cuerpo de la solicitud no se registra. `LOG_LEVEL` cambia el nivel; si falta o no es un nivel de Pino, el valor es `info`. Los logs de Nest, incluidos el arranque, el mapa en vivo y los workers, pasan por el mismo logger.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba de salud pide una búsqueda inválida con `x-correlation-id: demo-trace-log`, un dueño y un token. La línea JSON trae ese identificador, `GET`, `/api/v1/flights` y 400. El dueño y el token no aparecen. Una llamada a `/health` con `health-trace-log` no deja esa línea.
+
+En el navegador, BOG–MDE del 12 de diciembre mostró NV2100 y NV2101. El mapa de NV2100 cargó y mostró «En vivo». El proceso del puerto 3000 se reinició a las 17:07 con el logger compilado.
+
 ## Siguiente
 
-Escribir logs estructurados con Pino.
+Escribir `docs/api.md`.

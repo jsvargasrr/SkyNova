@@ -135,6 +135,10 @@ El desarrollador pidió continuar. Cada respuesta HTTP lleva `x-correlation-id` 
 
 El desarrollador pidió continuar. `/api/docs` publica Swagger UI. En el navegador, la página listó las rutas y `GET /api/v1/health` respondió 200. La búsqueda BOG–MDE siguió mostrando los dos vuelos.
 
+## Caso de los logs con Pino
+
+El desarrollador pidió continuar. El API escribe cada solicitud en JSON con el identificador de correlación y redacta las cabeceras sensibles. En el navegador, la búsqueda BOG–MDE y el mapa de NV2100 siguieron funcionando.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.
