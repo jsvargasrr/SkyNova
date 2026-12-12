@@ -1,0 +1,15 @@
+---
+description: Modelo y migraciones de PostgreSQL
+globs: backend/prisma/**/*
+alwaysApply: false
+---
+
+# Base de datos
+
+PostgreSQL es la fuente de verdad. Identificadores UUID donde corresponda. Montos enteros en COP, sin float.
+
+- Migraciones versionadas. La semilla es idempotente y no borra reservas.
+- Un asiento es único dentro del vuelo.
+- Índices para origen + destino + fecha, bloqueos vencidos y código de reserva.
+- Separar aeronave, mapa físico, vuelo programado e inventario del vuelo.
+- El catálogo de países no se modela como tabla operativa: vive en `shared`.

@@ -1,0 +1,21 @@
+---
+description: Convenciones del backend NestJS
+globs: backend/**/*.ts
+alwaysApply: false
+---
+
+# Backend
+
+TypeScript strict. Validar ambiente y entradas con Zod. Errores de negocio con código estable, por ejemplo `SEAT_UNAVAILABLE`, y HTTP 409 cuando el asiento no cambió.
+
+```typescript
+// El asiento se toma con un UPDATE condicional, nunca con SELECT y luego UPDATE suelto.
+await tx.flightSeat.updateMany({
+  where: { id, status: 'AVAILABLE' },
+  data: { status: 'HELD', holdId },
+});
+```
+
+- Transacciones cortas. Ninguna transacción abierta durante el pago del usuario.
+- Consultas parametrizadas a través de Prisma.
+- Logs sin documentos, tarjetas ni datos de pasajeros.

@@ -1,0 +1,17 @@
+---
+description: Contexto de SkyNova para cualquier sesión
+alwaysApply: true
+---
+
+# SkyNova
+
+OTA de vuelos en tiempo real. Código y commits en inglés. Documentación e interfaz en español. Moneda COP. Zona comercial `America/Bogota`. Operaciones en UTC.
+
+- Monorepo: `backend` NestJS, `frontend` React/Vite, `shared` contratos.
+- PostgreSQL es la fuente de verdad. El cliente no fija precios, disponibilidad ni expiración.
+- MVP: solo ida, cabina económica, bloqueo de 480 segundos, pago simulado.
+- `viajes/` es referencia visual y de catálogos. No se copia su estructura ni sus clientes HTTP.
+- Paleta: `#172554`, `#2563EB`, `#FF6B35`, `#F8FAFC`.
+- No marcar una tarea hecha ni una prueba exitosa sin verificarla.
+
+Lee `AGENTS.md` y `specs/progress.md` antes de implementar una historia.

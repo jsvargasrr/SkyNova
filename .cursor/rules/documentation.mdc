@@ -1,0 +1,14 @@
+---
+description: Documentación en español y registro de IA
+globs: "{docs,specs}/**/*.md"
+alwaysApply: false
+---
+
+# Documentación
+
+Todo documento de `docs/` y `specs/` va en español.
+
+- `docs/ia.md` registra prompts y correcciones reales. Lo pendiente se marca pendiente.
+- Los diagramas usan Mermaid.
+- `specs/progress.md` se actualiza al cerrar un corte, con el resultado observado.
+- No documentar un endpoint o una pantalla como disponibles si el código aún no los sirve.

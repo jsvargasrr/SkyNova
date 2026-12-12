@@ -1,0 +1,15 @@
+---
+description: Convenciones del frontend de la tienda
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend
+
+React, Vite, TypeScript strict y Tailwind. La interfaz va en español.
+
+- La composición sigue la tienda de referencia: banda, tarjeta de búsqueda, navegación de productos.
+- Los colores salen de los tokens de `src/index.css`, no de clases con hex suelto.
+- Un asiento o un precio solo se muestran como confirmados cuando el API respondió.
+- TanStack Query refleja los eventos de Socket.IO. El estado de checkout vive en Zustand.
+- No dejar precios de demostración desconectados del inventario.

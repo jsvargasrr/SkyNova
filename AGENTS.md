@@ -1,0 +1,43 @@
+# SkyNova — contexto para agentes
+
+SkyNova es una prueba técnica Full Stack Senior: una OTA de vuelos con bloqueo de asientos en tiempo real. El código, los nombres y los commits van en inglés. La documentación y la interfaz van en español. La moneda es COP y la zona comercial es `America/Bogota`. Las horas de operación se guardan en UTC.
+
+## Decisiones ya tomadas
+
+- Monolito modular con NestJS. Hexagonal solo en inventario, reservas y pagos.
+- PostgreSQL es la fuente de verdad del inventario. El navegador no decide precios, disponibilidad ni expiración.
+- REST para operaciones. Socket.IO para avisar. Los eventos se publican después del commit.
+- Solo ida en el MVP. Ida y vuelta, multidestino, Nova AI y Wompi quedan después de las cuatro historias obligatorias.
+- Una cabina económica. Precios enteros en COP.
+- Bloqueo de asiento de 480 segundos.
+- Identidad visual propia: `#172554`, `#2563EB`, `#FF6B35`, `#F8FAFC`. Poppins y la composición del widget se toman de `viajes`, sin copiar su estructura Next.js ni sus clientes HTTP.
+- El catálogo de países vive en `shared/src/data/countries.json`.
+
+## Estructura
+
+- `backend/`: API NestJS.
+- `frontend/`: tienda React.
+- `shared/`: contratos, enums y catálogos. No se comparten entidades de Prisma.
+- `docs/` y `specs/`: documentación en español.
+- `viajes/` es solo referencia visual y de datos. No se importa código desde ahí.
+
+## Comandos
+
+```bash
+corepack pnpm install
+corepack pnpm dev
+corepack pnpm typecheck
+corepack pnpm lint
+corepack pnpm db:up
+```
+
+## Definición de terminado
+
+Una historia queda lista cuando compila, cumple sus criterios, valida en backend, maneja el error y tiene la prueba que le corresponde ejecutada. No se marcan pruebas como exitosas sin correrlas.
+
+## Restricciones
+
+- No microservicios, Redis, Kafka ni Kubernetes en el MVP.
+- No secretos en el repositorio.
+- No commits ni push sin pedirlo.
+- No datos de precio hardcodeados en tarjetas cuando deban salir del inventario.

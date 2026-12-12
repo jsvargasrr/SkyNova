@@ -1,0 +1,13 @@
+---
+description: Reglas de seguridad del proyecto
+alwaysApply: true
+---
+
+# Seguridad
+
+- Secretos solo en variables de entorno. `.env.example` documenta nombres, no valores reales de producción.
+- No copiar credenciales ni URLs privadas desde `viajes`.
+- CORS sale de `CORS_ORIGIN`.
+- El dashboard admin exige credenciales de demostración por entorno.
+- Los eventos públicos no llevan pasajeros ni pagos.
+- No guardar PAN ni CVV. El pago inicial es un simulador.

@@ -1,0 +1,14 @@
+---
+description: Límites de arquitectura de SkyNova
+alwaysApply: true
+---
+
+# Arquitectura
+
+Monolito modular. Hexagonal solo en inventario, reservas y pagos: dominio, caso de uso, puerto y adaptador. El resto de módulos Nest se queda plano.
+
+- Los controladores no contienen reglas de negocio.
+- REST cambia estado. Socket.IO solo notifica, después del commit.
+- No crear microservicios, Redis, Kafka ni Kubernetes en el MVP.
+- No compartir entidades de Prisma con el frontend. Los contratos viven en `@skynova/shared`.
+- No agregar módulos vacíos. Un módulo aparece cuando tiene un caso de uso.

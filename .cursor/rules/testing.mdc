@@ -1,0 +1,16 @@
+---
+description: Qué debe cubrir una prueba
+globs: "**/*.{spec,test}.ts"
+alwaysApply: false
+---
+
+# Pruebas
+
+Una prueba se documenta como exitosa solo después de ejecutarla.
+
+- Unitarias: tarifas, edades, transiciones e idempotencia.
+- Integración: PostgreSQL real, no un mock del inventario.
+- Concurrencia: `pnpm test:concurrency` debe dejar 1 bloqueo y 99 conflictos, con 0 errores 500.
+- E2E: dos contextos de navegador sobre el mismo asiento.
+
+No desactivar una regla de lint ni un assert para forzar el verde.
