@@ -5,12 +5,14 @@ import { ActivityQuery } from './activity.query';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { AdminSessionController } from './admin-session.controller';
 import { ChangeFlightStatus } from './change-flight-status';
+import { ChartsController } from './charts.controller';
+import { ChartsQuery } from './charts.query';
 import { DashboardController } from './dashboard.controller';
 import { FlightMetricsQuery } from './flight-metrics.query';
 
 @Module({
   imports: [InventoryModule],
-  controllers: [AdminSessionController, ActivityController, DashboardController],
-  providers: [FlightMetricsQuery, ChangeFlightStatus, AdminAuthGuard, ActivityQuery],
+  controllers: [AdminSessionController, ActivityController, ChartsController, DashboardController],
+  providers: [FlightMetricsQuery, ChartsQuery, ChangeFlightStatus, AdminAuthGuard, ActivityQuery],
 })
 export class DashboardModule {}

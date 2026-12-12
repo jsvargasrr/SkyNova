@@ -15,6 +15,7 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 | WIN  | Ventana de 90 días       | P1        | Inventory          | —                                           | —                                            | Integración                | Lista          |
 | ADM  | Acceso del dashboard     | P1        | Dashboard          | `POST /api/v1/admin/session`                | —                                            | Integración                | Lista          |
 | ACT  | Actividad del dashboard  | P1        | Dashboard          | `GET /api/v1/admin/activity`                | `activity.recorded`                          | Integración                | Lista          |
+| CHT  | Gráficas del dashboard   | P1        | Dashboard          | `GET /api/v1/admin/charts`                  | `dashboard.updated`                          | Integración                | Lista          |
 
 ## Reglas ya fijadas
 

@@ -1,7 +1,14 @@
-import { defaultSettings, FlightStatus, type ActivityEntry, type FlightMetrics } from '@skynova/shared';
+import {
+  defaultSettings,
+  FlightStatus,
+  type ActivityEntry,
+  type DashboardCharts,
+  type FlightMetrics,
+} from '@skynova/shared';
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
+import { OccupancyCharts } from '@/features/dashboard/OccupancyCharts';
 import { DateField } from '@/features/home/DateField';
 import { addCalendarDays } from '@/features/home/calendar';
 import {
@@ -10,6 +17,7 @@ import {
   changeFlightStatus,
   clearAdminToken,
   loadActivity,
+  loadCharts,
   loadDashboard,
   loadFlightMetrics,
   loginAdmin,
@@ -35,6 +43,7 @@ export function DashboardPage() {
   const [token, setToken] = useState(adminToken);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
+  const [charts, setCharts] = useState<DashboardCharts | null>(null);
   const state = !token
     ? ({ status: 'signedOut' } as const)
     : loaded?.date === date
@@ -55,6 +64,24 @@ export function DashboardPage() {
           return;
         }
         setLoaded({ date: requested, status: 'error' });
+      });
+    return () => controller.abort();
+  }, [date, token]);
+
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    const requested = date;
+    loadCharts(requested, controller.signal)
+      .then((next) => {
+        if (next.date === requested) setCharts(next);
+      })
+      .catch((error: unknown) => {
+        if (isAbort(error)) return;
+        if (error instanceof DashboardRequestError && error.status === 401) {
+          clearAdminToken();
+          setToken('');
+        }
       });
     return () => controller.abort();
   }, [date, token]);
@@ -85,6 +112,11 @@ export function DashboardPage() {
       void loadFlightMetrics(flightId)
         .then((metrics) => {
           setLoaded((current) => replaceFlight(current, date, metrics));
+        })
+        .catch(() => undefined);
+      void loadCharts(date)
+        .then((next) => {
+          if (next.date === date) setCharts(next);
         })
         .catch(() => undefined);
     });
@@ -171,6 +203,7 @@ export function DashboardPage() {
               value={formatCop(totals.revenueCop, i18n.language)}
             />
           </dl>
+          {charts?.date === date ? <OccupancyCharts charts={charts} /> : null}
           <ul className="mt-6 space-y-3">
             {flights.map((flight) => (
               <li key={flight.flightId}>

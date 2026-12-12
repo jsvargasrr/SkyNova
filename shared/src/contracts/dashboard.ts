@@ -1,4 +1,4 @@
-import type { FlightStatus } from '../enums/inventory';
+import type { BookingStatus, FlightStatus } from '../enums/inventory';
 
 export interface FlightMetrics {
   flightId: string;
@@ -20,6 +20,15 @@ export interface FlightMetrics {
   occupancyPercent: number;
   confirmedBookings: number;
   revenueCop: number;
+}
+
+export interface DashboardCharts {
+  date: string;
+  occupancyByFlight: Array<{ label: string; occupancyPercent: number }>;
+  salesByDay: Array<{ date: string; revenueCop: number }>;
+  flightStatus: Array<{ status: FlightStatus; count: number }>;
+  topDestinations: Array<{ destination: string; bookedSeats: number }>;
+  bookingsByStatus: Array<{ status: BookingStatus; count: number }>;
 }
 
 export interface ActivityEntry {

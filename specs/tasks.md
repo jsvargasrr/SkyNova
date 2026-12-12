@@ -25,6 +25,7 @@
 - [x] TASK-106 Proceso programado de la ventana de vuelos.
 - [x] TASK-107 Acceso del dashboard con sesión firmada.
 - [x] TASK-108 Registro de actividad del dashboard.
+- [x] TASK-109 Gráficas de ocupación del dashboard.
 
 ## P2
 

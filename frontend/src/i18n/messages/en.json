@@ -230,6 +230,21 @@
     "logout": "Sign out",
     "denied": "The user or password is wrong.",
     "unconfigured": "Dashboard access is not configured.",
+    "chartsTitle": "Charts",
+    "occupancy": "Occupancy",
+    "occupancyByFlight": "Occupancy by flight",
+    "salesByDay": "Sales by day",
+    "flightStatusChart": "Status distribution",
+    "topDestinations": "Best-selling destinations",
+    "bookingsByStatus": "Bookings by status",
+    "bookingsHint": "Bookings with a flight departing that day.",
+    "bookingStatus": {
+      "DRAFT": "Draft",
+      "PENDING_PAYMENT": "Pending payment",
+      "CONFIRMED": "Confirmed",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled"
+    },
     "activityTitle": "Activity",
     "activityEmpty": "There are no holds, sales, or status changes yet.",
     "activity": {

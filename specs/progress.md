@@ -247,6 +247,16 @@ En el navegador, `/admin` mostró la sección Actividad. Al bloquear el 10A de N
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del dashboard bloquea un asiento libre, espera la fila `seat.held` y luego la fila `seat.released`.
 
+## Corte 21 — gráficas del dashboard
+
+Fecha: 2026-12-12.
+
+`GET /api/v1/admin/charts?date=` pide la misma sesión que el resto de `/admin` y lee PostgreSQL. Devuelve la ocupación de cada vuelo del día, el recaudo de los 14 días que terminan en esa fecha, la distribución de estados de vuelo, los destinos con más asientos vendidos y las reservas que tienen un vuelo ese día, agrupadas por estado. El recaudo cuenta una vez cada reserva `CONFIRMED` con un pago `APPROVED`. `/admin` dibuja esas cinco series con Recharts. Al cambiar la fecha, o al llegar `dashboard.updated` o `flight.status_changed`, la pantalla vuelve a pedir las gráficas.
+
+En el navegador, el 12 de diciembre mostró 64 vuelos, 63 programados y 1 retrasado, Bogotá como destino con más asientos vendidos, y el recaudo del día en `$1.890.000`. Al pasar al 13 de diciembre, el eje de ventas terminó en ese día y las reservas de esa fecha bajaron a 1 confirmada.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del dashboard pide las gráficas sin sesión y recibe 401. Con la sesión, la ocupación tiene un punto por vuelo y las ventas cubren 14 días.
+
 ## Siguiente
 
-Los gráficos de ocupación del dashboard.
+El detalle de un vuelo en `/admin/flights/:id`, con el mapa de asientos en vivo.

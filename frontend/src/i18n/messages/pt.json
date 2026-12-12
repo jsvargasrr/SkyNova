@@ -230,6 +230,21 @@
     "logout": "Sair",
     "denied": "Usuário ou senha incorretos.",
     "unconfigured": "O acesso do painel não está configurado.",
+    "chartsTitle": "Gráficos",
+    "occupancy": "Ocupação",
+    "occupancyByFlight": "Ocupação por voo",
+    "salesByDay": "Vendas por dia",
+    "flightStatusChart": "Distribuição de estados",
+    "topDestinations": "Destinos mais vendidos",
+    "bookingsByStatus": "Reservas por estado",
+    "bookingsHint": "Reservas com um voo que sai nesse dia.",
+    "bookingStatus": {
+      "DRAFT": "Rascunho",
+      "PENDING_PAYMENT": "Pagamento pendente",
+      "CONFIRMED": "Confirmada",
+      "EXPIRED": "Vencida",
+      "CANCELLED": "Cancelada"
+    },
     "activityTitle": "Atividade",
     "activityEmpty": "Ainda não há bloqueios, vendas nem mudanças de estado.",
     "activity": {

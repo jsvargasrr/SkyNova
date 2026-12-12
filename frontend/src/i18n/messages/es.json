@@ -230,6 +230,21 @@
     "logout": "Salir",
     "denied": "Usuario o contraseña incorrectos.",
     "unconfigured": "El acceso del dashboard no está configurado.",
+    "chartsTitle": "Gráficas",
+    "occupancy": "Ocupación",
+    "occupancyByFlight": "Ocupación por vuelo",
+    "salesByDay": "Ventas por día",
+    "flightStatusChart": "Distribución de estados",
+    "topDestinations": "Destinos más vendidos",
+    "bookingsByStatus": "Reservas por estado",
+    "bookingsHint": "Reservas con un vuelo que sale ese día.",
+    "bookingStatus": {
+      "DRAFT": "Borrador",
+      "PENDING_PAYMENT": "Pendiente de pago",
+      "CONFIRMED": "Confirmada",
+      "EXPIRED": "Vencida",
+      "CANCELLED": "Cancelada"
+    },
     "activityTitle": "Actividad",
     "activityEmpty": "Todavía no hay bloqueos, ventas ni cambios de estado.",
     "activity": {

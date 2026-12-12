@@ -45,7 +45,7 @@ corepack pnpm test:e2e
 
 La semilla cubre 14 días desde hoy en `America/Bogota` y omite salidas que ya pasaron. El API mantiene después una ventana de 90 días futuros, más el último día que el calendario permite elegir. `corepack pnpm db:generate-flights` hace esa extensión a pedido.
 
-Para ver vuelos, el destino de Medellín es **José María Córdova (MDE)**. Enrique Olaya Herrera está en el catálogo y no tiene operación. El dashboard está en `/admin`. El usuario de demostración es `skynova` / `skynova`, el mismo valor de `ADMIN_USER` y `ADMIN_PASSWORD`. Después de entrar, la sección Actividad muestra los bloqueos, las liberaciones y los cambios de estado recientes.
+Para ver vuelos, el destino de Medellín es **José María Córdova (MDE)**. Enrique Olaya Herrera está en el catálogo y no tiene operación. El dashboard está en `/admin`. El usuario de demostración es `skynova` / `skynova`, el mismo valor de `ADMIN_USER` y `ADMIN_PASSWORD`. Después de entrar, las gráficas muestran la ocupación, las ventas, los estados, los destinos y las reservas, y la sección Actividad muestra los bloqueos, las liberaciones y los cambios de estado recientes.
 
 ## Docker Compose
 

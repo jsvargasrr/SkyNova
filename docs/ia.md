@@ -91,6 +91,10 @@ El desarrollador pidió seguir. Siguen sin llaves de Wompi. Este corte cierra `/
 
 El desarrollador dejó Wompi en el simulador y pidió el siguiente paso. Este corte usa la tabla `audit_logs`, que ya existía, para la actividad del dashboard. La prueba de integración esperó la fila del bloqueo y la de la liberación. En el navegador, el 10A de NV2100 apareció en la lista al bloquearlo y al liberarlo, sin recargar.
 
+## Caso de las gráficas
+
+El desarrollador pidió continuar. Las cinco series del prompt se leen de PostgreSQL y se dibujan con Recharts. La primera versión del eje de ventas juntaba las fechas; se acortó la etiqueta y se inclinó. En el navegador, cambiar del 12 al 13 de diciembre movió el último día de la serie.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.

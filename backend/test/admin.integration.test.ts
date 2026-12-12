@@ -48,6 +48,23 @@ describe('admin session', () => {
     expect(listed.status).toBe(200);
     expect(Array.isArray(listed.body)).toBe(true);
 
+    const closedCharts = await request(app.getHttpServer()).get('/api/v1/admin/charts').query({
+      date: today,
+    });
+    expect(closedCharts.status).toBe(401);
+
+    const charts = await request(app.getHttpServer())
+      .get('/api/v1/admin/charts')
+      .query({ date: today })
+      .set('authorization', `Bearer ${session.body.token}`);
+    expect(charts.status).toBe(200);
+    expect(charts.body.date).toBe(today);
+    expect(charts.body.occupancyByFlight).toHaveLength(listed.body.length);
+    expect(charts.body.salesByDay).toHaveLength(14);
+    expect(charts.body.flightStatus).toEqual(
+      expect.arrayContaining([expect.objectContaining({ status: 'SCHEDULED' })]),
+    );
+
     const closed = await request(app.getHttpServer()).get('/api/v1/admin/activity');
     expect(closed.status).toBe(401);
 

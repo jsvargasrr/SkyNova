@@ -52,6 +52,8 @@ El calendario llega hasta 90 días después de hoy. El API mantiene vuelos hasta
 
 La sección Actividad lista la hora en Bogotá, el vuelo, el asiento y el tipo. Medido el 2026-12-12: bloquear el 10A de NV2100 agregó «Asiento bloqueado» sin recargar, y liberarlo agregó «Asiento liberado». La lista no mostró un código de reserva.
 
+Las gráficas de `/admin` salen de `GET /api/v1/admin/charts`. Medido el 2026-12-12: el día mostró ocupación por vuelo, ventas de 14 días, 63 vuelos programados y 1 retrasado, Bogotá como destino con más asientos vendidos, y reservas confirmadas y vencidas. Al elegir el 13 de diciembre, el eje de ventas terminó en ese día.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de la actividad: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de las gráficas: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
