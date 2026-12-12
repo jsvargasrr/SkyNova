@@ -132,6 +132,35 @@ describe('admin session', () => {
       if (!freed) await delay(100);
     }
     expect(freed).toBe(true);
+
+    const target = await prisma.flight.findFirst({
+      where: { status: FlightStatus.SCHEDULED, departureAt: { gt: new Date() } },
+      select: { id: true, arrivalAt: true },
+    });
+    if (!target) throw new Error('No scheduled flight');
+    const bookedBefore = await prisma.flightSeat.count({
+      where: { flightId: target.id, status: SeatStatus.BOOKED },
+    });
+
+    const delayed = await request(app.getHttpServer())
+      .post(`/api/v1/admin/flights/${target.id}/status`)
+      .set('authorization', `Bearer ${session.body.token}`)
+      .send({ status: 'DELAYED' });
+    expect(delayed.status).toBe(201);
+    expect(delayed.body.status).toBe('DELAYED');
+    expect(Date.parse(delayed.body.arrivalAt)).toBe(target.arrivalAt.getTime() + 40 * 60_000);
+
+    const restored = await request(app.getHttpServer())
+      .post(`/api/v1/admin/flights/${target.id}/status`)
+      .set('authorization', `Bearer ${session.body.token}`)
+      .send({ status: 'SCHEDULED' });
+    expect(restored.status).toBe(201);
+    expect(restored.body.status).toBe('SCHEDULED');
+    expect(Date.parse(restored.body.arrivalAt)).toBe(target.arrivalAt.getTime());
+    const bookedAfter = await prisma.flightSeat.count({
+      where: { flightId: target.id, status: SeatStatus.BOOKED },
+    });
+    expect(bookedAfter).toBe(bookedBefore);
   });
 });
 

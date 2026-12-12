@@ -39,11 +39,12 @@ export class FlightMetricsQuery {
       id: string;
       flightNumber: string;
       departureAt: Date;
+      arrivalAt: Date;
       status: PrismaFlightStatus;
       airline: { iataCode: string; name: string };
       route: {
         origin: { iataCode: string; city: string; timeZone: string };
-        destination: { iataCode: string; city: string };
+        destination: { iataCode: string; city: string; timeZone: string };
       };
     }>,
   ): Promise<FlightMetrics[]> {
@@ -97,7 +98,9 @@ export class FlightMetricsQuery {
         originCity: flight.route.origin.city,
         destinationCity: flight.route.destination.city,
         originTimeZone: flight.route.origin.timeZone,
+        destinationTimeZone: flight.route.destination.timeZone,
         departureAt: flight.departureAt.toISOString(),
+        arrivalAt: flight.arrivalAt.toISOString(),
         status: toStatus(flight.status),
         seats: row,
         occupancyPercent: row.total === 0 ? 0 : Math.round((row.booked / row.total) * 100),

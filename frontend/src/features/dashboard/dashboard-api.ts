@@ -48,7 +48,7 @@ export async function loadDashboard(date: string, signal?: AbortSignal): Promise
 
 export async function changeFlightStatus(
   flightId: string,
-  status: 'DELAYED' | 'CANCELLED',
+  status: 'DELAYED' | 'CANCELLED' | 'SCHEDULED',
 ): Promise<FlightMetrics> {
   const response = await fetch(`/api/v1/admin/flights/${flightId}/status`, {
     method: 'POST',

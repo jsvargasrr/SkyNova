@@ -221,6 +221,7 @@
     "revenue": "Revenue",
     "bar": "Occupancy {{percent}}%",
     "delay": "Delay 40 min",
+    "restore": "Restore",
     "cancelFlight": "Cancel flight",
     "statusFailed": "The flight status could not be changed.",
     "user": "User",

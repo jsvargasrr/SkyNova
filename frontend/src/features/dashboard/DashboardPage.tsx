@@ -9,13 +9,13 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
+import { FlightActions } from '@/features/dashboard/FlightActions';
 import { OccupancyCharts } from '@/features/dashboard/OccupancyCharts';
 import { DateField } from '@/features/home/DateField';
 import { addCalendarDays } from '@/features/home/calendar';
 import {
   DashboardRequestError,
   adminToken,
-  changeFlightStatus,
   clearAdminToken,
   loadActivity,
   loadCharts,
@@ -323,22 +323,8 @@ function FlightRow({
   onChanged: (metrics: FlightMetrics) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
   const bookedWidth = widthOf(flight.seats.booked, flight.seats.total);
   const heldWidth = widthOf(flight.seats.held, flight.seats.total);
-
-  async function change(status: 'DELAYED' | 'CANCELLED') {
-    setPending(true);
-    setFailed(false);
-    try {
-      onChanged(await changeFlightStatus(flight.flightId, status));
-    } catch {
-      setFailed(true);
-    } finally {
-      setPending(false);
-    }
-  }
 
   return (
     <article className="rounded-3xl border border-line bg-white p-4">
@@ -349,7 +335,8 @@ function FlightRow({
             {flight.flightNumber} · {flight.origin}–{flight.destination}
           </h2>
           <p className="text-sm text-muted">
-            {formatClock(flight.departureAt, flight.originTimeZone, i18n.language)} ·{' '}
+            {formatClock(flight.departureAt, flight.originTimeZone, i18n.language)}–
+            {formatClock(flight.arrivalAt, flight.destinationTimeZone, i18n.language)} ·{' '}
             {flight.originCity} – {flight.destinationCity}
           </p>
         </div>
@@ -375,33 +362,7 @@ function FlightRow({
       >
         {t('occupancy.openFlight')}
       </Link>
-      {flight.status !== FlightStatus.Cancelled ? (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {flight.status === FlightStatus.Scheduled ? (
-            <button
-              type="button"
-              className="rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-ink disabled:opacity-60"
-              disabled={pending}
-              onClick={() => void change('DELAYED')}
-            >
-              {t('occupancy.delay')}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="rounded-full border border-danger/30 px-3 py-1.5 text-sm font-semibold text-danger disabled:opacity-60"
-            disabled={pending}
-            onClick={() => void change('CANCELLED')}
-          >
-            {t('occupancy.cancelFlight')}
-          </button>
-        </div>
-      ) : null}
-      {failed ? (
-        <p className="mt-2 text-sm text-danger" role="alert">
-          {t('occupancy.statusFailed')}
-        </p>
-      ) : null}
+      <FlightActions flight={flight} onChanged={onChanged} />
     </article>
   );
 }

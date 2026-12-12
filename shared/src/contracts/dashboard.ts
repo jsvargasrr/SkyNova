@@ -9,7 +9,9 @@ export interface FlightMetrics {
   originCity: string;
   destinationCity: string;
   originTimeZone: string;
+  destinationTimeZone: string;
   departureAt: string;
+  arrivalAt: string;
   status: FlightStatus;
   seats: {
     total: number;

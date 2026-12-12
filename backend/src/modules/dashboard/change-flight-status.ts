@@ -27,21 +27,31 @@ export class ChangeFlightStatus {
     private readonly events: DomainEventPublisher,
   ) {}
 
-  async execute(flightId: string, status: 'DELAYED' | 'CANCELLED'): Promise<FlightMetrics | null> {
-    const current = await this.prisma.flight.findUnique({ where: { id: flightId } });
+  async execute(
+    flightId: string,
+    status: 'DELAYED' | 'CANCELLED' | 'SCHEDULED',
+  ): Promise<FlightMetrics | null> {
+    const current = await this.prisma.flight.findUnique({
+      where: { id: flightId },
+      include: { route: { select: { durationMinutes: true } } },
+    });
     if (!current) return null;
     if (current.status === status) return this.metrics.forFlight(flightId);
 
     const allowed =
       status === FlightStatus.Delayed
         ? current.status === PrismaFlightStatus.SCHEDULED
-        : current.status !== PrismaFlightStatus.CANCELLED;
+        : status === FlightStatus.Scheduled
+          ? current.status !== PrismaFlightStatus.SCHEDULED
+          : current.status !== PrismaFlightStatus.CANCELLED;
     if (!allowed) throw new FlightStatusConflictError();
 
     const arrivalAt =
       status === FlightStatus.Delayed
         ? new Date(current.arrivalAt.getTime() + delayMinutes * 60_000)
-        : current.arrivalAt;
+        : status === FlightStatus.Scheduled
+          ? new Date(current.departureAt.getTime() + current.route.durationMinutes * 60_000)
+          : current.arrivalAt;
     const updated = await this.prisma.flight.updateMany({
       where: { id: flightId, status: current.status },
       data: { status, arrivalAt },

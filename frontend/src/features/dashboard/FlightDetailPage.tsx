@@ -15,6 +15,7 @@ import {
   loadFlightDetail,
 } from '@/features/dashboard/dashboard-api';
 import { AdminLogin } from '@/features/dashboard/DashboardPage';
+import { FlightActions } from '@/features/dashboard/FlightActions';
 import {
   flightSocket,
   flightSocketConnected,
@@ -154,7 +155,8 @@ export function FlightDetailPage() {
         <>
           <p className="mt-2 text-sm text-muted">
             {flight.origin}–{flight.destination} · {flight.originCity} – {flight.destinationCity} ·{' '}
-            {formatClock(flight.departureAt, flight.originTimeZone, i18n.language)} ·{' '}
+            {formatClock(flight.departureAt, flight.originTimeZone, i18n.language)}–
+            {formatClock(flight.arrivalAt, flight.destinationTimeZone, i18n.language)} ·{' '}
             {t(`occupancy.status.${flight.status}`)}
           </p>
           <dl className="mt-6 grid gap-3 sm:grid-cols-4">
@@ -165,6 +167,12 @@ export function FlightDetailPage() {
             <Metric label={t('occupancy.bookings')} value={String(flight.confirmedBookings)} />
             <Metric label={t('occupancy.sales')} value={formatCop(flight.revenueCop, i18n.language)} />
           </dl>
+          <FlightActions
+            flight={flight}
+            onChanged={(metrics) =>
+              setDetail((current) => (current ? { ...current, flight: metrics } : current))
+            }
+          />
 
           <section className="mt-6 rounded-3xl border border-line bg-white p-4">
             <h2 className="text-lg font-semibold">{t('occupancy.seatMap')}</h2>

@@ -267,6 +267,16 @@ En el navegador, «Ver vuelo» abrió NV2100: 41 libres, 67 vendidos y 62% de oc
 
 `corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del dashboard pide el detalle sin sesión y recibe 401. Con la sesión, el vuelo bloqueado aparece entre los bloqueos activos y el cuerpo no contiene `holdId`.
 
+## Corte 23 — restablecer un vuelo
+
+Fecha: 2026-12-12.
+
+`POST /api/v1/admin/flights/:id/status` acepta `SCHEDULED`. Sale de `DELAYED`, `CANCELLED` o `SOLD_OUT` y deja la llegada en la salida más la duración de la ruta. No mueve asientos ni reservas. Si ya está programado, responde las métricas y no publica otro evento. `flight.status_changed` sigue saliendo después de la escritura.
+
+En el navegador, NV2100 pasó de `06:40–07:35 · Programado` a `06:40–08:15 · Retrasado`. La búsqueda pública lo mostró `DELAYED`. Restablecer lo devolvió a `06:40–07:35 · Programado` y la búsqueda volvió a `SCHEDULED`. El asiento 3C siguió vendido.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba retrasa un vuelo programado, lo restablece a la llegada anterior y comprueba que los asientos vendidos no cambian.
+
 ## Siguiente
 
-Restablecer el estado de un vuelo de demostración.
+Cambiar la duración de los bloqueos nuevos.

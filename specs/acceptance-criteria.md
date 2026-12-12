@@ -56,6 +56,8 @@ Las gráficas de `/admin` salen de `GET /api/v1/admin/charts`. Medido el 2026-12
 
 `/admin/flights/:id` muestra el vuelo, el mapa, los bloqueos con tiempo restante y la actividad de ese vuelo. Medido el 2026-12-12 sobre NV2100: 41 libres, 67 vendidos y 62% de ocupación. El 3C se ve vendido. El 3B pasó a bloqueado con «Tiempo restante 8:00» y, al liberarlo, la lista quedó vacía.
 
+Restablecer devuelve un vuelo a `SCHEDULED` y a la llegada de la ruta. Medido el 2026-12-12 sobre NV2100: el retraso lo dejó en `06:40–08:15` y la búsqueda pública en `DELAYED`. Restablecer lo devolvió a `06:40–07:35` y a `SCHEDULED`. El 3C siguió vendido.
+
 ## Pruebas
 
-`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después del detalle del vuelo: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.
+`corepack pnpm test` tiene que pasar con la base sembrada. Medido el 2026-12-12, después de restablecer un vuelo: 4 pruebas de integración aprobadas. El flujo E2E de la reserva se midió antes, en la misma fecha, y no se repitió en este corte. El detalle está en `docs/testing.md`.

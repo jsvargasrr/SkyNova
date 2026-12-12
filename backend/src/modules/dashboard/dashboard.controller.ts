@@ -21,7 +21,7 @@ const dateSchema = z.string().refine(isIsoDate);
 const flightIdSchema = z.string().uuid();
 
 const statusSchema = z.object({
-  status: z.enum([FlightStatus.Delayed, FlightStatus.Cancelled]),
+  status: z.enum([FlightStatus.Delayed, FlightStatus.Cancelled, FlightStatus.Scheduled]),
 });
 
 @Controller('admin/flights')

@@ -221,6 +221,7 @@
     "revenue": "Recaudo",
     "bar": "Ocupación {{percent}}%",
     "delay": "Retrasar 40 min",
+    "restore": "Restablecer",
     "cancelFlight": "Cancelar vuelo",
     "statusFailed": "No se pudo cambiar el estado del vuelo.",
     "user": "Usuario",

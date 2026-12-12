@@ -13,4 +13,4 @@ La tienda busca solo ida o ida y vuelta, bloquea el asiento, confirma con pago s
 
 ## Fuera del primer entregable
 
-Multidestino y varias cabinas. Nova AI existe detrás de `AI_ENABLED` y el valor por defecto es apagado. Wompi queda listo detrás de `PAYMENT_PROVIDER=wompi`; sin llaves de sandbox el pago sigue siendo el simulador. El boleto confirmado muestra el código QR y se descarga en PDF. La ventana de búsqueda se mantiene hasta 90 días futuros. `/admin` pide sesión, muestra la actividad reciente y las gráficas del día. El detalle de un vuelo muestra el mapa en vivo. El pago de la demo es el simulador.
+Multidestino y varias cabinas. Nova AI existe detrás de `AI_ENABLED` y el valor por defecto es apagado. Wompi queda listo detrás de `PAYMENT_PROVIDER=wompi`; sin llaves de sandbox el pago sigue siendo el simulador. El boleto confirmado muestra el código QR y se descarga en PDF. La ventana de búsqueda se mantiene hasta 90 días futuros. `/admin` pide sesión, muestra la actividad reciente y las gráficas del día. El detalle de un vuelo muestra el mapa en vivo. Un vuelo retrasado o cancelado se puede restablecer a programado. El pago de la demo es el simulador.

@@ -27,6 +27,7 @@
 - [x] TASK-108 Registro de actividad del dashboard.
 - [x] TASK-109 Gráficas de ocupación del dashboard.
 - [x] TASK-110 Detalle del vuelo con mapa en vivo.
+- [x] TASK-111 Restablecer un vuelo de demostración.
 
 ## P2
 

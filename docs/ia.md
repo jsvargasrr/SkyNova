@@ -99,6 +99,10 @@ El desarrollador pidió continuar. Las cinco series del prompt se leen de Postgr
 
 El desarrollador pidió continuar. El detalle reutiliza las métricas y la actividad, y agrega el mapa con el vencimiento de cada bloqueo. El cuerpo no lleva el dueño. En el navegador, el 3B de NV2100 se pintó de naranja al bloquearlo y la cuenta regresiva arrancó en 8:00. Al liberarlo, el bloqueo desapareció.
 
+## Caso de restablecer un vuelo
+
+El desarrollador pidió continuar. Restablecer usa la duración de la ruta para recuperar la llegada y no toca los asientos. En el navegador, NV2100 se retrasó a las 08:15 y la búsqueda lo mostró retrasado. Restablecer lo devolvió a las 07:35 y a programado. El 3C siguió vendido.
+
 ## Tiempo
 
 Pendiente de estimación del desarrollador. No se inventa un ahorro.
