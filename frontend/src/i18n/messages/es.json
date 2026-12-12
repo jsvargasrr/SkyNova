@@ -230,6 +230,15 @@
     "logout": "Salir",
     "denied": "Usuario o contraseña incorrectos.",
     "unconfigured": "El acceso del dashboard no está configurado.",
+    "activityTitle": "Actividad",
+    "activityEmpty": "Todavía no hay bloqueos, ventas ni cambios de estado.",
+    "activity": {
+      "held": "Asiento bloqueado",
+      "released": "Asiento liberado",
+      "expired": "Bloqueo vencido",
+      "booked": "Asiento vendido",
+      "status": "Estado del vuelo"
+    },
     "status": {
       "SCHEDULED": "Programado",
       "DELAYED": "Retrasado",

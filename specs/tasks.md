@@ -24,6 +24,7 @@
 - [x] TASK-105 Consulta de una reserva confirmada por código y correo.
 - [x] TASK-106 Proceso programado de la ventana de vuelos.
 - [x] TASK-107 Acceso del dashboard con sesión firmada.
+- [x] TASK-108 Registro de actividad del dashboard.
 
 ## P2
 

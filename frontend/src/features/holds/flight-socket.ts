@@ -1,3 +1,4 @@
+import type { ActivityEntry } from '@skynova/shared';
 import { io, type Socket } from 'socket.io-client';
 
 let current: Socket | undefined;
@@ -63,6 +64,18 @@ export function joinCatalog(): () => void {
   };
 }
 
+export function subscribeActivity(onEntry: (entry: ActivityEntry) => void): () => void {
+  const socket = flightSocket();
+  const handler = (payload: unknown) => {
+    if (!isActivity(payload)) return;
+    onEntry(payload);
+  };
+  socket.on('activity.recorded', handler);
+  return () => {
+    socket.off('activity.recorded', handler);
+  };
+}
+
 export function subscribeFlightStatus(onFlight: (flightId: string) => void): () => void {
   const socket = flightSocket();
   const handler = (payload: unknown) => {
@@ -73,6 +86,11 @@ export function subscribeFlightStatus(onFlight: (flightId: string) => void): () 
   return () => {
     socket.off('flight.status_changed', handler);
   };
+}
+
+function isActivity(payload: unknown): payload is ActivityEntry {
+  if (!payload || typeof payload !== 'object') return false;
+  return 'id' in payload && 'type' in payload && 'occurredAt' in payload;
 }
 
 function readFlightId(payload: unknown): string | null {

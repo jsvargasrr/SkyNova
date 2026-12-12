@@ -21,3 +21,18 @@ export interface FlightMetrics {
   confirmedBookings: number;
   revenueCop: number;
 }
+
+export interface ActivityEntry {
+  id: string;
+  occurredAt: string;
+  type:
+    | 'seat.held'
+    | 'seat.released'
+    | 'seat.expired'
+    | 'seat.booked'
+    | 'flight.status_changed';
+  flightId: string;
+  flightNumber: string;
+  seatNumber: string | null;
+  status: string | null;
+}

@@ -230,6 +230,15 @@
     "logout": "Sign out",
     "denied": "The user or password is wrong.",
     "unconfigured": "Dashboard access is not configured.",
+    "activityTitle": "Activity",
+    "activityEmpty": "There are no holds, sales, or status changes yet.",
+    "activity": {
+      "held": "Seat held",
+      "released": "Seat released",
+      "expired": "Hold expired",
+      "booked": "Seat sold",
+      "status": "Flight status"
+    },
     "status": {
       "SCHEDULED": "Scheduled",
       "DELAYED": "Delayed",

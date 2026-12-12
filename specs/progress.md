@@ -235,6 +235,18 @@ En el navegador, `/admin` mostró el formulario. Una contraseña distinta dejó 
 
 `backend/.env` sigue sin llaves de Wompi.
 
+## Corte 20 — actividad del dashboard
+
+Fecha: 2026-12-12.
+
+El desarrollador dejó el cobro en el simulador. Wompi sigue detrás de `PAYMENT_PROVIDER=wompi` y no se intentó un cobro de sandbox.
+
+Después del commit, el publicador de eventos guarda en `audit_logs` el bloqueo, la liberación, el vencimiento, la venta y el cambio de estado. El registro lleva el vuelo, el asiento y el estado. No guarda el código de la reserva. `GET /api/v1/admin/activity` responde 401 sin sesión y, con el token, devuelve los últimos registros. `activity.recorded` sale solo a la sala `admin`.
+
+En el navegador, `/admin` mostró la sección Actividad. Al bloquear el 10A de NV2100 apareció «Asiento bloqueado» sin recargar. Al liberarlo apareció «Asiento liberado». La lista no mostró un código de reserva.
+
+`corepack pnpm test` quedó en 4 pruebas aprobadas. La prueba del dashboard bloquea un asiento libre, espera la fila `seat.held` y luego la fila `seat.released`.
+
 ## Siguiente
 
-El cobro real de Wompi cuando existan llaves de sandbox.
+Los gráficos de ocupación del dashboard.

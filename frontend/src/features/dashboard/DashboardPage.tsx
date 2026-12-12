@@ -1,4 +1,4 @@
-import { defaultSettings, FlightStatus, type FlightMetrics } from '@skynova/shared';
+import { defaultSettings, FlightStatus, type ActivityEntry, type FlightMetrics } from '@skynova/shared';
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,7 @@ import {
   adminToken,
   changeFlightStatus,
   clearAdminToken,
+  loadActivity,
   loadDashboard,
   loadFlightMetrics,
   loginAdmin,
@@ -16,6 +17,7 @@ import {
 import {
   flightSocketConnected,
   joinAdminRoom,
+  subscribeActivity,
   subscribeDashboardUpdates,
   subscribeFlightSocket,
 } from '@/features/holds/flight-socket';
@@ -32,6 +34,7 @@ export function DashboardPage() {
   const [date, setDate] = useState(minDate);
   const [token, setToken] = useState(adminToken);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const state = !token
     ? ({ status: 'signedOut' } as const)
     : loaded?.date === date
@@ -58,7 +61,26 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (!token) return;
+    const requested = token;
+    loadActivity()
+      .then((entries) => {
+        if (adminToken() !== requested) return;
+        setActivity(entries);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DashboardRequestError && error.status === 401) {
+          clearAdminToken();
+          setToken('');
+        }
+      });
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
     const leave = joinAdminRoom(token);
+    const unsubscribeActivity = subscribeActivity((entry) => {
+      setActivity((current) => [entry, ...current.filter((item) => item.id !== entry.id)].slice(0, 12));
+    });
     const unsubscribe = subscribeDashboardUpdates((flightId) => {
       void loadFlightMetrics(flightId)
         .then((metrics) => {
@@ -67,6 +89,7 @@ export function DashboardPage() {
         .catch(() => undefined);
     });
     return () => {
+      unsubscribeActivity();
       unsubscribe();
       leave();
     };
@@ -114,6 +137,7 @@ export function DashboardPage() {
           ) : null}
         </div>
       </div>
+      {token ? <ActivityList entries={activity} /> : null}
       {state.status === 'signedOut' ? (
         <AdminLogin
           onSignedIn={() => {
@@ -163,6 +187,37 @@ export function DashboardPage() {
       ) : null}
     </main>
   );
+}
+
+function ActivityList({ entries }: { entries: ActivityEntry[] }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <section className="mt-6 rounded-3xl border border-line bg-white p-4">
+      <h2 className="text-lg font-semibold">{t('occupancy.activityTitle')}</h2>
+      {entries.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">{t('occupancy.activityEmpty')}</p>
+      ) : (
+        <ul className="mt-3 space-y-2 text-sm">
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              {formatClock(entry.occurredAt, 'America/Bogota', i18n.language)} ·{' '}
+              {entry.flightNumber || entry.flightId}
+              {entry.seatNumber ? ` · ${entry.seatNumber}` : ''}
+              {entry.status ? ` · ${entry.status}` : ''} · {t(`occupancy.activity.${activityKey(entry.type)}`)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function activityKey(type: ActivityEntry['type']): string {
+  if (type === 'seat.held') return 'held';
+  if (type === 'seat.released') return 'released';
+  if (type === 'seat.expired') return 'expired';
+  if (type === 'seat.booked') return 'booked';
+  return 'status';
 }
 
 function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {

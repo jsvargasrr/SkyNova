@@ -9,6 +9,7 @@ import {
 import {
   RealtimeEventType,
   SeatStatus,
+  type ActivityEntry,
   type DomainEvent,
   type SeatChangedPayload,
 } from '@skynova/shared';
@@ -82,6 +83,10 @@ export class RealtimeGateway {
     const payload = seatChange(event);
     if (!payload) return;
     this.server.to(flightRoom(payload.flightId)).emit(event.eventType, payload);
+  }
+
+  emitActivity(entry: ActivityEntry): void {
+    this.server?.to(adminRoom).emit('activity.recorded', entry);
   }
 }
 

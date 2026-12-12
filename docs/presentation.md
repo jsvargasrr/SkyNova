@@ -29,6 +29,6 @@ El servidor copia la tarifa de `flight_fares`. El cliente no envía el total. El
 1. Buscar BOG–MDE el 12 de diciembre. Filtrar Tarde: queda NV2101.
 2. Bloquear un asiento libre y abrir el mismo mapa en otra pestaña.
 3. Pagar y mostrar código, QR y PDF.
-4. En `/admin`, entrar con el usuario de demostración y ver la ocupación.
+4. En `/admin`, entrar con el usuario de demostración, ver la ocupación y la actividad del bloqueo.
 
-Quedan fuera multidestino, varias cabinas y el cobro real de Wompi sin llaves. Nova AI está en `/asistente` y el valor por defecto es apagado. `/reservas` muestra una reserva confirmada cuando el código y el correo coinciden. La semilla deja 14 días y el API mantiene después la ventana de 90 días.
+Quedan fuera multidestino, varias cabinas y el cobro real de Wompi. El simulador es el pago de la demo. Nova AI está en `/asistente` y el valor por defecto es apagado. `/reservas` muestra una reserva confirmada cuando el código y el correo coinciden. La semilla deja 14 días y el API mantiene después la ventana de 90 días.

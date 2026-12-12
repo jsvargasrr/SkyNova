@@ -1,4 +1,4 @@
-import type { FlightMetrics } from '@skynova/shared';
+import type { ActivityEntry, FlightMetrics } from '@skynova/shared';
 
 const TOKEN_KEY = 'skynova.adminToken';
 
@@ -52,6 +52,12 @@ export async function changeFlightStatus(
   });
   if (!response.ok) throw new DashboardRequestError(response.status);
   return response.json() as Promise<FlightMetrics>;
+}
+
+export async function loadActivity(): Promise<ActivityEntry[]> {
+  const response = await fetch('/api/v1/admin/activity', { headers: authHeaders() });
+  if (!response.ok) throw new DashboardRequestError(response.status);
+  return response.json() as Promise<ActivityEntry[]>;
 }
 
 export async function loadFlightMetrics(flightId: string): Promise<FlightMetrics> {

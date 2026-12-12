@@ -230,6 +230,15 @@
     "logout": "Sair",
     "denied": "Usuário ou senha incorretos.",
     "unconfigured": "O acesso do painel não está configurado.",
+    "activityTitle": "Atividade",
+    "activityEmpty": "Ainda não há bloqueios, vendas nem mudanças de estado.",
+    "activity": {
+      "held": "Assento bloqueado",
+      "released": "Assento liberado",
+      "expired": "Bloqueio vencido",
+      "booked": "Assento vendido",
+      "status": "Estado do voo"
+    },
     "status": {
       "SCHEDULED": "Programado",
       "DELAYED": "Atrasado",

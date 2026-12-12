@@ -1,10 +1,13 @@
+import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
+import { FlightStatus, PrismaClient, SeatStatus } from '@prisma/client';
 import request from 'supertest';
 import { readAdminSettings } from '../src/modules/dashboard/admin-auth';
 import { createApp } from './create-app';
 
 describe('admin session', () => {
   let app: INestApplication;
+  const prisma = new PrismaClient();
 
   beforeAll(async () => {
     app = await createApp();
@@ -12,6 +15,7 @@ describe('admin session', () => {
 
   afterAll(async () => {
     await app.close();
+    await prisma.$disconnect();
   });
 
   it('hides occupancy until the demo admin signs in', async () => {
@@ -43,5 +47,62 @@ describe('admin session', () => {
       .set('authorization', `Bearer ${session.body.token}`);
     expect(listed.status).toBe(200);
     expect(Array.isArray(listed.body)).toBe(true);
+
+    const closed = await request(app.getHttpServer()).get('/api/v1/admin/activity');
+    expect(closed.status).toBe(401);
+
+    const seat = await prisma.flightSeat.findFirst({
+      where: {
+        status: SeatStatus.AVAILABLE,
+        flight: {
+          status: { in: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] },
+          departureAt: { gt: new Date() },
+        },
+      },
+      select: { flightId: true, seatNumber: true },
+    });
+    if (!seat) throw new Error('No available seat');
+    const owner = randomUUID();
+    const held = await request(app.getHttpServer())
+      .post(`/api/v1/flights/${seat.flightId}/seats/${seat.seatNumber}/hold`)
+      .set('x-skynova-owner', owner)
+      .send({});
+    expect(held.status).toBe(201);
+
+    let recorded = false;
+    for (let attempt = 0; attempt < 10 && !recorded; attempt += 1) {
+      const activity = await request(app.getHttpServer())
+        .get('/api/v1/admin/activity')
+        .set('authorization', `Bearer ${session.body.token}`);
+      expect(activity.status).toBe(200);
+      recorded = (activity.body as Array<{ type: string; seatNumber: string | null }>).some(
+        (entry) => entry.type === 'seat.held' && entry.seatNumber === seat.seatNumber,
+      );
+      if (!recorded) await delay(100);
+    }
+    expect(recorded).toBe(true);
+
+    const released = await request(app.getHttpServer())
+      .delete(`/api/v1/holds/${held.body.holdId}`)
+      .set('x-skynova-owner', owner);
+    expect(released.status).toBe(200);
+
+    let freed = false;
+    for (let attempt = 0; attempt < 10 && !freed; attempt += 1) {
+      const activity = await request(app.getHttpServer())
+        .get('/api/v1/admin/activity')
+        .set('authorization', `Bearer ${session.body.token}`);
+      freed = (activity.body as Array<{ type: string; seatNumber: string | null }>).some(
+        (entry) => entry.type === 'seat.released' && entry.seatNumber === seat.seatNumber,
+      );
+      if (!freed) await delay(100);
+    }
+    expect(freed).toBe(true);
   });
 });
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
