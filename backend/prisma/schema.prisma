@@ -233,8 +233,9 @@ model Passenger {
   birthDate      DateTime      @map("birth_date") @db.Date
   email          String?
   phone          String?
-  seatNumber     String?       @map("seat_number") @db.VarChar(4)
-  appliedFareCop Int           @map("applied_fare_cop")
+  seatNumber       String?       @map("seat_number") @db.VarChar(4)
+  returnSeatNumber String?       @map("return_seat_number") @db.VarChar(4)
+  appliedFareCop   Int           @map("applied_fare_cop")
   booking        Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   tickets        Ticket[]
 

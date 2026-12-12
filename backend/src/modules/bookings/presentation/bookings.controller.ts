@@ -34,6 +34,11 @@ const passengerSchema = z.object({
     .string()
     .regex(/^[0-9]{1,2}[A-F]$/)
     .nullable(),
+  returnSeatNumber: z
+    .string()
+    .regex(/^[0-9]{1,2}[A-F]$/)
+    .nullable()
+    .optional(),
 });
 
 const createSchema = z.object({

@@ -8,6 +8,7 @@ export interface CheckoutPassenger {
   documentNumber: string;
   birthDate: string;
   seatNumber: string | null;
+  returnSeatNumber?: string | null;
 }
 
 export interface CreateBookingRequest {
@@ -28,6 +29,7 @@ export interface BookingPassengerView {
   firstName: string;
   lastName: string;
   seatNumber: string | null;
+  returnSeatNumber: string | null;
   appliedFareCop: number;
 }
 
@@ -49,6 +51,7 @@ export interface BookingView {
   expiresAt: string;
   contactEmail: string;
   flight: BookingFlightView;
+  flights: BookingFlightView[];
   passengers: BookingPassengerView[];
   paymentStatus: PaymentStatus | null;
 }

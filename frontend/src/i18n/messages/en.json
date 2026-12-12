@@ -47,7 +47,7 @@
   "widget": {
     "tripType": "Trip type",
     "oneWay": "One way",
-    "roundTrip": "Round trip · coming soon",
+    "roundTrip": "Round trip",
     "multi": "Multi-city · coming soon",
     "origin": "Origin",
     "destination": "Destination",
@@ -80,6 +80,7 @@
     "return": "Return",
     "pickPlace": "Choose origin and destination from the list.",
     "samePlace": "Origin and destination must be different.",
+    "returnBefore": "The return date cannot be before departure.",
     "city": "City",
     "airport": "Airport",
     "noMatches": "No matches.",
@@ -90,6 +91,9 @@
     "title": "Flights",
     "explore": "Compare dates and flight prices",
     "choose": "Choose your flight to {{city}}",
+    "chooseReturn": "Choose your return flight to {{city}}",
+    "outboundChosen": "Outbound: {{flight}}",
+    "changeOutbound": "Change outbound flight",
     "filters": "Filters",
     "clear": "Clear",
     "stops": "Stops",
@@ -108,6 +112,7 @@
     "sortDirect": "Direct flights",
     "pricesByAirline": "Prices by airline",
     "outbound": "Outbound",
+    "return": "Return",
     "select": "Select",
     "noFilterMatches": "No flights match those filters.",
     "prompt": "Choose an origin, a destination and a date.",
@@ -149,7 +154,8 @@
     "progress": "{{held}} of {{count}} held",
     "release": "Release seats",
     "ready": "Seats are held. Payment is confirmed in the next step.",
-    "continue": "Continue to payment"
+    "continue": "Continue to payment",
+    "continueReturn": "Choose the return"
   },
   "checkout": {
     "title": "Booking details",
@@ -166,6 +172,7 @@
     "documentNumber": "Number",
     "birthDate": "Date of birth",
     "seat": "Seat {{seat}}",
+    "returnSeat": "Return {{seat}}",
     "infantSeat": "Travels on an adult's lap",
     "quote": "Calculate total",
     "total": "Total",

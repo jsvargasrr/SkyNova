@@ -34,6 +34,7 @@ export function CheckoutPage() {
   const [params] = useSearchParams();
   const holdId = params.get('holdId') ?? '';
   const flightId = params.get('flightId') ?? '';
+  const returnFlightId = params.get('returnFlightId') ?? '';
   const party = readCounts(params);
   const [drafts, setDrafts] = useState<Draft[]>(() => buildDrafts(party));
   const [email, setEmail] = useState('');
@@ -81,7 +82,11 @@ export function CheckoutPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 text-ink">
-      <p className="text-sm text-muted">{booking?.flight.flightNumber}</p>
+      <p className="text-sm text-muted">
+        {(booking?.flights?.length ? booking.flights : booking?.flight ? [booking.flight] : [])
+          .map((flight) => flight.flightNumber)
+          .join(' · ')}
+      </p>
       <h1 className="text-2xl font-semibold">
         {booking?.status === 'CONFIRMED' ? t('checkout.confirmed') : t('checkout.title')}
       </h1>
@@ -159,25 +164,34 @@ export function CheckoutPage() {
     setNotice('');
     try {
       const map = await loadSeatMap(flightId);
-      const seats = map.seats
-        .filter((seat) => seat.heldByYou)
-        .map((seat) => seat.seatNumber)
-        .sort();
+      const seats = heldSeats(map);
+      const returnSeats = returnFlightId ? heldSeats(await loadSeatMap(returnFlightId)) : [];
       const seated = drafts.filter((draft) => draft.type !== PassengerType.Infant);
-      if (seats.length !== seated.length) {
+      if (
+        seats.length !== seated.length ||
+        (returnFlightId && returnSeats.length !== seated.length)
+      ) {
         setNotice(t('checkout.invalid'));
         return;
       }
       let seatIndex = 0;
-      const passengers: CheckoutPassenger[] = drafts.map((draft) => ({
-        type: draft.type,
-        firstName: draft.firstName,
-        lastName: draft.lastName,
-        documentType: draft.documentType,
-        documentNumber: draft.documentNumber,
-        birthDate: draft.birthDate,
-        seatNumber: draft.type === PassengerType.Infant ? null : (seats[seatIndex++] ?? null),
-      }));
+      const passengers: CheckoutPassenger[] = drafts.map((draft) => {
+        const infant = draft.type === PassengerType.Infant;
+        const seatNumber = infant ? null : (seats[seatIndex] ?? null);
+        const returnSeatNumber =
+          infant || !returnFlightId ? null : (returnSeats[seatIndex] ?? null);
+        if (!infant) seatIndex += 1;
+        return {
+          type: draft.type,
+          firstName: draft.firstName,
+          lastName: draft.lastName,
+          documentType: draft.documentType,
+          documentNumber: draft.documentNumber,
+          birthDate: draft.birthDate,
+          seatNumber,
+          returnSeatNumber,
+        };
+      });
       const next = await createBooking({
         holdId,
         contactEmail: email,
@@ -229,7 +243,8 @@ function Payment({
         {booking.passengers.map((passenger) => (
           <li key={`${passenger.firstName}-${passenger.lastName}-${passenger.seatNumber ?? 'lap'}`}>
             {passenger.firstName} {passenger.lastName}
-            {passenger.seatNumber ? ` · ${passenger.seatNumber}` : ''} ·{' '}
+            {passenger.seatNumber ? ` · ${passenger.seatNumber}` : ''}
+            {passenger.returnSeatNumber ? ` · ${passenger.returnSeatNumber}` : ''} ·{' '}
             {formatCop(passenger.appliedFareCop, i18n.language)}
           </li>
         ))}
@@ -266,6 +281,9 @@ function Confirmed({ booking }: { booking: BookingView }) {
           <li key={`${passenger.firstName}-${passenger.seatNumber ?? 'lap'}`}>
             {passenger.firstName} {passenger.lastName}
             {passenger.seatNumber ? ` · ${t('checkout.seat', { seat: passenger.seatNumber })}` : ''}
+            {passenger.returnSeatNumber
+              ? ` · ${t('checkout.returnSeat', { seat: passenger.returnSeatNumber })}`
+              : ''}
           </li>
         ))}
       </ul>
@@ -277,12 +295,24 @@ function Confirmed({ booking }: { booking: BookingView }) {
 
 function FlightLine({ booking }: { booking: BookingView }) {
   const { i18n } = useTranslation();
+  const flights = booking.flights?.length ? booking.flights : [booking.flight];
   return (
-    <p className="mt-3 text-sm text-muted">
-      {booking.flight.flightNumber} · {booking.flight.origin}–{booking.flight.destination} ·{' '}
-      {formatClock(booking.flight.departureAt, booking.flight.timeZone, i18n.language)}
-    </p>
+    <div className="mt-3 space-y-1">
+      {flights.map((flight) => (
+        <p key={`${flight.flightNumber}-${flight.departureAt}`} className="text-sm text-muted">
+          {flight.flightNumber} · {flight.origin}–{flight.destination} ·{' '}
+          {formatClock(flight.departureAt, flight.timeZone, i18n.language)}
+        </p>
+      ))}
+    </div>
   );
+}
+
+function heldSeats(map: { seats: Array<{ heldByYou: boolean; seatNumber: string }> }): string[] {
+  return map.seats
+    .filter((seat) => seat.heldByYou)
+    .map((seat) => seat.seatNumber)
+    .sort();
 }
 
 function PassengerFields({

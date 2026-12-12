@@ -46,7 +46,7 @@ docker compose up --build
 
 ## Qué queda fuera
 
-Ida y vuelta, multidestino, varias cabinas, Nova AI, Wompi, código QR y PDF. Hoteles y el resto de productos de la barra siguen en próximamente.
+Multidestino, varias cabinas, Nova AI, Wompi, código QR y PDF. Hoteles y el resto de productos de la barra siguen en próximamente.
 
 ## Documentación
 

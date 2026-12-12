@@ -20,40 +20,79 @@ import { formatClock, formatCop, formatTravelDate } from '@/features/search/form
 
 export function FlightBoard({
   result,
+  returnResult,
   queried,
   seatedCount,
   party,
 }: {
   result: FlightSearchResult;
+  returnResult?: FlightSearchResult | null;
   queried: { origin: string; destination: string };
   seatedCount: number;
   party: Party;
 }) {
   const { t, i18n } = useTranslation();
+  const [leg, setLeg] = useState<'outbound' | 'return'>('outbound');
+  const [outbound, setOutbound] = useState<FlightOffer | null>(null);
+  const [holdId, setHoldId] = useState<string | null>(null);
+  const showingReturn = Boolean(returnResult) && leg === 'return';
+  const board = showingReturn && returnResult ? returnResult : result;
+  const offers = useMemo(() => {
+    if (!showingReturn || !outbound) return board.offers;
+    return board.offers.filter((offer) => offer.departureAt >= outbound.arrivalAt);
+  }, [board.offers, outbound, showingReturn]);
   const [filters, setFilters] = useState<OfferFilters>(() => initialFilters(result.offers));
   const [sort, setSort] = useState<SortKey>('recommended');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const timeZone = result.origin?.timeZone ?? 'America/Bogota';
-  const outside = result.origin === null || result.destination === null;
+  const timeZone = board.origin?.timeZone ?? 'America/Bogota';
+  const outside = board.origin === null || board.destination === null;
   const visible = useMemo(
-    () => applyFilters(result.offers, filters, sort, timeZone),
-    [filters, result.offers, sort, timeZone],
+    () => applyFilters(offers, filters, sort, timeZone),
+    [filters, offers, sort, timeZone],
   );
-  const airlines = cheapestByAirline(result.offers);
-  const city = result.destination?.city ?? queried.destination;
-  const selected = result.offers.find((offer) => offer.id === selectedId) ?? null;
+  const airlines = cheapestByAirline(offers);
+  const city = board.destination?.city ?? (showingReturn ? queried.origin : queried.destination);
+  const selected = offers.find((offer) => offer.id === selectedId) ?? null;
+
+  function openReturn(nextHoldId: string) {
+    if (!selected) return;
+    setOutbound(selected);
+    setHoldId(nextHoldId);
+    setLeg('return');
+    setSelectedId(null);
+    setFilters(initialFilters(returnResult?.offers ?? []));
+  }
 
   return (
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <FlightFilters
-        offers={result.offers}
+        offers={offers}
         filters={filters}
         timeZone={timeZone}
         onChange={setFilters}
-        onClear={() => setFilters(initialFilters(result.offers))}
+        onClear={() => setFilters(initialFilters(offers))}
       />
       <section>
-        <h1 className="text-xl font-semibold">{t('results.choose', { city })}</h1>
+        <h1 className="text-xl font-semibold">
+          {showingReturn ? t('results.chooseReturn', { city }) : t('results.choose', { city })}
+        </h1>
+        {outbound && showingReturn ? (
+          <p className="mt-2 text-sm text-muted">
+            {t('results.outboundChosen', {
+              flight: `${outbound.flightNumber} · ${formatClock(outbound.departureAt, result.origin?.timeZone ?? timeZone, i18n.language)}`,
+            })}
+            <button
+              type="button"
+              className="ml-3 font-semibold text-primary"
+              onClick={() => {
+                setLeg('outbound');
+                setSelectedId(outbound.id);
+              }}
+            >
+              {t('results.changeOutbound')}
+            </button>
+          </p>
+        ) : null}
         {selected ? (
           <SeatPanel
             key={selected.id}
@@ -61,6 +100,19 @@ export function FlightBoard({
             flightNumber={selected.flightNumber}
             seatedCount={seatedCount}
             party={party}
+            holdId={showingReturn ? (holdId ?? undefined) : undefined}
+            continueLabel={
+              returnResult && !showingReturn ? t('seats.continueReturn') : t('seats.continue')
+            }
+            checkoutSearch={
+              showingReturn && outbound
+                ? {
+                    flightId: outbound.id,
+                    returnFlightId: selected.id,
+                  }
+                : undefined
+            }
+            onContinue={returnResult && !showingReturn ? openReturn : undefined}
             onClose={() => setSelectedId(null)}
           />
         ) : null}
@@ -121,12 +173,12 @@ export function FlightBoard({
             {t('results.outside')}
           </p>
         ) : null}
-        {!outside && result.offers.length === 0 ? (
+        {!outside && offers.length === 0 ? (
           <p className="mt-6 text-sm text-muted" role="status">
             {t('results.empty')}
           </p>
         ) : null}
-        {!outside && result.offers.length > 0 && visible.length === 0 ? (
+        {!outside && offers.length > 0 && visible.length === 0 ? (
           <p className="mt-6 text-sm text-muted" role="status">
             {t('results.noFilterMatches')}
           </p>
@@ -137,7 +189,8 @@ export function FlightBoard({
             <li key={offer.id}>
               <FlightCard
                 offer={offer}
-                result={result}
+                result={board}
+                leg={showingReturn ? 'return' : 'outbound'}
                 selected={selectedId === offer.id}
                 onSelect={() => setSelectedId(offer.id)}
               />
@@ -376,11 +429,13 @@ function durationText(total: number, t: TFunction): string {
 function FlightCard({
   offer,
   result,
+  leg,
   selected,
   onSelect,
 }: {
   offer: FlightOffer;
   result: FlightSearchResult;
+  leg: 'outbound' | 'return';
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -396,7 +451,7 @@ function FlightCard({
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         <span className="rounded-md bg-canvas px-2 py-1 font-semibold text-ink">
-          {t('results.outbound')}
+          {t(leg === 'return' ? 'results.return' : 'results.outbound')}
         </span>
         <span>{formatTravelDate(result.date, i18n.language)}</span>
         <span className="font-medium text-ink">{origin.city}</span>

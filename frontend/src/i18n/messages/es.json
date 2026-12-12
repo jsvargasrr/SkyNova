@@ -47,7 +47,7 @@
   "widget": {
     "tripType": "Tipo de viaje",
     "oneWay": "Solo ida",
-    "roundTrip": "Ida y vuelta · próximamente",
+    "roundTrip": "Ida y vuelta",
     "multi": "Multidestino · próximamente",
     "origin": "Origen",
     "destination": "Destino",
@@ -80,6 +80,7 @@
     "return": "Regreso",
     "pickPlace": "Elige origen y destino de la lista.",
     "samePlace": "El origen y el destino tienen que ser distintos.",
+    "returnBefore": "El regreso no puede ser antes de la salida.",
     "city": "Ciudad",
     "airport": "Aeropuerto",
     "noMatches": "No hay coincidencias.",
@@ -90,6 +91,9 @@
     "title": "Vuelos",
     "explore": "Explora otras fechas y compara precios de vuelos",
     "choose": "Elige tu vuelo a {{city}}",
+    "chooseReturn": "Elige tu vuelo de regreso a {{city}}",
+    "outboundChosen": "Ida: {{flight}}",
+    "changeOutbound": "Cambiar vuelo de ida",
     "filters": "Filtros",
     "clear": "Limpiar",
     "stops": "Escala",
@@ -108,6 +112,7 @@
     "sortDirect": "Vuelos directos",
     "pricesByAirline": "Precios por aerolínea",
     "outbound": "Ida",
+    "return": "Regreso",
     "select": "Seleccionar",
     "noFilterMatches": "Ningún vuelo coincide con esos filtros.",
     "prompt": "Elige origen, destino y fecha.",
@@ -149,7 +154,8 @@
     "progress": "{{held}} de {{count}} bloqueados",
     "release": "Liberar asientos",
     "ready": "Asientos bloqueados. El pago se confirma en el siguiente paso.",
-    "continue": "Continuar al pago"
+    "continue": "Continuar al pago",
+    "continueReturn": "Elegir el regreso"
   },
   "checkout": {
     "title": "Datos de la reserva",
@@ -166,6 +172,7 @@
     "documentNumber": "Número",
     "birthDate": "Fecha de nacimiento",
     "seat": "Asiento {{seat}}",
+    "returnSeat": "Regreso {{seat}}",
     "infantSeat": "Viaja en el regazo de un adulto",
     "quote": "Calcular total",
     "total": "Total",

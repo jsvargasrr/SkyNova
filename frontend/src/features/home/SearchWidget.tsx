@@ -18,7 +18,14 @@ export function SearchWidget({
   draft,
   variant = 'home',
 }: {
-  draft?: { origin?: string; destination?: string; date?: string; party?: Party };
+  draft?: {
+    origin?: string;
+    destination?: string;
+    date?: string;
+    party?: Party;
+    trip?: 'oneWay' | 'roundTrip';
+    returnDate?: string;
+  };
   variant?: 'home' | 'bar';
 }) {
   const { t, i18n } = useTranslation();
@@ -30,6 +37,8 @@ export function SearchWidget({
   const [originCode, setOriginCode] = useState(draft?.origin ?? '');
   const [destinationCode, setDestinationCode] = useState(draft?.destination ?? '');
   const [departureDate, setDepartureDate] = useState(draft?.date ?? todayInBogota());
+  const [trip, setTrip] = useState<'oneWay' | 'roundTrip'>(draft?.trip ?? 'oneWay');
+  const [returnDate, setReturnDate] = useState(draft?.returnDate ?? draft?.date ?? todayInBogota());
   const [party, setParty] = useState<Party>(draft?.party ?? emptyParty);
   const [error, setError] = useState('');
   const minDate = todayInBogota();
@@ -71,6 +80,10 @@ export function SearchWidget({
       setError(t('widget.samePlace'));
       return;
     }
+    if (trip === 'roundTrip' && returnDate < departureDate) {
+      setError(t('widget.returnBefore'));
+      return;
+    }
     const params = new URLSearchParams({
       origin: originCode,
       destination: destinationCode,
@@ -79,7 +92,13 @@ export function SearchWidget({
       children: String(party.children),
       infants: String(party.infants),
     });
+    if (trip === 'roundTrip') params.set('returnDate', returnDate);
     navigate(`/buscar?${params.toString()}`);
+  }
+
+  function changeDeparture(next: string) {
+    setDepartureDate(next);
+    if (returnDate < next) setReturnDate(next);
   }
 
   const bar = variant === 'bar';
@@ -92,12 +111,28 @@ export function SearchWidget({
           role="radiogroup"
           aria-label={t('widget.tripType')}
         >
-          <label className="flex items-center gap-2 text-muted">
-            <input type="radio" disabled name="trip" />
+          <label
+            className={`flex items-center gap-2 ${trip === 'roundTrip' ? 'font-semibold text-primary' : 'text-muted'}`}
+          >
+            <input
+              type="radio"
+              name="trip"
+              checked={trip === 'roundTrip'}
+              className="accent-primary"
+              onChange={() => setTrip('roundTrip')}
+            />
             {t('widget.roundTripShort')}
           </label>
-          <label className="flex items-center gap-2 font-semibold text-primary">
-            <input type="radio" checked readOnly name="trip" className="accent-primary" />
+          <label
+            className={`flex items-center gap-2 ${trip === 'oneWay' ? 'font-semibold text-primary' : 'text-muted'}`}
+          >
+            <input
+              type="radio"
+              name="trip"
+              checked={trip === 'oneWay'}
+              className="accent-primary"
+              onChange={() => setTrip('oneWay')}
+            />
             {t('widget.oneWay')}
           </label>
           <label className="flex items-center gap-2 text-muted">
@@ -107,12 +142,24 @@ export function SearchWidget({
         </div>
       ) : (
         <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('widget.tripType')}>
-          <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
+          <button
+            type="button"
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              trip === 'oneWay' ? 'bg-primary text-white' : 'bg-canvas text-muted'
+            }`}
+            onClick={() => setTrip('oneWay')}
+          >
             {t('widget.oneWay')}
-          </span>
-          <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
+          </button>
+          <button
+            type="button"
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              trip === 'roundTrip' ? 'bg-primary text-white' : 'bg-canvas text-muted'
+            }`}
+            onClick={() => setTrip('roundTrip')}
+          >
             {t('widget.roundTrip')}
-          </span>
+          </button>
           <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
             {t('widget.multi')}
           </span>
@@ -123,7 +170,7 @@ export function SearchWidget({
         className={
           bar
             ? 'grid gap-2 lg:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1.15fr)_9.5rem_8.5rem_12rem_auto] lg:items-end'
-            : 'grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_11rem_13rem_auto] lg:items-end'
+            : 'grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_11rem_11rem_13rem_auto] lg:items-end'
         }
       >
         <PlaceField
@@ -179,10 +226,19 @@ export function SearchWidget({
           value={departureDate}
           min={minDate}
           max={maxDate}
-          onChange={setDepartureDate}
+          onChange={changeDeparture}
         />
 
-        {bar ? (
+        {trip === 'roundTrip' ? (
+          <DateField
+            compact={bar}
+            label={t('widget.return')}
+            value={returnDate < departureDate ? departureDate : returnDate}
+            min={departureDate}
+            max={maxDate}
+            onChange={setReturnDate}
+          />
+        ) : bar ? (
           <label className="block text-left">
             <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
               {t('widget.return')}

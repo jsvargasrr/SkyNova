@@ -14,12 +14,12 @@ Prioridad P0: obligatorio para la prueba. P1: diferenciador. P2: evolución.
 ## Reglas ya fijadas
 
 - Al menos un adulto. Máximo 9 pasajeros con asiento. Un bebé por adulto.
-- Origen distinto del destino. Ida y vuelta queda fuera del MVP.
+- Origen distinto del destino. Ida y vuelta usa el mismo bloqueo para los dos vuelos. Multidestino sigue fuera.
 - El precio de la reserva se copia al confirmar. El cliente no envía el total como fuente de verdad.
 - País y teléfono salen del catálogo de 248 países en `shared`.
 
 ## Inconsistencias resueltas
 
-- El enunciado largo pide ida y vuelta “cuando la lógica esté lista” y también la deja en una fase opcional. El MVP es solo ida. El widget lo muestra como próximamente.
+- El enunciado largo deja ida y vuelta para cuando la lógica esté lista. Ya está: la búsqueda pide el regreso, el viajero elige los dos vuelos y el total suma las dos tarifas. Multidestino sigue en próximamente.
 - El selector de cabina espera inventario compatible. El MVP publica una sola cabina económica y no muestra un selector vacío.
 - Montos en COP enteros, sin decimales.

@@ -9,7 +9,13 @@ import { FlightBoard } from '@/features/search/FlightBoard';
 import { searchFlights } from '@/features/search/search-flights';
 
 type LoadedResults =
-  { key: string; status: 'error' } | { key: string; status: 'ready'; result: FlightSearchResult };
+  | { key: string; status: 'error' }
+  | {
+      key: string;
+      status: 'ready';
+      result: FlightSearchResult;
+      returnResult: FlightSearchResult | null;
+    };
 
 export function SearchPage() {
   const { t } = useTranslation();
@@ -17,13 +23,17 @@ export function SearchPage() {
   const origin = (params.get('origin') ?? '').toUpperCase();
   const destination = (params.get('destination') ?? '').toUpperCase();
   const date = params.get('date') ?? '';
+  const returnDate = params.get('returnDate') ?? '';
   const party = readParty(params);
   const adults = party?.adults;
   const children = party?.children;
   const infants = party?.infants;
-  const valid = isSearch(origin, destination, date) && party !== null;
+  const valid =
+    isSearch(origin, destination, date) &&
+    party !== null &&
+    (returnDate === '' || (isIsoDate(returnDate) && returnDate >= date));
   const hasParams = origin.length > 0 || destination.length > 0 || date.length > 0;
-  const requestKey = `${origin}|${destination}|${date}|${adults ?? ''}|${children ?? ''}|${infants ?? ''}`;
+  const requestKey = `${origin}|${destination}|${date}|${returnDate}|${adults ?? ''}|${children ?? ''}|${infants ?? ''}`;
   const [loaded, setLoaded] = useState<LoadedResults | null>(null);
   const state = !valid
     ? ({ status: 'idle' } as const)
@@ -35,28 +45,48 @@ export function SearchPage() {
     if (!valid || adults === undefined || children === undefined || infants === undefined) return;
     const controller = new AbortController();
     const key = requestKey;
-    searchFlights(
-      { origin, destination, date, party: { adults, children, infants } },
+    const partyQuery = { adults, children, infants };
+    const outbound = searchFlights(
+      { origin, destination, date, party: partyQuery },
       controller.signal,
-    )
-      .then((result) => setLoaded({ key, status: 'ready', result }))
+    );
+    const inbound = returnDate
+      ? searchFlights(
+          { origin: destination, destination: origin, date: returnDate, party: partyQuery },
+          controller.signal,
+        )
+      : Promise.resolve(null);
+    Promise.all([outbound, inbound])
+      .then(([result, returnResult]) => setLoaded({ key, status: 'ready', result, returnResult }))
       .catch((error: unknown) => {
         if (isAbort(error)) return;
         setLoaded({ key, status: 'error' });
       });
     return () => controller.abort();
-  }, [adults, children, date, destination, infants, origin, requestKey, valid]);
+  }, [adults, children, date, destination, infants, origin, requestKey, returnDate, valid]);
 
   useEffect(() => {
     if (!valid || adults === undefined || children === undefined || infants === undefined) return;
     const leave = joinCatalog();
     const unsubscribe = subscribeFlightStatus((flightId) => {
-      const party = { adults, children, infants };
-      void searchFlights({ origin, destination, date, party }).then((result) => {
+      const partyQuery = { adults, children, infants };
+      const outbound = searchFlights({ origin, destination, date, party: partyQuery });
+      const inbound = returnDate
+        ? searchFlights({
+            origin: destination,
+            destination: origin,
+            date: returnDate,
+            party: partyQuery,
+          })
+        : Promise.resolve(null);
+      void Promise.all([outbound, inbound]).then(([result, returnResult]) => {
         setLoaded((current) => {
           if (!current || current.status !== 'ready' || current.key !== requestKey) return current;
-          if (!current.result.offers.some((offer) => offer.id === flightId)) return current;
-          return { key: requestKey, status: 'ready', result };
+          const known =
+            current.result.offers.some((offer) => offer.id === flightId) ||
+            Boolean(current.returnResult?.offers.some((offer) => offer.id === flightId));
+          if (!known) return current;
+          return { key: requestKey, status: 'ready', result, returnResult };
         });
       });
     });
@@ -64,7 +94,7 @@ export function SearchPage() {
       unsubscribe();
       leave();
     };
-  }, [adults, children, date, destination, infants, origin, requestKey, valid]);
+  }, [adults, children, date, destination, infants, origin, requestKey, returnDate, valid]);
 
   return (
     <main>
@@ -74,7 +104,18 @@ export function SearchPage() {
           <SearchWidget
             variant="bar"
             key={requestKey}
-            draft={valid && party ? { origin, destination, date, party } : undefined}
+            draft={
+              valid && party
+                ? {
+                    origin,
+                    destination,
+                    date,
+                    party,
+                    trip: returnDate ? 'roundTrip' : 'oneWay',
+                    returnDate: returnDate || date,
+                  }
+                : undefined
+            }
           />
         </div>
       </section>
@@ -83,6 +124,7 @@ export function SearchPage() {
         <FlightBoard
           key={requestKey}
           result={state.result}
+          returnResult={state.returnResult}
           queried={{ origin, destination }}
           seatedCount={(adults ?? 0) + (children ?? 0)}
           party={{ adults: adults ?? 1, children: children ?? 0, infants: infants ?? 0 }}
@@ -116,8 +158,12 @@ function isSearch(origin: string, destination: string, date: string): boolean {
     /^[A-Z0-9]{3}$/.test(origin) &&
     /^[A-Z0-9]{3}$/.test(destination) &&
     origin !== destination &&
-    /^\d{4}-\d{2}-\d{2}$/.test(date)
+    isIsoDate(date)
   );
+}
+
+function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
 
 function isAbort(error: unknown): boolean {

@@ -43,6 +43,8 @@ Socket.IO comparte el proceso de Nest. Al abrir el mapa, el cliente entra a la s
 
 `POST /api/v1/bookings` exige el dueño del bloqueo. Valida país, teléfono y edad contra la salida del vuelo, y copia las tarifas de `flight_fares`. El total que envíe el cliente no entra al esquema. El código de 6 caracteres se guarda al crear la reserva y la respuesta lo oculta mientras sigue en `PENDING_PAYMENT`.
 
+Una reserva de ida y vuelta usa un solo bloqueo con asientos de los dos vuelos. El regreso sale del destino hacia el origen, después de la llegada de la ida. El total suma las tarifas de ambos tramos. El asiento de regreso se guarda en `passengers.return_seat_number`.
+
 El pago simulado corre fuera de la transacción. `POST /api/v1/bookings/:id/confirm` luego bloquea la reserva. Un `APPROVED` pasa los asientos de `HELD` a `BOOKED` solo si siguen siendo de ese bloqueo, emite el tiquete y recién entonces devuelve el código. Un `DECLINED` deja la reserva pendiente y los asientos bloqueados. La misma clave de idempotencia, o una reserva ya `CONFIRMED`, devuelve la vista sin volver a emitir `seat.booked`.
 
 ## Dashboard

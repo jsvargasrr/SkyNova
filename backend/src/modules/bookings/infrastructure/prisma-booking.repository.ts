@@ -131,7 +131,9 @@ export class PrismaBookingRepository extends BookingRepository {
         where: { holdId: booking.holdId, status: SeatStatus.HELD },
         data: { status: SeatStatus.BOOKED, version: { increment: 1 } },
       });
-      if (updated.count !== seated.length) throw new CheckoutConflictError();
+      if (updated.count !== seated.length * booking.segments.length) {
+        throw new CheckoutConflictError();
+      }
 
       for (const passenger of booking.passengers) {
         await tx.ticket.create({
@@ -183,36 +185,53 @@ export class PrismaBookingRepository extends BookingRepository {
       where: { holdId: command.holdId, status: SeatStatus.HELD },
     });
     const flightIds = [...new Set(seats.map((seat) => seat.flightId))];
-    if (flightIds.length !== 1) throw new InvalidCheckoutError('Seat count');
-    const flight = await tx.flight.findUnique({
-      where: { id: flightIds[0] },
+    if (flightIds.length < 1 || flightIds.length > 2) throw new InvalidCheckoutError('Seat count');
+    const flights = await tx.flight.findMany({
+      where: { id: { in: flightIds } },
       include: {
         fares: true,
         route: { include: { origin: true, destination: true } },
       },
+      orderBy: { departureAt: 'asc' },
     });
     if (
-      !flight ||
-      (flight.status !== FlightStatus.SCHEDULED && flight.status !== FlightStatus.DELAYED)
+      flights.length !== flightIds.length ||
+      flights.some(
+        (flight) =>
+          flight.status !== FlightStatus.SCHEDULED && flight.status !== FlightStatus.DELAYED,
+      )
     ) {
       throw new CheckoutConflictError();
     }
+    const outbound = flights[0];
+    const inbound = flights[1];
+    if (!outbound) throw new InvalidCheckoutError('Seat count');
+    if (inbound) assertReturnTrip(outbound, inbound);
 
     const rules = await tx.passengerRule.findMany();
-    const onDate = calendarDate(flight.departureAt, flight.route.origin.timeZone);
+    const outboundSeats = new Set(
+      seats.filter((seat) => seat.flightId === outbound.id).map((seat) => seat.seatNumber),
+    );
+    const inboundSeats = inbound
+      ? new Set(seats.filter((seat) => seat.flightId === inbound.id).map((seat) => seat.seatNumber))
+      : null;
     assertPassengers(
       command.passengers,
-      new Set(seats.map((seat) => seat.seatNumber)),
+      outboundSeats,
+      inboundSeats,
       rules,
-      onDate,
+      flights.map((flight) => calendarDate(flight.departureAt, flight.route.origin.timeZone)),
     );
 
     const priced = command.passengers.map((passenger) => {
-      const fare = flight.fares.find(
-        (item) => item.passengerType === passenger.type && item.cabin === 'ECONOMY',
-      );
-      if (!fare) throw new InvalidCheckoutError('Fare');
-      return { passenger, amountCop: fare.amountCop };
+      const amountCop = flights.reduce((sum, flight) => {
+        const fare = flight.fares.find(
+          (item) => item.passengerType === passenger.type && item.cabin === 'ECONOMY',
+        );
+        if (!fare) throw new InvalidCheckoutError('Fare');
+        return sum + fare.amountCop;
+      }, 0);
+      return { passenger, amountCop };
     });
 
     const created = await tx.booking.create({
@@ -224,7 +243,7 @@ export class PrismaBookingRepository extends BookingRepository {
         contactEmail: command.contactEmail,
         contactPhone: command.contactPhone,
         holdId: command.holdId,
-        segments: { create: { flightId: flight.id } },
+        segments: { create: flights.map((flight) => ({ flightId: flight.id })) },
         passengers: {
           create: priced.map(({ passenger, amountCop }) => ({
             type: passenger.type as PassengerType,
@@ -234,6 +253,7 @@ export class PrismaBookingRepository extends BookingRepository {
             documentNumber: passenger.documentNumber,
             birthDate: new Date(`${passenger.birthDate}T00:00:00.000Z`),
             seatNumber: passenger.seatNumber,
+            returnSeatNumber: inbound ? (passenger.returnSeatNumber ?? null) : null,
             appliedFareCop: amountCop,
           })),
         },
@@ -244,16 +264,36 @@ export class PrismaBookingRepository extends BookingRepository {
   }
 }
 
+function assertReturnTrip(
+  outbound: {
+    arrivalAt: Date;
+    route: { origin: { iataCode: string }; destination: { iataCode: string } };
+  },
+  inbound: {
+    departureAt: Date;
+    route: { origin: { iataCode: string }; destination: { iataCode: string } };
+  },
+): void {
+  if (
+    inbound.route.origin.iataCode !== outbound.route.destination.iataCode ||
+    inbound.route.destination.iataCode !== outbound.route.origin.iataCode ||
+    inbound.departureAt.getTime() < outbound.arrivalAt.getTime()
+  ) {
+    throw new InvalidCheckoutError('Return flight');
+  }
+}
+
 function assertPassengers(
   passengers: CheckoutPassenger[],
   seatNumbers: Set<string>,
+  returnSeatNumbers: Set<string> | null,
   rules: Array<{
     type: PassengerType;
     minAgeYears: number;
     maxAgeYears: number | null;
     requiresSeat: boolean;
   }>,
-  onDate: string,
+  onDates: string[],
 ): void {
   const adults = passengers.filter((passenger) => passenger.type === SharedPassengerType.Adult);
   const infants = passengers.filter((passenger) => passenger.type === SharedPassengerType.Infant);
@@ -262,16 +302,25 @@ function assertPassengers(
     throw new InvalidCheckoutError('Passenger count');
   }
   if (seated.length !== seatNumbers.size) throw new InvalidCheckoutError('Seat count');
+  if (returnSeatNumbers) {
+    const returning = passengers.filter((passenger) => passenger.returnSeatNumber);
+    if (returning.length !== returnSeatNumbers.size) throw new InvalidCheckoutError('Seat count');
+  }
   const used = new Set<string>();
+  const usedReturn = new Set<string>();
   for (const passenger of passengers) {
     const rule = rules.find((item) => item.type === passenger.type);
     if (!rule) throw new InvalidCheckoutError('Passenger type');
-    const age = ageYears(passenger.birthDate, onDate);
-    if (age < rule.minAgeYears || (rule.maxAgeYears !== null && age > rule.maxAgeYears)) {
-      throw new InvalidCheckoutError('Passenger age');
+    for (const onDate of onDates) {
+      const age = ageYears(passenger.birthDate, onDate);
+      if (age < rule.minAgeYears || (rule.maxAgeYears !== null && age > rule.maxAgeYears)) {
+        throw new InvalidCheckoutError('Passenger age');
+      }
     }
     if (!rule.requiresSeat) {
-      if (passenger.seatNumber) throw new InvalidCheckoutError('Infant seat');
+      if (passenger.seatNumber || passenger.returnSeatNumber) {
+        throw new InvalidCheckoutError('Infant seat');
+      }
       continue;
     }
     if (
@@ -282,12 +331,32 @@ function assertPassengers(
       throw new InvalidCheckoutError('Seat assignment');
     }
     used.add(passenger.seatNumber);
+    if (!returnSeatNumbers) {
+      if (passenger.returnSeatNumber) throw new InvalidCheckoutError('Seat assignment');
+      continue;
+    }
+    if (
+      !passenger.returnSeatNumber ||
+      !returnSeatNumbers.has(passenger.returnSeatNumber) ||
+      usedReturn.has(passenger.returnSeatNumber)
+    ) {
+      throw new InvalidCheckoutError('Seat assignment');
+    }
+    usedReturn.add(passenger.returnSeatNumber);
   }
 }
 
 function toView(booking: BookingRecord): BookingView {
-  const segment = booking.segments[0];
-  const flight = segment?.flight;
+  const flights = [...booking.segments]
+    .sort((left, right) => left.flight.departureAt.getTime() - right.flight.departureAt.getTime())
+    .map((segment) => ({
+      flightNumber: segment.flight.flightNumber,
+      origin: segment.flight.route.origin.iataCode,
+      destination: segment.flight.route.destination.iataCode,
+      departureAt: segment.flight.departureAt.toISOString(),
+      timeZone: segment.flight.route.origin.timeZone,
+    }));
+  const flight = flights[0];
   if (!booking.hold || !flight) throw new InvalidCheckoutError();
   const latest = booking.payments[0];
   return {
@@ -299,18 +368,14 @@ function toView(booking: BookingRecord): BookingView {
     holdId: booking.hold.id,
     expiresAt: booking.hold.expiresAt.toISOString(),
     contactEmail: booking.contactEmail,
-    flight: {
-      flightNumber: flight.flightNumber,
-      origin: flight.route.origin.iataCode,
-      destination: flight.route.destination.iataCode,
-      departureAt: flight.departureAt.toISOString(),
-      timeZone: flight.route.origin.timeZone,
-    },
+    flight,
+    flights,
     passengers: booking.passengers.map((passenger) => ({
       type: passenger.type,
       firstName: passenger.firstName,
       lastName: passenger.lastName,
       seatNumber: passenger.seatNumber,
+      returnSeatNumber: passenger.returnSeatNumber,
       appliedFareCop: passenger.appliedFareCop,
     })),
     paymentStatus: latest ? toPaymentStatus(latest.status) : null,

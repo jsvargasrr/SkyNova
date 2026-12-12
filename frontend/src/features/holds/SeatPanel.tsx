@@ -21,12 +21,20 @@ export function SeatPanel({
   flightNumber,
   seatedCount,
   party,
+  holdId,
+  continueLabel,
+  checkoutSearch,
+  onContinue,
   onClose,
 }: {
   flightId: string;
   flightNumber: string;
   seatedCount: number;
   party: Party;
+  holdId?: string;
+  continueLabel?: string;
+  checkoutSearch?: Record<string, string>;
+  onContinue?: (holdId: string) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -115,7 +123,7 @@ export function SeatPanel({
     setBusy(true);
     setNotice('');
     try {
-      await holdSeat(flightId, seat.seatNumber, mine[0]?.holdId ?? undefined);
+      await holdSeat(flightId, seat.seatNumber, mine[0]?.holdId ?? holdId);
       await refresh();
     } catch (error) {
       const status = error instanceof HoldRequestError ? error.status : 0;
@@ -228,18 +236,29 @@ export function SeatPanel({
       {mine.length === seatedCount && !expired && mine[0]?.holdId ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-success">{t('seats.ready')}</p>
-          <Link
-            to={`/reservar?${new URLSearchParams({
-              holdId: mine[0].holdId,
-              flightId,
-              adults: String(party.adults),
-              children: String(party.children),
-              infants: String(party.infants),
-            })}`}
-            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
-          >
-            {t('seats.continue')}
-          </Link>
+          {onContinue ? (
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
+              onClick={() => onContinue(mine[0]?.holdId ?? '')}
+            >
+              {continueLabel ?? t('seats.continue')}
+            </button>
+          ) : (
+            <Link
+              to={`/reservar?${new URLSearchParams({
+                holdId: mine[0].holdId,
+                flightId,
+                adults: String(party.adults),
+                children: String(party.children),
+                infants: String(party.infants),
+                ...checkoutSearch,
+              })}`}
+              className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white"
+            >
+              {continueLabel ?? t('seats.continue')}
+            </Link>
+          )}
         </div>
       ) : null}
     </section>

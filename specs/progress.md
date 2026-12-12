@@ -142,6 +142,18 @@ Fecha: 2026-12-11.
 
 Quedaron los ADR de lo que ya corre: PostgreSQL como fuente de verdad, Socket.IO después del commit, el bloqueo condicional, el pago simulado detrás de un puerto y los contratos de `shared`. ADR-001 sigue siendo el monolito modular.
 
+## Corte 11 — ida y vuelta
+
+Fecha: 2026-12-11.
+
+El widget acepta ida y vuelta. La búsqueda lee los dos tramos. El viajero bloquea un asiento en cada vuelo, con el mismo bloqueo, y el checkout suma las tarifas. El regreso tiene que salir después de la llegada de la ida.
+
+Verificado BOG–MDE, salida 12 de diciembre y regreso 13:
+
+- Ida NV2100, asiento 6A. Regreso CJ2110, asiento 1A.
+- El total calculado fue `$378.000`. El pago aprobó el código `5XWDE8`.
+- En PostgreSQL la reserva quedó `CONFIRMED`, con los dos segmentos y los dos asientos `BOOKED`.
+
 ## Siguiente
 
-TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. El P2 sigue fuera: Nova AI, ida y vuelta, Wompi, QR y PDF.
+TASK-101 queda como casilla: los filtros y el orden ya corren en el tablero. Siguen Nova AI, Wompi, QR y PDF.
