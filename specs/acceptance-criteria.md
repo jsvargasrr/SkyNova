@@ -2,7 +2,7 @@
 
 ## Cáscara visual
 
-- La tienda abre en español, con la paleta de Davivienda y tipografía Poppins.
+- La tienda abre en español, con la paleta de Davivienda y tipografía Poppins. El logo va en una cabecera blanca y el rojo queda en la banda del buscador.
 - Vuelos es el único producto que muestra el widget.
 - Los otros productos explican que llegan después.
 - `/reservas` muestra una reserva confirmada solo si el código y el correo coinciden.

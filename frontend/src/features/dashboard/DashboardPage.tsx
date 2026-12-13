@@ -25,6 +25,7 @@ import {
   loginAdmin,
 } from '@/features/dashboard/dashboard-api';
 import {
+  flightSocket,
   flightSocketConnected,
   joinAdminRoom,
   subscribeActivity,
@@ -122,9 +123,25 @@ export function DashboardPage() {
         })
         .catch(() => undefined);
     });
+    const socket = flightSocket();
+    const refresh = () => {
+      void loadDashboard(date)
+        .then((flights) => setLoaded({ date, status: 'ready', flights }))
+        .catch(() => undefined);
+      void loadCharts(date)
+        .then((next) => {
+          if (next.date === date) setCharts(next);
+        })
+        .catch(() => undefined);
+      void loadActivity()
+        .then((entries) => setActivity(entries))
+        .catch(() => undefined);
+    };
+    socket.on('connect', refresh);
     return () => {
       unsubscribeActivity();
       unsubscribe();
+      socket.off('connect', refresh);
       leave();
     };
   }, [date, token]);

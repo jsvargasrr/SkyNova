@@ -1,5 +1,6 @@
 import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
 import { z } from 'zod';
+import { ListFlightDeals } from '../application/list-flight-deals';
 import { SearchFlights } from '../application/search-flights';
 
 const iata = z
@@ -23,7 +24,15 @@ const searchSchema = z
 
 @Controller('flights')
 export class FlightsController {
-  constructor(private readonly searchFlights: SearchFlights) {}
+  constructor(
+    private readonly searchFlights: SearchFlights,
+    private readonly listFlightDeals: ListFlightDeals,
+  ) {}
+
+  @Get('deals')
+  deals() {
+    return this.listFlightDeals.execute();
+  }
 
   @Get()
   search(@Query() query: Record<string, unknown>) {

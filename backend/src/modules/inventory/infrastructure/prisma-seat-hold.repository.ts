@@ -68,12 +68,13 @@ export class PrismaSeatHoldRepository extends SeatHoldRepository {
     return this.prisma.$transaction(async (tx) => {
       const flight = await tx.flight.findUnique({
         where: { id: command.flightId },
-        select: { status: true },
+        select: { status: true, departureAt: true },
       });
       if (!flight) throw new FlightNotFoundError();
       if (
-        flight.status !== PrismaFlightStatus.SCHEDULED &&
-        flight.status !== PrismaFlightStatus.DELAYED
+        flight.departureAt.getTime() <= Date.now() ||
+        (flight.status !== PrismaFlightStatus.SCHEDULED &&
+          flight.status !== PrismaFlightStatus.DELAYED)
       ) {
         throw new SeatUnavailableError();
       }
@@ -158,7 +159,12 @@ export class PrismaSeatHoldRepository extends SeatHoldRepository {
         SELECT id, expires_at
         FROM seat_holds
         WHERE expires_at <= NOW()
-          AND NOT EXISTS (SELECT 1 FROM bookings WHERE bookings.hold_id = seat_holds.id)
+          AND NOT EXISTS (
+            SELECT 1
+            FROM bookings
+            WHERE bookings.hold_id = seat_holds.id
+              AND bookings.status IN ('CONFIRMED', 'EXPIRED', 'CANCELLED')
+          )
         ORDER BY expires_at
         LIMIT ${limit}
         FOR UPDATE SKIP LOCKED
@@ -167,11 +173,11 @@ export class PrismaSeatHoldRepository extends SeatHoldRepository {
       const released: ReleasedSeat[] = [];
       for (const hold of due) {
         const seats = await tx.flightSeat.findMany({
-          where: { holdId: hold.id, status: PrismaSeatStatus.HELD, heldUntil: hold.expires_at },
+          where: { holdId: hold.id, status: PrismaSeatStatus.HELD },
           select: { flightId: true, seatNumber: true, version: true },
         });
         await tx.flightSeat.updateMany({
-          where: { holdId: hold.id, status: PrismaSeatStatus.HELD, heldUntil: hold.expires_at },
+          where: { holdId: hold.id, status: PrismaSeatStatus.HELD },
           data: {
             status: PrismaSeatStatus.AVAILABLE,
             holdId: null,
@@ -179,7 +185,12 @@ export class PrismaSeatHoldRepository extends SeatHoldRepository {
             version: { increment: 1 },
           },
         });
-        await tx.seatHold.delete({ where: { id: hold.id } });
+        await tx.booking.updateMany({
+          where: { holdId: hold.id, status: { in: ['DRAFT', 'PENDING_PAYMENT'] } },
+          data: { status: 'EXPIRED' },
+        });
+        const linked = await tx.booking.count({ where: { holdId: hold.id } });
+        if (linked === 0) await tx.seatHold.delete({ where: { id: hold.id } });
         released.push(
           ...seats.map((seat) => ({
             flightId: seat.flightId,

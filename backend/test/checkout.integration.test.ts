@@ -132,4 +132,141 @@ describe('checkout', () => {
     });
     expect(wrongEmail.status).toBe(404);
   });
+
+  it('releases an expired checkout and keeps a single payment under concurrent confirm', async () => {
+    const seat = await prisma.flightSeat.findFirst({
+      where: {
+        status: SeatStatus.AVAILABLE,
+        flight: {
+          status: { in: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] },
+          departureAt: { gt: new Date() },
+        },
+      },
+      select: { flightId: true, seatNumber: true },
+    });
+    if (!seat) throw new Error('No available seat');
+
+    const owner = randomUUID();
+    const hold = await request(app.getHttpServer())
+      .post(`/api/v1/flights/${seat.flightId}/seats/${seat.seatNumber}/hold`)
+      .set('x-skynova-owner', owner)
+      .send({});
+    expect(hold.status).toBe(201);
+
+    const created = await request(app.getHttpServer())
+      .post('/api/v1/bookings')
+      .set('x-skynova-owner', owner)
+      .send({
+        holdId: hold.body.holdId,
+        contactEmail: 'expira.test@skynova.test',
+        countryCode: 'CO',
+        contactPhone: '3001234567',
+        passengers: [
+          {
+            type: 'ADULT',
+            firstName: 'Luis',
+            lastName: 'Mora',
+            documentType: 'CC',
+            documentNumber: '1098765432',
+            birthDate: '1988-03-11',
+            seatNumber: seat.seatNumber,
+          },
+        ],
+      });
+    expect(created.status).toBe(201);
+
+    const past = new Date(Date.now() - 1000);
+    await prisma.seatHold.update({
+      where: { id: hold.body.holdId },
+      data: { expiresAt: past },
+    });
+    await prisma.flightSeat.update({
+      where: { flightId_seatNumber: { flightId: seat.flightId, seatNumber: seat.seatNumber } },
+      data: { heldUntil: past },
+    });
+
+    const expired = await request(app.getHttpServer())
+      .post(`/api/v1/bookings/${created.body.id}/confirm`)
+      .set('x-skynova-owner', owner)
+      .send({ idempotencyKey: randomUUID(), outcome: 'APPROVED' });
+    expect(expired.status).toBe(409);
+
+    const released = await prisma.flightSeat.findUnique({
+      where: { flightId_seatNumber: { flightId: seat.flightId, seatNumber: seat.seatNumber } },
+      select: { status: true },
+    });
+    expect(released?.status).toBe(SeatStatus.AVAILABLE);
+    const expiredBooking = await prisma.booking.findUnique({
+      where: { id: created.body.id },
+      select: { status: true, payments: { select: { id: true } } },
+    });
+    expect(expiredBooking?.status).toBe('EXPIRED');
+    expect(expiredBooking?.payments).toHaveLength(0);
+
+    const nextSeat = await prisma.flightSeat.findFirst({
+      where: {
+        status: SeatStatus.AVAILABLE,
+        flight: {
+          status: { in: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] },
+          departureAt: { gt: new Date() },
+        },
+      },
+      select: { flightId: true, seatNumber: true },
+    });
+    if (!nextSeat) throw new Error('No available seat');
+    const nextOwner = randomUUID();
+    const nextHold = await request(app.getHttpServer())
+      .post(`/api/v1/flights/${nextSeat.flightId}/seats/${nextSeat.seatNumber}/hold`)
+      .set('x-skynova-owner', nextOwner)
+      .send({});
+    expect(nextHold.status).toBe(201);
+    const nextBooking = await request(app.getHttpServer())
+      .post('/api/v1/bookings')
+      .set('x-skynova-owner', nextOwner)
+      .send({
+        holdId: nextHold.body.holdId,
+        contactEmail: 'carrera.test@skynova.test',
+        countryCode: 'CO',
+        contactPhone: '3001234567',
+        passengers: [
+          {
+            type: 'ADULT',
+            firstName: 'Marta',
+            lastName: 'Diaz',
+            documentType: 'CC',
+            documentNumber: '1020304050',
+            birthDate: '1992-07-19',
+            seatNumber: nextSeat.seatNumber,
+          },
+        ],
+      });
+    expect(nextBooking.status).toBe(201);
+
+    const [first, second] = await Promise.all([
+      request(app.getHttpServer())
+        .post(`/api/v1/bookings/${nextBooking.body.id}/confirm`)
+        .set('x-skynova-owner', nextOwner)
+        .send({ idempotencyKey: randomUUID(), outcome: 'APPROVED' }),
+      request(app.getHttpServer())
+        .post(`/api/v1/bookings/${nextBooking.body.id}/confirm`)
+        .set('x-skynova-owner', nextOwner)
+        .send({ idempotencyKey: randomUUID(), outcome: 'APPROVED' }),
+    ]);
+    const statuses = [first.status, second.status].sort();
+    expect(statuses[0] === 201 || statuses[0] === 409).toBe(true);
+    expect(statuses).toContain(201);
+    const payments = await prisma.payment.findMany({
+      where: { bookingId: nextBooking.body.id },
+      select: { status: true },
+    });
+    expect(payments).toHaveLength(1);
+    expect(payments[0]?.status).toBe('APPROVED');
+    const booked = await prisma.flightSeat.findUnique({
+      where: {
+        flightId_seatNumber: { flightId: nextSeat.flightId, seatNumber: nextSeat.seatNumber },
+      },
+      select: { status: true },
+    });
+    expect(booked?.status).toBe(SeatStatus.BOOKED);
+  });
 });

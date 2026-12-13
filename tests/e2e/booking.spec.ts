@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('busca, bloquea, paga y muestra el código de reserva', async ({ page, request }) => {
   const search = await request.get(
-    'http://localhost:3000/api/v1/flights?origin=BOG&destination=MDE&date=2026-12-12&adults=1&children=0&infants=0',
+    'http://localhost:3000/api/v1/flights?origin=BOG&destination=MDE&date=2026-12-20&adults=1&children=0&infants=0',
   );
   expect(search.ok()).toBeTruthy();
   const result = (await search.json()) as {
@@ -20,7 +20,7 @@ test('busca, bloquea, paga y muestra el código de reserva', async ({ page, requ
   if (!seat) throw new Error('No available seat');
 
   await page.goto(
-    '/buscar?origin=BOG&destination=MDE&date=2026-12-12&adults=1&children=0&infants=0',
+    '/buscar?origin=BOG&destination=MDE&date=2026-12-20&adults=1&children=0&infants=0',
   );
   await page
     .getByRole('listitem')

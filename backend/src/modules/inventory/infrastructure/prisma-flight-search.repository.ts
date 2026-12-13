@@ -81,6 +81,7 @@ export class PrismaFlightSearchRepository extends FlightSearchRepository {
         baggagePieces: fare.baggagePieces,
         amountCop: fare.amountCop,
         selectable:
+          flight.departureAt.getTime() > Date.now() &&
           (flight.status === 'SCHEDULED' || flight.status === 'DELAYED') &&
           seats >= query.adults + query.children,
       };

@@ -82,7 +82,10 @@ export function SeatPanel({
       if (payload.flightId !== flightId) return;
       pull();
     };
-    const join = () => socket.emit('flight.join', { flightId });
+    const join = () => {
+      socket.emit('flight.join', { flightId });
+      pull();
+    };
     socket.on('connect', join);
     socket.on(RealtimeEventType.SeatHeld, onChange);
     socket.on(RealtimeEventType.SeatReleased, onChange);

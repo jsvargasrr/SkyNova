@@ -50,6 +50,8 @@ El dueño se guarda en la sesión del navegador. El token del dashboard dura 8 h
 
 ## Vuelos
 
+`GET /api/v1/flights/deals` devuelve la tarifa adulta más barata que todavía se puede buscar, una por destino. `offers` sale desde Medellín y `promos` desde Bogotá. Cada tarjeta trae el vuelo, la fecha en Bogotá, la aerolínea, `stops: 0` y `amountCop`. El precio sale de `flight_fares`.
+
 `GET /api/v1/flights` busca un día. Query:
 
 | Campo | Regla |

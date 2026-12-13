@@ -25,6 +25,8 @@ import {
 } from '../application/booking-errors';
 import {
   BookingRepository,
+  type BeginConfirmationCommand,
+  type BeginConfirmationResult,
   type ConfirmBookingCommand,
   type ConfirmBookingResult,
   type CreateBookingCommand,
@@ -80,7 +82,9 @@ export class PrismaBookingRepository extends BookingRepository {
       view: toView(booking),
       totalCop: booking.totalCop,
       status: toBookingStatus(booking.status),
-      paymentKeys: booking.payments.map((payment) => payment.idempotencyKey),
+      paymentKeys: booking.payments
+        .filter((payment) => payment.status !== PaymentStatus.PENDING)
+        .map((payment) => payment.idempotencyKey),
       contactEmail: booking.contactEmail,
       expiresAt: booking.hold?.expiresAt.toISOString() ?? new Date(0).toISOString(),
     };
@@ -96,46 +100,58 @@ export class PrismaBookingRepository extends BookingRepository {
     return toView(booking);
   }
 
-  async confirm(command: ConfirmBookingCommand): Promise<ConfirmBookingResult> {
-    return this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<Array<{ id: string; status: BookingStatus }>>`
-        SELECT id, status
-        FROM bookings
-        WHERE id = CAST(${command.bookingId} AS uuid)
-        FOR UPDATE
-      `;
-      if (locked.length === 0) throw new HoldNotFoundError();
+  async beginConfirmation(command: BeginConfirmationCommand): Promise<BeginConfirmationResult> {
+    const claimed = await this.prisma.$transaction(async (tx) => {
+      const booking = await this.lockBooking(tx, command.bookingId, command.ownerToken);
+      if (this.alreadySettled(booking, command.idempotencyKey)) {
+        return { kind: 'replay' as const, view: toView(booking) };
+      }
+      if (!booking.hold || booking.hold.expiresAt.getTime() <= Date.now()) {
+        return { kind: 'expired' as const, holdId: booking.hold?.id };
+      }
+      const pendingOther = booking.payments.some(
+        (payment) =>
+          payment.idempotencyKey !== command.idempotencyKey && payment.status === PaymentStatus.PENDING,
+      );
+      if (pendingOther) throw new CheckoutConflictError();
+      const sameKey = booking.payments.some(
+        (payment) => payment.idempotencyKey === command.idempotencyKey,
+      );
+      if (!sameKey) {
+        await tx.payment.create({
+          data: {
+            bookingId: booking.id,
+            status: PaymentStatus.PENDING,
+            amountCop: booking.totalCop,
+            provider: 'pending',
+            idempotencyKey: command.idempotencyKey,
+          },
+        });
+      }
+      return {
+        kind: 'charge' as const,
+        totalCop: booking.totalCop,
+        contactEmail: booking.contactEmail,
+      };
+    });
+    if (claimed.kind === 'expired') {
+      const released = await this.prisma.$transaction((tx) => this.expireOpenHold(tx, claimed.holdId));
+      throw new HoldExpiredError(released);
+    }
+    return claimed;
+  }
 
-      const booking = await tx.booking.findUnique({
-        where: { id: command.bookingId },
-        include: bookingInclude,
-      });
-      if (!booking || booking.hold?.ownerToken !== command.ownerToken)
-        throw new HoldNotFoundError();
-      if (
-        booking.status === 'CONFIRMED' ||
-        booking.payments.some((payment) => payment.idempotencyKey === command.idempotencyKey)
-      ) {
+  async confirm(command: ConfirmBookingCommand): Promise<ConfirmBookingResult> {
+    const saved = await this.prisma.$transaction(async (tx) => {
+      const booking = await this.lockBooking(tx, command.bookingId, command.ownerToken);
+      if (this.alreadySettled(booking, command.idempotencyKey)) {
         return { view: toView(booking), bookedSeats: [], fresh: false };
       }
-      if (!booking.hold || booking.hold.expiresAt.getTime() <= Date.now())
-        throw new HoldExpiredError();
+      if (!booking.hold || booking.hold.expiresAt.getTime() <= Date.now()) {
+        return { expired: true as const, holdId: booking.hold?.id };
+      }
 
-      await tx.payment.create({
-        data: {
-          bookingId: booking.id,
-          status:
-            command.decision.status === 'APPROVED'
-              ? PaymentStatus.APPROVED
-              : command.decision.status === 'FAILED'
-                ? PaymentStatus.FAILED
-                : PaymentStatus.DECLINED,
-          amountCop: booking.totalCop,
-          provider: command.decision.provider,
-          providerReference: command.decision.providerReference,
-          idempotencyKey: command.idempotencyKey,
-        },
-      });
+      await this.saveDecision(tx, booking, command);
       if (command.decision.status !== 'APPROVED') {
         const declined = await tx.booking.findUniqueOrThrow({
           where: { id: booking.id },
@@ -177,30 +193,55 @@ export class PrismaBookingRepository extends BookingRepository {
       });
       return { view: toView(confirmed), bookedSeats: booked, fresh: true };
     });
+    if ('expired' in saved) {
+      const released = await this.prisma.$transaction((tx) => this.expireOpenHold(tx, saved.holdId));
+      throw new HoldExpiredError(released);
+    }
+    return saved;
   }
 
-  async recordLatePayment(command: LatePaymentCommand): Promise<void> {
-    const booking = await this.prisma.booking.findUnique({
-      where: { id: command.bookingId },
-      include: { hold: true, payments: true },
-    });
-    if (!booking || booking.hold?.ownerToken !== command.ownerToken) throw new HoldNotFoundError();
-    if (booking.payments.some((payment) => payment.idempotencyKey === command.idempotencyKey))
-      return;
-    await this.prisma.payment.create({
-      data: {
-        bookingId: booking.id,
-        status:
-          command.decision.status === 'APPROVED'
-            ? PaymentStatus.REFUND_PENDING
-            : command.decision.status === 'FAILED'
-              ? PaymentStatus.FAILED
-              : PaymentStatus.DECLINED,
-        amountCop: booking.totalCop,
-        provider: command.decision.provider,
-        providerReference: command.decision.providerReference,
-        idempotencyKey: command.idempotencyKey,
-      },
+  async recordLatePayment(
+    command: LatePaymentCommand,
+  ): Promise<Array<{ flightId: string; seatNumber: string; version: number }>> {
+    return this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({
+        where: { id: command.bookingId },
+        include: { hold: true, payments: true },
+      });
+      if (!booking || booking.hold?.ownerToken !== command.ownerToken) throw new HoldNotFoundError();
+      const status =
+        command.decision.status === 'APPROVED'
+          ? PaymentStatus.REFUND_PENDING
+          : command.decision.status === 'FAILED'
+            ? PaymentStatus.FAILED
+            : PaymentStatus.DECLINED;
+      const existing = booking.payments.find(
+        (payment) => payment.idempotencyKey === command.idempotencyKey,
+      );
+      if (existing && existing.status !== PaymentStatus.PENDING) return [];
+      if (existing) {
+        await tx.payment.update({
+          where: { id: existing.id },
+          data: {
+            status,
+            provider: command.decision.provider,
+            providerReference: command.decision.providerReference,
+          },
+        });
+      } else {
+        await tx.payment.create({
+          data: {
+            bookingId: booking.id,
+            status,
+            amountCop: booking.totalCop,
+            provider: command.decision.provider,
+            providerReference: command.decision.providerReference,
+            idempotencyKey: command.idempotencyKey,
+          },
+        });
+      }
+      if (booking.status === 'CONFIRMED') return [];
+      return this.expireOpenHold(tx, booking.hold?.id);
     });
   }
 
@@ -229,6 +270,108 @@ export class PrismaBookingRepository extends BookingRepository {
     });
     if (!booking?.hold) throw new BookingNotFoundError();
     return this.confirm({ ...command, ownerToken: booking.hold.ownerToken });
+  }
+
+  private async lockBooking(
+    tx: Prisma.TransactionClient,
+    bookingId: string,
+    ownerToken: string,
+  ): Promise<BookingRecord> {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id
+      FROM bookings
+      WHERE id = CAST(${bookingId} AS uuid)
+      FOR UPDATE
+    `;
+    if (locked.length === 0) throw new HoldNotFoundError();
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+      include: bookingInclude,
+    });
+    if (!booking || booking.hold?.ownerToken !== ownerToken) throw new HoldNotFoundError();
+    return booking;
+  }
+
+  private alreadySettled(booking: BookingRecord, idempotencyKey: string): boolean {
+    return (
+      booking.status === 'CONFIRMED' ||
+      booking.payments.some(
+        (payment) =>
+          payment.idempotencyKey === idempotencyKey && payment.status !== PaymentStatus.PENDING,
+      )
+    );
+  }
+
+  private async saveDecision(
+    tx: Prisma.TransactionClient,
+    booking: BookingRecord,
+    command: ConfirmBookingCommand,
+  ): Promise<void> {
+    const status =
+      command.decision.status === 'APPROVED'
+        ? PaymentStatus.APPROVED
+        : command.decision.status === 'FAILED'
+          ? PaymentStatus.FAILED
+          : PaymentStatus.DECLINED;
+    const existing = booking.payments.find(
+      (payment) => payment.idempotencyKey === command.idempotencyKey,
+    );
+    if (existing && existing.status !== PaymentStatus.PENDING) return;
+    if (existing) {
+      await tx.payment.update({
+        where: { id: existing.id },
+        data: {
+          status,
+          provider: command.decision.provider,
+          providerReference: command.decision.providerReference,
+        },
+      });
+      return;
+    }
+    await tx.payment.create({
+      data: {
+        bookingId: booking.id,
+        status,
+        amountCop: booking.totalCop,
+        provider: command.decision.provider,
+        providerReference: command.decision.providerReference,
+        idempotencyKey: command.idempotencyKey,
+      },
+    });
+  }
+
+  private async expireOpenHold(
+    tx: Prisma.TransactionClient,
+    holdId: string | undefined,
+  ): Promise<Array<{ flightId: string; seatNumber: string; version: number }>> {
+    if (!holdId) return [];
+    const confirmed = await tx.booking.findFirst({
+      where: { holdId, status: 'CONFIRMED' },
+      select: { id: true },
+    });
+    if (confirmed) return [];
+    const seats = await tx.flightSeat.findMany({
+      where: { holdId, status: SeatStatus.HELD },
+      select: { flightId: true, seatNumber: true, version: true },
+    });
+    await tx.flightSeat.updateMany({
+      where: { holdId, status: SeatStatus.HELD },
+      data: {
+        status: SeatStatus.AVAILABLE,
+        holdId: null,
+        heldUntil: null,
+        version: { increment: 1 },
+      },
+    });
+    await tx.booking.updateMany({
+      where: { holdId, status: { in: ['DRAFT', 'PENDING_PAYMENT'] } },
+      data: { status: 'EXPIRED' },
+    });
+    return seats.map((seat) => ({
+      flightId: seat.flightId,
+      seatNumber: seat.seatNumber,
+      version: seat.version + 1,
+    }));
   }
 
   private async insert(
@@ -269,7 +412,8 @@ export class PrismaBookingRepository extends BookingRepository {
       flights.length !== flightIds.length ||
       flights.some(
         (flight) =>
-          flight.status !== FlightStatus.SCHEDULED && flight.status !== FlightStatus.DELAYED,
+          flight.departureAt.getTime() <= Date.now() ||
+          (flight.status !== FlightStatus.SCHEDULED && flight.status !== FlightStatus.DELAYED),
       )
     ) {
       throw new CheckoutConflictError();

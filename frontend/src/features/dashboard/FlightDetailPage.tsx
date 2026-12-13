@@ -79,7 +79,10 @@ export function FlightDetailPage() {
       if (!payload || typeof payload !== 'object' || !('flightId' in payload)) return;
       if (payload.flightId === flightId) pull();
     };
-    const join = () => socket.emit('flight.join', { flightId });
+    const join = () => {
+      socket.emit('flight.join', { flightId });
+      pull();
+    };
     const unsubscribeActivity = subscribeActivity((entry) => {
       if (entry.flightId !== flightId) return;
       setDetail((current) =>

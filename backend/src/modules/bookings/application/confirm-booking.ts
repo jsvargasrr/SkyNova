@@ -2,7 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { RealtimeEventType, type BookingView, type DomainEvent } from '@skynova/shared';
 import { DomainEventPublisher } from '../../inventory/application/domain-event-publisher';
-import { publishDashboardUpdated, publishSeatEvent } from '../../inventory/application/seat-events';
+import {
+  publishDashboardUpdated,
+  publishReleased,
+  publishSeatEvent,
+} from '../../inventory/application/seat-events';
 import { PaymentUnavailableError } from '../../payments/application/payment-errors';
 import {
   PaymentGateway,
@@ -37,7 +41,6 @@ export class ConfirmBooking {
     if (current.status === 'CONFIRMED' || current.paymentKeys.includes(input.idempotencyKey)) {
       return withQr(current.view);
     }
-    if (new Date(current.expiresAt).getTime() <= Date.now()) throw new HoldExpiredError();
 
     const settings = readPaymentSettings();
     if (
@@ -52,12 +55,27 @@ export class ConfirmBooking {
       throw new InvalidCheckoutError('Payment outcome');
     }
 
+    let claim;
+    try {
+      claim = await this.bookings.beginConfirmation({
+        bookingId: input.bookingId,
+        ownerToken: input.ownerToken,
+        idempotencyKey: input.idempotencyKey,
+      });
+    } catch (error) {
+      if (error instanceof HoldExpiredError) {
+        publishReleased(this.events, RealtimeEventType.SeatExpired, error.released);
+      }
+      throw error;
+    }
+    if (claim.kind === 'replay') return withQr(claim.view);
+
     const decision = await this.payments.charge({
       bookingId: input.bookingId,
-      amountCop: current.totalCop,
+      amountCop: claim.totalCop,
       idempotencyKey: input.idempotencyKey,
       outcome: input.outcome ?? 'DECLINED',
-      customerEmail: current.contactEmail,
+      customerEmail: claim.contactEmail,
       card: input.card,
     });
     try {
@@ -70,13 +88,17 @@ export class ConfirmBooking {
       this.publish(saved);
       return withQr(saved.view);
     } catch (error) {
-      if (error instanceof HoldExpiredError && decision.status === 'APPROVED') {
-        await this.bookings.recordLatePayment({
-          bookingId: input.bookingId,
-          ownerToken: input.ownerToken,
-          idempotencyKey: input.idempotencyKey,
-          decision,
-        });
+      if (error instanceof HoldExpiredError) {
+        publishReleased(this.events, RealtimeEventType.SeatExpired, error.released);
+        if (decision.status === 'APPROVED') {
+          const released = await this.bookings.recordLatePayment({
+            bookingId: input.bookingId,
+            ownerToken: input.ownerToken,
+            idempotencyKey: input.idempotencyKey,
+            decision,
+          });
+          publishReleased(this.events, RealtimeEventType.SeatExpired, released);
+        }
       }
       throw error;
     }
@@ -96,12 +118,15 @@ export class ConfirmBooking {
       });
       this.publish(saved);
     } catch (error) {
-      if (error instanceof HoldExpiredError && input.decision.status === 'APPROVED') {
-        await this.bookings.recordProviderLatePayment(
-          input.bookingId,
-          input.idempotencyKey,
-          input.decision,
-        );
+      if (error instanceof HoldExpiredError) {
+        publishReleased(this.events, RealtimeEventType.SeatExpired, error.released);
+        if (input.decision.status === 'APPROVED') {
+          await this.bookings.recordProviderLatePayment(
+            input.bookingId,
+            input.idempotencyKey,
+            input.decision,
+          );
+        }
       }
     }
   }

@@ -18,6 +18,14 @@ export function formatFieldDate(iso: string, locale: string): string {
   }).format(utcDate(iso));
 }
 
+export function formatBannerDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(utcDate(iso));
+}
+
 export function weekdayLabels(locale: string): string[] {
   const monday = new Date(Date.UTC(2026, 0, 5));
   return Array.from({ length: 7 }, (_, index) => {

@@ -1,9 +1,8 @@
 import { defaultSettings, type PlaceRecord } from '@skynova/shared';
-import { ArrowLeftRight, Search } from 'lucide-react';
+import { ArrowLeftRight, MapPin, Search } from 'lucide-react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { Button } from '@/components/ui/Button';
 import { addCalendarDays } from '@/features/home/calendar';
 import { DateField } from '@/features/home/DateField';
 import { PassengerField } from '@/features/home/PassengerField';
@@ -16,7 +15,6 @@ function todayInBogota(): string {
 
 export function SearchWidget({
   draft,
-  variant = 'home',
 }: {
   draft?: {
     origin?: string;
@@ -101,163 +99,107 @@ export function SearchWidget({
     if (returnDate < next) setReturnDate(next);
   }
 
-  const bar = variant === 'bar';
-
   return (
-    <form className="rounded-3xl bg-white p-4 text-ink shadow-lg sm:p-5" onSubmit={submit}>
-      {bar ? (
-        <div
-          className="mb-3 flex flex-wrap gap-4 text-sm"
-          role="radiogroup"
-          aria-label={t('widget.tripType')}
-        >
-          <label
-            className={`flex items-center gap-2 ${trip === 'roundTrip' ? 'font-semibold text-primary' : 'text-muted'}`}
-          >
-            <input
-              type="radio"
-              name="trip"
-              checked={trip === 'roundTrip'}
-              className="accent-primary"
-              onChange={() => setTrip('roundTrip')}
-            />
-            {t('widget.roundTripShort')}
-          </label>
-          <label
-            className={`flex items-center gap-2 ${trip === 'oneWay' ? 'font-semibold text-primary' : 'text-muted'}`}
-          >
-            <input
-              type="radio"
-              name="trip"
-              checked={trip === 'oneWay'}
-              className="accent-primary"
-              onChange={() => setTrip('oneWay')}
-            />
-            {t('widget.oneWay')}
-          </label>
-          <label className="flex items-center gap-2 text-muted">
-            <input type="radio" disabled name="trip" />
-            {t('widget.multiShort')}
-          </label>
-        </div>
-      ) : (
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('widget.tripType')}>
-          <button
-            type="button"
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              trip === 'oneWay' ? 'bg-primary text-white' : 'bg-canvas text-muted'
-            }`}
-            onClick={() => setTrip('oneWay')}
-          >
-            {t('widget.oneWay')}
-          </button>
-          <button
-            type="button"
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              trip === 'roundTrip' ? 'bg-primary text-white' : 'bg-canvas text-muted'
-            }`}
-            onClick={() => setTrip('roundTrip')}
-          >
-            {t('widget.roundTrip')}
-          </button>
-          <span className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-muted">
-            {t('widget.multi')}
-          </span>
-        </div>
-      )}
-
-      <div
-        className={
-          bar
-            ? 'grid gap-2 lg:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1.15fr)_9.5rem_8.5rem_12rem_auto] lg:items-end'
-            : 'grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_11rem_11rem_13rem_auto] lg:items-end'
-        }
-      >
-        <PlaceField
-          compact={bar}
-          label={t('widget.origin')}
-          placeholder={t('widget.placeholder')}
-          text={originText}
-          places={places}
-          catalogFailed={catalogFailed}
-          onTextChange={(value) => {
-            setOriginText(value);
-            setOriginCode('');
-            setError('');
-          }}
-          onSelect={(place) => {
-            setOriginText(`${place.name} (${place.code})`);
-            setOriginCode(place.code);
-            setError('');
-          }}
-        />
-
-        <button
-          type="button"
-          onClick={swapAirports}
-          className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-line text-primary hover:border-primary lg:mb-1"
-          aria-label={t('widget.swap')}
-        >
-          <ArrowLeftRight size={16} />
-        </button>
-
-        <PlaceField
-          compact={bar}
-          label={t('widget.destination')}
-          placeholder={t('widget.placeholder')}
-          text={destinationText}
-          places={places}
-          catalogFailed={catalogFailed}
-          onTextChange={(value) => {
-            setDestinationText(value);
-            setDestinationCode('');
-            setError('');
-          }}
-          onSelect={(place) => {
-            setDestinationText(`${place.name} (${place.code})`);
-            setDestinationCode(place.code);
-            setError('');
-          }}
-        />
-
-        <DateField
-          compact={bar}
-          label={t('widget.departure')}
-          value={departureDate}
-          min={minDate}
-          max={maxDate}
-          onChange={changeDeparture}
-        />
-
-        {trip === 'roundTrip' ? (
-          <DateField
-            compact={bar}
-            label={t('widget.return')}
-            value={returnDate < departureDate ? departureDate : returnDate}
-            min={departureDate}
-            max={maxDate}
-            onChange={setReturnDate}
+    <form
+      className="rounded-[28px] bg-white px-4 py-4 text-ink shadow-[0_10px_28px_rgba(29,29,29,0.12)] sm:px-5"
+      onSubmit={submit}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-4 text-sm" role="radiogroup" aria-label={t('widget.tripType')}>
+          <TripChoice
+            label={t('widget.roundTripShort')}
+            checked={trip === 'roundTrip'}
+            onChange={() => setTrip('roundTrip')}
           />
-        ) : bar ? (
-          <label className="block text-left">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-              {t('widget.return')}
-            </span>
-            <input
-              type="text"
-              disabled
-              value={t('widget.oneWay')}
-              className="w-full rounded-2xl border border-line bg-canvas px-3 py-2 text-sm text-muted"
+          <TripChoice
+            label={t('widget.oneWay')}
+            checked={trip === 'oneWay'}
+            onChange={() => setTrip('oneWay')}
+          />
+          <TripChoice label={t('widget.multiShort')} disabled />
+        </div>
+        <p className="text-sm font-medium">{t('widget.cabin')}</p>
+      </div>
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 flex-1 flex-col rounded-[22px] border border-line lg:flex-row lg:items-stretch">
+          <PlaceField
+            inset="end"
+            prompt={t('widget.fromPrompt')}
+            hint={t('widget.origin')}
+            text={originText}
+            places={places}
+            catalogFailed={catalogFailed}
+            onTextChange={(value) => {
+              setOriginText(value);
+              setOriginCode('');
+              setError('');
+            }}
+            onSelect={(place) => {
+              setOriginText(`${place.name} (${place.code})`);
+              setOriginCode(place.code);
+              setError('');
+            }}
+          />
+          <div className="relative z-10 flex shrink-0 justify-center lg:w-0">
+            <button
+              type="button"
+              onClick={swapAirports}
+              className="-my-3 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted hover:border-primary hover:text-primary lg:absolute lg:top-1/2 lg:left-1/2 lg:my-0 lg:-translate-x-1/2 lg:-translate-y-1/2"
+              aria-label={t('widget.swap')}
+            >
+              <ArrowLeftRight size={15} />
+            </button>
+          </div>
+          <PlaceField
+            inset="start"
+            prompt={t('widget.toPrompt')}
+            hint={t('widget.destination')}
+            text={destinationText}
+            places={places}
+            catalogFailed={catalogFailed}
+            onTextChange={(value) => {
+              setDestinationText(value);
+              setDestinationCode('');
+              setError('');
+            }}
+            onSelect={(place) => {
+              setDestinationText(`${place.name} (${place.code})`);
+              setDestinationCode(place.code);
+              setError('');
+            }}
+          />
+          <div className="hidden w-px self-stretch bg-line lg:block" />
+          <div className="flex min-w-0 flex-1 flex-col sm:flex-row lg:min-w-56 lg:flex-[1.35]">
+            <DateField
+              banner
+              label={trip === 'roundTrip' ? t('widget.departure') : t('widget.datesPrompt')}
+              value={departureDate}
+              min={minDate}
+              max={maxDate}
+              onChange={changeDeparture}
             />
-          </label>
-        ) : null}
-
-        <PassengerField compact={bar} party={party} onChange={setParty} />
-
-        <Button type="submit" className="h-[46px] w-full lg:w-auto">
-          <Search size={16} aria-hidden="true" />
-          {bar ? t('widget.searchFlights') : t('widget.search')}
-        </Button>
+            {trip === 'roundTrip' ? (
+              <DateField
+                banner
+                label={t('widget.return')}
+                value={returnDate < departureDate ? departureDate : returnDate}
+                min={departureDate}
+                max={maxDate}
+                onChange={setReturnDate}
+              />
+            ) : null}
+          </div>
+          <div className="hidden w-px self-stretch bg-line lg:block" />
+          <PassengerField banner party={party} onChange={setParty} />
+        </div>
+        <button
+          type="submit"
+          className="bg-brand flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold text-white lg:h-16 lg:w-16 lg:flex-col lg:gap-0.5"
+        >
+          <Search size={18} aria-hidden="true" />
+          <span className="lg:text-[11px] lg:leading-none">{t('widget.search')}</span>
+        </button>
       </div>
 
       {error ? (
@@ -269,22 +211,52 @@ export function SearchWidget({
   );
 }
 
-function PlaceField({
+function TripChoice({
   label,
-  placeholder,
+  checked = false,
+  disabled = false,
+  onChange,
+}: {
+  label: string;
+  checked?: boolean;
+  disabled?: boolean;
+  onChange?: () => void;
+}) {
+  return (
+    <label
+      className={`flex items-center gap-2 ${
+        disabled ? 'text-muted' : checked ? 'font-semibold text-ink' : 'text-muted'
+      }`}
+    >
+      <input
+        type="radio"
+        name="trip"
+        checked={checked}
+        disabled={disabled}
+        className="accent-primary"
+        onChange={onChange}
+      />
+      {label}
+    </label>
+  );
+}
+
+function PlaceField({
+  prompt,
+  hint,
   text,
   places,
   catalogFailed,
-  compact = false,
+  inset,
   onTextChange,
   onSelect,
 }: {
-  label: string;
-  placeholder: string;
+  prompt: string;
+  hint: string;
+  inset?: 'start' | 'end';
   text: string;
   places: PlaceRecord[] | null;
   catalogFailed: boolean;
-  compact?: boolean;
   onTextChange: (value: string) => void;
   onSelect: (place: PlaceRecord) => void;
 }) {
@@ -303,52 +275,56 @@ function PlaceField({
   }
 
   return (
-    <label className="relative block text-left">
-      <span
-        className={`mb-1 block text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
-      >
-        {label}
-      </span>
-      <input
-        value={text}
-        role="combobox"
-        aria-expanded={showList}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={
-          showList && matches[activeIndex] ? `${listId}-${activeIndex}` : undefined
-        }
-        placeholder={placeholder}
-        autoComplete="off"
-        spellCheck={false}
-        className={`w-full rounded-2xl border border-line px-3 text-sm outline-none focus:border-primary ${compact ? 'py-2' : 'py-3'}`}
-        onChange={(event) => {
-          onTextChange(event.target.value);
-          setActive(0);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={(event) => {
-          if (!showList) return;
-          if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            setActive((current) => Math.min(current + 1, matches.length - 1));
-          } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
-            setActive((current) => Math.max(current - 1, 0));
-          } else if (event.key === 'Enter' && matches[activeIndex]) {
-            event.preventDefault();
-            choose(matches[activeIndex]);
-          } else if (event.key === 'Escape') {
-            setOpen(false);
+    <label
+      className={`relative flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left ${
+        inset === 'end' ? 'lg:pr-8' : inset === 'start' ? 'lg:pl-8' : 'lg:px-5'
+      }`}
+    >
+      <MapPin size={18} className="shrink-0 text-muted" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <input
+          value={text}
+          role="combobox"
+          aria-label={prompt}
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={
+            showList && matches[activeIndex] ? `${listId}-${activeIndex}` : undefined
           }
-        }}
-      />
+          placeholder={prompt}
+          autoComplete="off"
+          spellCheck={false}
+          className="w-full bg-transparent text-sm font-semibold outline-none placeholder:font-semibold placeholder:text-ink"
+          onChange={(event) => {
+            onTextChange(event.target.value);
+            setActive(0);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(event) => {
+            if (!showList) return;
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              setActive((current) => Math.min(current + 1, matches.length - 1));
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              setActive((current) => Math.max(current - 1, 0));
+            } else if (event.key === 'Enter' && matches[activeIndex]) {
+              event.preventDefault();
+              choose(matches[activeIndex]);
+            } else if (event.key === 'Escape') {
+              setOpen(false);
+            }
+          }}
+        />
+        <span className="block truncate text-xs text-muted">{hint}</span>
+      </span>
       {showList ? (
         <div
           id={listId}
-          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-2xl border border-line bg-white shadow-lg"
+          className="absolute left-3 right-3 top-full z-20 mt-1 max-h-72 overflow-auto rounded-2xl border border-line bg-white shadow-lg"
           onMouseDown={(event) => event.preventDefault()}
         >
           {catalogFailed ? (

@@ -1,5 +1,8 @@
 import { Clock3, ShieldCheck, Wallet } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DealCarousel } from '@/features/home/DealCarousel';
+import { loadDeals, type FlightDeals } from '@/features/home/deals';
 import { SearchWidget } from '@/features/home/SearchWidget';
 
 const benefits = [
@@ -10,21 +13,51 @@ const benefits = [
 
 export function HomePage() {
   const { t } = useTranslation();
+  const [deals, setDeals] = useState<FlightDeals | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadDeals()
+      .then((next) => {
+        if (active) setDeals(next);
+      })
+      .catch(() => {
+        if (active) setDeals({ offers: [], promos: [] });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <main>
       <section className="bg-brand">
-        <div className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:pt-10">
-          <p className="text-sm font-medium text-white">{t('home.eyebrow')}</p>
-          <h1 className="mt-1 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <div className="mx-auto max-w-7xl px-4 pb-10 pt-6">
+          <h1 className="max-w-3xl text-xl font-bold tracking-tight text-white sm:text-2xl">
             {t('home.title')}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-white sm:text-base">{t('home.subtitle')}</p>
-          <div className="mt-6">
+          <div className="mt-4">
             <SearchWidget />
           </div>
         </div>
       </section>
+
+      {deals ? (
+        <>
+          <DealCarousel
+            title={t('home.deals.offersTitle')}
+            subtitle={t('home.deals.offersSubtitle')}
+            deals={deals.offers}
+            variant="offer"
+          />
+          <DealCarousel
+            title={t('home.deals.promosTitle')}
+            subtitle={t('home.deals.promosSubtitle')}
+            deals={deals.promos}
+            variant="promo"
+          />
+        </>
+      ) : null}
 
       <section className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:grid-cols-3">
         {benefits.map((benefit) => {

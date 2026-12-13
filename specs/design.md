@@ -10,7 +10,7 @@
 | Background | `#F4F6F7` | Fondo de la tienda                                 |
 | Ink        | `#1D1D1D` | Texto sobre blanco                                 |
 
-La cabecera, la banda del buscador y el pie usan el degradado `#B70412` → `#E1111C` → `#FF3A44`. El texto sobre ese fondo es blanco. El botón Buscar repite el degradado, también con letra blanca.
+La cabecera y el pie son blancos, con el logo en rojo. La banda del buscador usa el degradado `#B70412` → `#E1111C` → `#FF3A44` y el texto sobre ese fondo es blanco. El botón Buscar repite el degradado, también con letra blanca.
 
 Tipografía: Poppins, la misma familia que la referencia de `viajes`.
 
@@ -18,8 +18,11 @@ Tipografía: Poppins, la misma familia que la referencia de `viajes`.
 
 La composición, no el código.
 
-- Banda superior y tarjeta blanca de búsqueda superpuesta.
-- Fila origen, botón de intercambio, destino, fecha y pasajeros.
+- Logo arriba, en una franja blanca, y debajo la navegación de productos.
+- Banda del buscador y tarjeta blanca de búsqueda.
+- En la tarjeta: radios de ida y regreso, solo ida y multidestino, con Económica a la derecha.
+- Una fila con origen, intercambio, destino, fechas, pasajeros y el botón circular Buscar.
+- Debajo del buscador, dos carruseles de tarifas leídas del inventario.
 - Navegación horizontal de productos, con un solo producto activo.
 - Tarjetas con borde suave, radio amplio y sombra corta. Eso se aplica cuando existan resultados.
 

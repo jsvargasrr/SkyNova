@@ -266,6 +266,33 @@ const oneWayRoutes: RoutePlan[] = [
     occupancyPercent: 20,
     flightNumberBase: 460,
   },
+  {
+    origin: 'MDE',
+    destination: 'ADZ',
+    durationMinutes: 95,
+    distanceKm: 720,
+    baseFareCop: 279000,
+    occupancyPercent: 40,
+    flightNumberBase: 470,
+  },
+  {
+    origin: 'MDE',
+    destination: 'PTY',
+    durationMinutes: 100,
+    distanceKm: 530,
+    baseFareCop: 399000,
+    occupancyPercent: 25,
+    flightNumberBase: 480,
+  },
+  {
+    origin: 'MDE',
+    destination: 'BAQ',
+    durationMinutes: 55,
+    distanceKm: 330,
+    baseFareCop: 189000,
+    occupancyPercent: 30,
+    flightNumberBase: 490,
+  },
 ];
 
 export const routePlans: RoutePlan[] = oneWayRoutes.flatMap((route) => [

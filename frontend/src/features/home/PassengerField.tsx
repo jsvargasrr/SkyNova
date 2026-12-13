@@ -7,10 +7,12 @@ import { changeParty, type Party } from '@/features/home/party';
 export function PassengerField({
   party,
   compact = false,
+  banner = false,
   onChange,
 }: {
   party: Party;
   compact?: boolean;
+  banner?: boolean;
   onChange: (party: Party) => void;
 }) {
   const { t } = useTranslation();
@@ -37,24 +39,38 @@ export function PassengerField({
   const summary = partySummary(party, t);
 
   return (
-    <div ref={rootRef} className="relative text-left">
-      <span
-        className={`mb-1 flex items-center gap-1 text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
-      >
-        <Users size={12} aria-hidden="true" />
-        {t('widget.passengers')}
-      </span>
+    <div ref={rootRef} className={`relative text-left ${banner ? 'min-w-0 flex-1' : ''}`}>
+      {banner ? null : (
+        <span
+          className={`mb-1 flex items-center gap-1 text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
+        >
+          <Users size={12} aria-hidden="true" />
+          {t('widget.passengers')}
+        </span>
+      )}
       <button
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={dialogId}
-        className={`flex w-full items-center rounded-2xl border bg-white px-3 text-left text-sm outline-none ${
-          open ? 'border-primary' : 'border-line'
-        } ${compact ? 'py-2' : 'py-3'}`}
+        className={
+          banner
+            ? 'flex w-full items-center gap-3 px-4 py-3 text-left outline-none'
+            : `flex w-full items-center rounded-2xl border bg-white px-3 text-left text-sm outline-none ${
+                open ? 'border-primary' : 'border-line'
+              } ${compact ? 'py-2' : 'py-3'}`
+        }
         onClick={() => setOpen((current) => !current)}
       >
-        <span className="truncate">{summary}</span>
+        {banner ? <Users size={18} className="shrink-0 text-muted" aria-hidden="true" /> : null}
+        {banner ? (
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{summary}</span>
+            <span className="block truncate text-xs text-muted">{t('widget.passengersCabin')}</span>
+          </span>
+        ) : (
+          <span className="truncate">{summary}</span>
+        )}
       </button>
       {open ? (
         <div

@@ -42,6 +42,19 @@
         "title": "Fares in pesos",
         "description": "Prices are shown and charged in COP."
       }
+    },
+    "deals": {
+      "offersTitle": "Flight deals",
+      "offersSubtitle": "The lowest fares in inventory, departing from Medellín.",
+      "promosTitle": "Promo flights ready to book",
+      "promosSubtitle": "The next flight with free seats, departing from Bogotá.",
+      "departing": "Departing from {{city}}",
+      "from": "From",
+      "flights": "Flights",
+      "oneWay": "One way",
+      "direct": "Direct",
+      "prev": "Previous",
+      "next": "Next"
     }
   },
   "widget": {
@@ -51,6 +64,11 @@
     "multi": "Multi-city · coming soon",
     "origin": "Origin",
     "destination": "Destination",
+    "fromPrompt": "Where are you flying from",
+    "toPrompt": "Where are you flying to",
+    "datesPrompt": "Select dates",
+    "cabin": "Economy",
+    "passengersCabin": "Passengers · Economy",
     "placeholder": "City or airport",
     "swap": "Swap origin and destination",
     "departure": "Departure",

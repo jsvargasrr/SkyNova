@@ -64,6 +64,11 @@ export const openApiDocument: OpenAPIObject = {
         '503': errorResponse,
       }),
     },
+    '/api/v1/flights/deals': {
+      get: operation('Flights', 'Tarifas baratas listas para buscar', {
+        '200': json('La oferta más barata por destino, saliendo desde Medellín y desde Bogotá.'),
+      }),
+    },
     '/api/v1/flights': {
       get: operation(
         'Flights',

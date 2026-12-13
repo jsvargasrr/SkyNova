@@ -11,7 +11,9 @@ export class InvalidCheckoutError extends Error {
 }
 
 export class HoldExpiredError extends Error {
-  constructor() {
+  constructor(
+    readonly released: Array<{ flightId: string; seatNumber: string; version: number }> = [],
+  ) {
     super('Hold expired');
   }
 }

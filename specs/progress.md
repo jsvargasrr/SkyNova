@@ -463,6 +463,30 @@ Medido en el puerto 8080: la búsqueda BOG–MDE mostró NV2100 programado con 3
 
 Este corte no cambió el código y no volvió a correr las pruebas.
 
+## Corte 43 — cabecera blanca
+
+Fecha: 2026-12-12.
+
+El logo pasó a una franja blanca, arriba de la navegación de productos. El rojo quedó en la banda del buscador y en el botón Buscar. El pie también pasó a blanco, con el logo en rojo. El idioma activo queda en rojo con letra blanca.
+
+En el navegador, la home y la búsqueda BOG–MDE del 12 de diciembre mostraron la cabecera blanca y la banda roja debajo. El cambio a inglés actualizó los textos. En el ancho del teléfono, el menú abrió Mis reservas, el asistente y el dashboard. NV2100 siguió programado y NV2101 retrasado.
+
+## Corte 44 — tarjeta del buscador
+
+Fecha: 2026-12-12.
+
+La tarjeta blanca del buscador quedó dentro de la banda roja, en la home y en `/buscar`. Arriba van los radios de ida y regreso, solo ida y multidestino, con Económica a la derecha. La fila de campos lleva origen, intercambio, destino, fechas, pasajeros y el botón circular Buscar. Económica es una etiqueta fija.
+
+En el navegador, el autocompletado de BOG y MDE abrió el calendario y el selector de pasajeros. La búsqueda del 12 de diciembre mostró NV2100 programado con 39 asientos y NV2101 retrasado con 54. Ida y regreso muestra salida y regreso. El cambio a inglés actualizó la tarjeta y se volvió a español. En el ancho del teléfono los campos se apilan y Buscar ocupa el ancho de la tarjeta.
+
+`corepack pnpm --filter @skynova/frontend lint` y `typecheck` terminaron bien.
+
+## Corte 45 — carruseles de tarifas
+
+Fecha: 2026-12-12.
+
+La home muestra dos carruseles. El primero lista la tarifa adulta más baja que sale desde Medellín. El segundo lista el próximo vuelo con asientos libres que sale desde Bogotá. El precio sale de `flight_fares`. Cada tarjeta abre la búsqueda de ese origen, destino y fecha. Se agregaron las rutas Medellín–San Andrés, Medellín–Panamá y Medellín–Barranquilla.
+
 ## Siguiente
 
 Escribir las preguntas de sustentación. La estimación de horas de `docs/ia.md` sigue a cargo del desarrollador.

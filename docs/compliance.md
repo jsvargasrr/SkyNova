@@ -37,7 +37,7 @@ Fecha de esta lectura: 2026-12-12. Las mediciones citadas salen de `specs/accept
 | Otros productos en la navegación | Lista | Hoteles, paquetes, carros, actividades, traslados, asistencias y cruceros abren `/proximamente/:product`. |
 | Solo ida, ida y vuelta, multidestino próximamente | Lista | El widget ofrece solo ida e ida y vuelta. Multidestino está visible y deshabilitado. |
 | Cabina | Decisión | El inventario es solo económica. La tienda no muestra un selector vacío. |
-| Secciones comerciales de la home | Parcial | La home tiene el buscador y tres beneficios. No hay carrusel de destinos, ofertas leídas del inventario ni búsquedas recientes. |
+| Secciones comerciales de la home | Parcial | La home muestra dos carruseles con la tarifa más baja del inventario. No hay búsquedas recientes. |
 | Tarjeta de vuelo | Lista | La tarjeta muestra aerolínea, número, horas, duración, ruta, escalas, equipaje, asientos, precio y estado. |
 | Checkout por pasos | Parcial | El flujo cubre vuelo, asientos, pasajeros, contacto, resumen, pago y confirmación. No hay un paso aparte de tarifa. |
 | Consulta posterior de la reserva | Lista | `/reservas` exige código y correo de una reserva `CONFIRMED`. Otro correo responde 404. |

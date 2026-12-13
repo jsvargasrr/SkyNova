@@ -42,6 +42,19 @@
         "title": "Tarifas em pesos",
         "description": "Os preços são exibidos e cobrados em COP."
       }
+    },
+    "deals": {
+      "offersTitle": "Voos em oferta",
+      "offersSubtitle": "As tarifas mais baixas do inventário, saindo de Medellín.",
+      "promosTitle": "Voos em promoção prontos para reservar",
+      "promosSubtitle": "O próximo voo com assentos livres, saindo de Bogotá.",
+      "departing": "Saindo de {{city}}",
+      "from": "A partir de",
+      "flights": "Voos",
+      "oneWay": "Somente ida",
+      "direct": "Direto",
+      "prev": "Anterior",
+      "next": "Próximo"
     }
   },
   "widget": {
@@ -51,6 +64,11 @@
     "multi": "Multidestino · em breve",
     "origin": "Origem",
     "destination": "Destino",
+    "fromPrompt": "De onde você viaja",
+    "toPrompt": "Para onde você viaja",
+    "datesPrompt": "Selecione as datas",
+    "cabin": "Econômica",
+    "passengersCabin": "Passageiros · Econômica",
     "placeholder": "Cidade ou aeroporto",
     "swap": "Trocar origem e destino",
     "departure": "Saída",

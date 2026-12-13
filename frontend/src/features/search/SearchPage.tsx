@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { readParty } from '@/features/home/party';
-import { joinCatalog, subscribeFlightStatus } from '@/features/holds/flight-socket';
+import { flightSocket, joinCatalog, subscribeFlightStatus } from '@/features/holds/flight-socket';
 import { SearchWidget } from '@/features/home/SearchWidget';
 import { FlightBoard } from '@/features/search/FlightBoard';
 import { searchFlights } from '@/features/search/search-flights';
@@ -68,6 +68,26 @@ export function SearchPage() {
   useEffect(() => {
     if (!valid || adults === undefined || children === undefined || infants === undefined) return;
     const leave = joinCatalog();
+    const socket = flightSocket();
+    const refresh = () => {
+      const partyQuery = { adults, children, infants };
+      const outbound = searchFlights({ origin, destination, date, party: partyQuery });
+      const inbound = returnDate
+        ? searchFlights({
+            origin: destination,
+            destination: origin,
+            date: returnDate,
+            party: partyQuery,
+          })
+        : Promise.resolve(null);
+      void Promise.all([outbound, inbound]).then(([result, returnResult]) => {
+        setLoaded((current) => {
+          if (!current || current.key !== requestKey) return current;
+          return { key: requestKey, status: 'ready', result, returnResult };
+        });
+      });
+    };
+    socket.on('connect', refresh);
     const unsubscribe = subscribeFlightStatus((flightId) => {
       const partyQuery = { adults, children, infants };
       const outbound = searchFlights({ origin, destination, date, party: partyQuery });
@@ -92,6 +112,7 @@ export function SearchPage() {
     });
     return () => {
       unsubscribe();
+      socket.off('connect', refresh);
       leave();
     };
   }, [adults, children, date, destination, infants, origin, requestKey, returnDate, valid]);
@@ -100,7 +121,7 @@ export function SearchPage() {
     <main>
       <section className="bg-brand">
         <div className="mx-auto max-w-7xl px-4 pb-6 pt-4">
-          <p className="mb-3 text-base font-semibold text-white">{t('results.explore')}</p>
+          <p className="mb-3 text-xl font-bold text-white">{t('results.explore')}</p>
           <SearchWidget
             variant="bar"
             key={requestKey}

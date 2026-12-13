@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   addCalendarDays,
   buildMonth,
+  formatBannerDate,
   formatFieldDate,
   monthCanShift,
   monthOf,
@@ -18,6 +19,7 @@ export function DateField({
   min,
   max,
   compact = false,
+  banner = false,
   onChange,
 }: {
   label: string;
@@ -25,6 +27,7 @@ export function DateField({
   min: string;
   max: string;
   compact?: boolean;
+  banner?: boolean;
   onChange: (value: string) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -70,27 +73,45 @@ export function DateField({
   }
 
   return (
-    <div ref={rootRef} className="relative text-left">
-      <span
-        className={`mb-1 block text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
-      >
-        {label}
-      </span>
+    <div ref={rootRef} className={`relative text-left ${banner ? 'min-w-0 flex-1' : ''}`}>
+      {banner ? null : (
+        <span
+          className={`mb-1 block text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
+        >
+          {label}
+        </span>
+      )}
       <button
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={dialogId}
-        className={`flex w-full items-center justify-between gap-2 rounded-2xl border bg-white px-3 text-left text-sm outline-none ${
-          open ? 'border-primary' : 'border-line'
-        } ${compact ? 'py-2' : 'py-3'}`}
+        className={
+          banner
+            ? 'flex w-full items-center gap-3 px-4 py-3 text-left outline-none'
+            : `flex w-full items-center justify-between gap-2 rounded-2xl border bg-white px-3 text-left text-sm outline-none ${
+                open ? 'border-primary' : 'border-line'
+              } ${compact ? 'py-2' : 'py-3'}`
+        }
         onClick={() => {
           reveal(value);
           setOpen((current) => !current);
         }}
       >
-        <span>{formatFieldDate(value, i18n.language)}</span>
-        <Calendar size={16} className="shrink-0 text-primary" aria-hidden="true" />
+        {banner ? <Calendar size={18} className="shrink-0 text-muted" aria-hidden="true" /> : null}
+        {banner ? (
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{label}</span>
+            <span className="block truncate text-xs text-muted">
+              {formatBannerDate(value, i18n.language)}
+            </span>
+          </span>
+        ) : (
+          <span>{formatFieldDate(value, i18n.language)}</span>
+        )}
+        {banner ? null : (
+          <Calendar size={16} className="shrink-0 text-primary" aria-hidden="true" />
+        )}
       </button>
       {open ? (
         <div
