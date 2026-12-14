@@ -59,21 +59,23 @@ export function HomePage() {
         </>
       ) : null}
 
-      <section className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:grid-cols-3">
-        {benefits.map((benefit) => {
-          const Icon = benefit.icon;
-          return (
-            <article key={benefit.id} className="rounded-3xl border border-line bg-white p-5">
-              <Icon className="text-primary" size={22} aria-hidden="true" />
-              <h2 className="mt-3 text-base font-semibold">
-                {t(`home.benefits.${benefit.id}.title`)}
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                {t(`home.benefits.${benefit.id}.description`)}
-              </p>
-            </article>
-          );
-        })}
+      <section className="bg-white">
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:grid-cols-3">
+          {benefits.map((benefit) => {
+            const Icon = benefit.icon;
+            return (
+              <article key={benefit.id} className="rounded-3xl border border-line bg-white p-5">
+                <Icon className="text-primary" size={22} aria-hidden="true" />
+                <h2 className="mt-3 text-base font-semibold">
+                  {t(`home.benefits.${benefit.id}.title`)}
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  {t(`home.benefits.${benefit.id}.description`)}
+                </p>
+              </article>
+            );
+          })}
+        </div>
       </section>
     </main>
   );

@@ -73,7 +73,7 @@ export function DateField({
   }
 
   return (
-    <div ref={rootRef} className={`relative text-left ${banner ? 'min-w-0 flex-1' : ''}`}>
+    <div ref={rootRef} className={`relative text-left ${banner ? 'min-w-32 flex-1 lg:w-auto lg:flex-none' : ''}`}>
       {banner ? null : (
         <span
           className={`mb-1 block text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
@@ -88,7 +88,9 @@ export function DateField({
         aria-controls={dialogId}
         className={
           banner
-            ? 'flex w-full items-center gap-3 px-4 py-3 text-left outline-none'
+            ? `flex w-full items-center gap-3 rounded-2xl border bg-white px-4 py-2.5 text-left outline-none ${
+                open ? 'border-primary' : 'border-line'
+              }`
             : `flex w-full items-center justify-between gap-2 rounded-2xl border bg-white px-3 text-left text-sm outline-none ${
                 open ? 'border-primary' : 'border-line'
               } ${compact ? 'py-2' : 'py-3'}`

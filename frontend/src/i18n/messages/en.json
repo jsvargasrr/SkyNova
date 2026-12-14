@@ -64,8 +64,6 @@
     "multi": "Multi-city · coming soon",
     "origin": "Origin",
     "destination": "Destination",
-    "fromPrompt": "Where are you flying from",
-    "toPrompt": "Where are you flying to",
     "datesPrompt": "Select dates",
     "cabin": "Economy",
     "passengersCabin": "Passengers · Economy",
@@ -374,6 +372,18 @@
     }
   },
   "footer": {
-    "prices": "Prices in Colombian pesos"
+    "prices": "Prices in Colombian pesos",
+    "company": "SkyNova",
+    "products": "Products",
+    "help": "Help",
+    "contact": "Contact",
+    "search": "Search flights",
+    "operations": "Today's operations",
+    "contactLead": "Real-time booking prototype.",
+    "contactDetail": "Prices are in Colombian pesos and payment is simulated.",
+    "hoursTitle": "Hours",
+    "hours": "Monday to Friday, 8:00 a.m. to 6:00 p.m. Bogotá time.",
+    "follow": "Follow us",
+    "note": "SkyNova shows live availability. A seat is held for eight minutes, and this demo charge does not move real money."
   }
 }

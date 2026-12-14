@@ -104,29 +104,24 @@ export function SearchWidget({
       className="rounded-[28px] bg-white px-4 py-4 text-ink shadow-[0_10px_28px_rgba(29,29,29,0.12)] sm:px-5"
       onSubmit={submit}
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-4 text-sm" role="radiogroup" aria-label={t('widget.tripType')}>
-          <TripChoice
-            label={t('widget.roundTripShort')}
-            checked={trip === 'roundTrip'}
-            onChange={() => setTrip('roundTrip')}
-          />
-          <TripChoice
-            label={t('widget.oneWay')}
-            checked={trip === 'oneWay'}
-            onChange={() => setTrip('oneWay')}
-          />
-          <TripChoice label={t('widget.multiShort')} disabled />
-        </div>
-        <p className="text-sm font-medium">{t('widget.cabin')}</p>
+      <div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t('widget.tripType')}>
+        <TripChoice
+          label={t('widget.roundTripShort')}
+          checked={trip === 'roundTrip'}
+          onChange={() => setTrip('roundTrip')}
+        />
+        <TripChoice
+          label={t('widget.oneWay')}
+          checked={trip === 'oneWay'}
+          onChange={() => setTrip('oneWay')}
+        />
+        <TripChoice label={t('widget.multiShort')} disabled />
       </div>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="flex min-w-0 flex-1 flex-col rounded-[22px] border border-line lg:flex-row lg:items-stretch">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <PlaceField
-            inset="end"
-            prompt={t('widget.fromPrompt')}
-            hint={t('widget.origin')}
+            prompt={t('widget.origin')}
             text={originText}
             places={places}
             catalogFailed={catalogFailed}
@@ -141,20 +136,16 @@ export function SearchWidget({
               setError('');
             }}
           />
-          <div className="relative z-10 flex shrink-0 justify-center lg:w-0">
-            <button
-              type="button"
-              onClick={swapAirports}
-              className="-my-3 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-muted hover:border-primary hover:text-primary lg:absolute lg:top-1/2 lg:left-1/2 lg:my-0 lg:-translate-x-1/2 lg:-translate-y-1/2"
-              aria-label={t('widget.swap')}
-            >
-              <ArrowLeftRight size={15} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={swapAirports}
+            className="mx-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-muted hover:border-primary hover:text-primary"
+            aria-label={t('widget.swap')}
+          >
+            <ArrowLeftRight size={15} />
+          </button>
           <PlaceField
-            inset="start"
-            prompt={t('widget.toPrompt')}
-            hint={t('widget.destination')}
+            prompt={t('widget.destination')}
             text={destinationText}
             places={places}
             catalogFailed={catalogFailed}
@@ -169,36 +160,34 @@ export function SearchWidget({
               setError('');
             }}
           />
-          <div className="hidden w-px self-stretch bg-line lg:block" />
-          <div className="flex min-w-0 flex-1 flex-col sm:flex-row lg:min-w-56 lg:flex-[1.35]">
+        </div>
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row lg:shrink-0">
+          <DateField
+            banner
+            label={trip === 'roundTrip' ? t('widget.departure') : t('widget.datesPrompt')}
+            value={departureDate}
+            min={minDate}
+            max={maxDate}
+            onChange={changeDeparture}
+          />
+          {trip === 'roundTrip' ? (
             <DateField
               banner
-              label={trip === 'roundTrip' ? t('widget.departure') : t('widget.datesPrompt')}
-              value={departureDate}
-              min={minDate}
+              label={t('widget.return')}
+              value={returnDate < departureDate ? departureDate : returnDate}
+              min={departureDate}
               max={maxDate}
-              onChange={changeDeparture}
+              onChange={setReturnDate}
             />
-            {trip === 'roundTrip' ? (
-              <DateField
-                banner
-                label={t('widget.return')}
-                value={returnDate < departureDate ? departureDate : returnDate}
-                min={departureDate}
-                max={maxDate}
-                onChange={setReturnDate}
-              />
-            ) : null}
-          </div>
-          <div className="hidden w-px self-stretch bg-line lg:block" />
-          <PassengerField banner party={party} onChange={setParty} />
+          ) : null}
         </div>
+        <PassengerField banner party={party} onChange={setParty} />
         <button
           type="submit"
-          className="bg-brand flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold text-white lg:h-16 lg:w-16 lg:flex-col lg:gap-0.5"
+          className="bg-brand flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(183,4,18,0.28)] lg:h-[58px] lg:w-auto lg:px-5"
         >
           <Search size={18} aria-hidden="true" />
-          <span className="lg:text-[11px] lg:leading-none">{t('widget.search')}</span>
+          <span>{t('widget.search')}</span>
         </button>
       </div>
 
@@ -223,37 +212,34 @@ function TripChoice({
   onChange?: () => void;
 }) {
   return (
-    <label
-      className={`flex items-center gap-2 ${
-        disabled ? 'text-muted' : checked ? 'font-semibold text-ink' : 'text-muted'
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={onChange}
+      className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${
+        disabled
+          ? 'cursor-not-allowed border border-line text-muted'
+          : checked
+            ? 'bg-ink text-white'
+            : 'border border-line bg-white text-ink hover:border-ink'
       }`}
     >
-      <input
-        type="radio"
-        name="trip"
-        checked={checked}
-        disabled={disabled}
-        className="accent-primary"
-        onChange={onChange}
-      />
       {label}
-    </label>
+    </button>
   );
 }
 
 function PlaceField({
   prompt,
-  hint,
   text,
   places,
   catalogFailed,
-  inset,
   onTextChange,
   onSelect,
 }: {
   prompt: string;
-  hint: string;
-  inset?: 'start' | 'end';
   text: string;
   places: PlaceRecord[] | null;
   catalogFailed: boolean;
@@ -276,9 +262,7 @@ function PlaceField({
 
   return (
     <label
-      className={`relative flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left ${
-        inset === 'end' ? 'lg:pr-8' : inset === 'start' ? 'lg:pl-8' : 'lg:px-5'
-      }`}
+      className="relative flex min-h-[58px] min-w-0 flex-1 items-center gap-3 rounded-2xl border border-line bg-white px-4 py-2.5 text-left focus-within:border-primary"
     >
       <MapPin size={18} className="shrink-0 text-muted" aria-hidden="true" />
       <span className="min-w-0 flex-1">
@@ -319,7 +303,6 @@ function PlaceField({
             }
           }}
         />
-        <span className="block truncate text-xs text-muted">{hint}</span>
       </span>
       {showList ? (
         <div

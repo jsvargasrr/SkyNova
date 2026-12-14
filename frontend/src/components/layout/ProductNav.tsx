@@ -1,31 +1,38 @@
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
-import { products } from '@/components/layout/products';
+import { Link, useLocation } from 'react-router';
+import { products, type ProductLink } from '@/components/layout/products';
+
+const flightPaths = ['/', '/buscar', '/reservar'];
+
+function productIsCurrent(pathname: string, product: ProductLink): boolean {
+  if (product.id === 'flights') return flightPaths.includes(pathname);
+  return pathname === product.to;
+}
 
 export function ProductNav() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
 
   return (
     <nav className="border-b border-line bg-white" aria-label={t('menu.products')}>
-      <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2">
+      <ul className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-3 py-2">
         {products.map((product) => {
           const Icon = product.icon;
+          const current = productIsCurrent(pathname, product);
           return (
             <li key={product.id}>
-              <NavLink
+              <Link
                 to={product.to}
-                end={product.to === '/'}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${
-                    isActive
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-muted hover:text-primary'
-                  }`
-                }
+                aria-current={current ? 'page' : undefined}
+                className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap ${
+                  current
+                    ? 'bg-primary text-white'
+                    : 'text-muted hover:bg-canvas hover:text-ink'
+                }`}
               >
                 <Icon size={16} aria-hidden="true" />
                 {t(product.labelKey)}
-              </NavLink>
+              </Link>
             </li>
           );
         })}

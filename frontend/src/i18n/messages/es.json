@@ -64,8 +64,6 @@
     "multi": "Multidestino · próximamente",
     "origin": "Origen",
     "destination": "Destino",
-    "fromPrompt": "Desde dónde viajas",
-    "toPrompt": "Hacia dónde viajas",
     "datesPrompt": "Selecciona fechas",
     "cabin": "Económica",
     "passengersCabin": "Pasajeros · Económica",
@@ -374,6 +372,18 @@
     }
   },
   "footer": {
-    "prices": "Precios en pesos colombianos"
+    "prices": "Precios en pesos colombianos",
+    "company": "SkyNova",
+    "products": "Productos",
+    "help": "Ayuda",
+    "contact": "Contacto",
+    "search": "Buscar vuelos",
+    "operations": "Operación del día",
+    "contactLead": "Prototipo de reserva en tiempo real.",
+    "contactDetail": "Los precios están en pesos colombianos y el pago está simulado.",
+    "hoursTitle": "Horario",
+    "hours": "Lunes a viernes, de 8:00 a. m. a 6:00 p. m. Hora de Bogotá.",
+    "follow": "Síguenos",
+    "note": "SkyNova muestra la disponibilidad en vivo. Un asiento se bloquea ocho minutos y el cobro de esta demo no mueve dinero real."
   }
 }

@@ -39,7 +39,7 @@ export function PassengerField({
   const summary = partySummary(party, t);
 
   return (
-    <div ref={rootRef} className={`relative text-left ${banner ? 'min-w-0 flex-1' : ''}`}>
+    <div ref={rootRef} className={`relative text-left ${banner ? 'min-w-0 flex-1 lg:w-52 lg:flex-none' : ''}`}>
       {banner ? null : (
         <span
           className={`mb-1 flex items-center gap-1 text-xs font-semibold text-muted ${compact ? 'uppercase tracking-wide' : ''}`}
@@ -55,7 +55,9 @@ export function PassengerField({
         aria-controls={dialogId}
         className={
           banner
-            ? 'flex w-full items-center gap-3 px-4 py-3 text-left outline-none'
+            ? `flex w-full items-center gap-3 rounded-2xl border bg-white px-4 py-2.5 text-left outline-none ${
+                open ? 'border-primary' : 'border-line'
+              }`
             : `flex w-full items-center rounded-2xl border bg-white px-3 text-left text-sm outline-none ${
                 open ? 'border-primary' : 'border-line'
               } ${compact ? 'py-2' : 'py-3'}`

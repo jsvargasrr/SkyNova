@@ -16,7 +16,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="border-b border-line bg-white text-ink">
+    <header className="bg-white text-ink">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <NavLink to="/" aria-label={t('header.home')} onClick={() => setOpen(false)}>
           <Logo />
