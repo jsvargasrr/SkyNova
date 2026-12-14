@@ -63,7 +63,7 @@ export function HoldDurationCard({ onDenied }: { onDenied: () => void }) {
   }
 
   return (
-    <form className="mt-6 rounded-3xl border border-line bg-white p-4" onSubmit={submit}>
+    <form className="rounded-3xl border border-line bg-white p-4" onSubmit={submit}>
       <h2 className="text-lg font-semibold">{t('occupancy.holdDuration')}</h2>
       <p className="mt-1 text-sm text-muted">{t('occupancy.holdHint')}</p>
       <label className="mt-3 block text-sm">

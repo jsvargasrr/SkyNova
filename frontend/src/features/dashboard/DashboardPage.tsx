@@ -2,10 +2,12 @@ import {
   defaultSettings,
   FlightStatus,
   type ActivityEntry,
+  type AdminBookingRow,
+  type AdminPaymentRow,
   type DashboardCharts,
   type FlightMetrics,
 } from '@skynova/shared';
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
@@ -19,9 +21,12 @@ import {
   adminToken,
   clearAdminToken,
   loadActivity,
+  loadAdminBookings,
+  loadAdminPayments,
   loadCharts,
   loadDashboard,
   loadFlightMetrics,
+  loadHoldDuration,
   loginAdmin,
 } from '@/features/dashboard/dashboard-api';
 import {
@@ -37,6 +42,9 @@ import { formatClock, formatCop } from '@/features/search/format';
 type Loaded =
   { date: string; status: 'error' } | { date: string; status: 'ready'; flights: FlightMetrics[] };
 
+const panels = ['live', 'sales', 'charts', 'billing', 'settings'] as const;
+type Panel = (typeof panels)[number];
+
 export function DashboardPage() {
   const { t, i18n } = useTranslation();
   const live = useSyncExternalStore(subscribeFlightSocket, flightSocketConnected);
@@ -47,6 +55,7 @@ export function DashboardPage() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [charts, setCharts] = useState<DashboardCharts | null>(null);
+  const [panel, setPanel] = useState<Panel>('live');
   const state = !token
     ? ({ status: 'signedOut' } as const)
     : loaded?.date === date
@@ -149,10 +158,24 @@ export function DashboardPage() {
   const flights = state.status === 'ready' ? state.flights : [];
   const totals = summarize(flights);
 
+  const signedOut = state.status === 'signedOut';
+
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+    <main
+      className={
+        signedOut
+          ? 'mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-4 py-16'
+          : 'mx-auto w-full max-w-7xl flex-1 px-4 py-8'
+      }
+    >
+      <div
+        className={
+          signedOut
+            ? 'flex flex-col items-center text-center'
+            : 'flex flex-wrap items-end justify-between gap-4'
+        }
+      >
+        <div className={signedOut ? 'flex flex-col items-center' : undefined}>
           <div className="flex items-center gap-2">
             <h1 className="text-3xl font-bold">{t('occupancy.title')}</h1>
             {live ? (
@@ -161,20 +184,9 @@ export function DashboardPage() {
               </span>
             ) : null}
           </div>
-          <p className="mt-2 max-w-xl text-sm text-muted">{t('occupancy.lead')}</p>
-          {token ? (
-            <p className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
-              <Link to="/admin/bookings" className="text-primary">
-                {t('occupancy.bookingsTitle')}
-              </Link>
-              <Link to="/admin/payments" className="text-primary">
-                {t('occupancy.paymentsTitle')}
-              </Link>
-            </p>
-          ) : null}
         </div>
-        <div className="flex w-full max-w-xs flex-col gap-3">
-          {token ? (
+        {token ? (
+          <div className="flex w-full max-w-xs flex-col gap-3">
             <DateField
               label={t('occupancy.date')}
               value={date}
@@ -182,8 +194,6 @@ export function DashboardPage() {
               max={maxDate}
               onChange={setDate}
             />
-          ) : null}
-          {token ? (
             <button
               type="button"
               className="self-start text-sm font-semibold text-primary"
@@ -195,18 +205,9 @@ export function DashboardPage() {
             >
               {t('occupancy.logout')}
             </button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
-      {token ? <ActivityList entries={activity} /> : null}
-      {token ? (
-        <HoldDurationCard
-          onDenied={() => {
-            setToken('');
-            setLoaded(null);
-          }}
-        />
-      ) : null}
       {state.status === 'signedOut' ? (
         <AdminLogin
           onSignedIn={() => {
@@ -216,46 +217,153 @@ export function DashboardPage() {
         />
       ) : null}
 
-      {state.status === 'loading' ? (
-        <p className="mt-8 text-sm text-muted" role="status">
-          {t('occupancy.loading')}
-        </p>
-      ) : null}
-      {state.status === 'error' ? (
-        <p className="mt-8 text-sm text-danger" role="alert">
-          {t('occupancy.error')}
-        </p>
-      ) : null}
-      {state.status === 'ready' && flights.length === 0 ? (
-        <p className="mt-8 text-sm text-muted">{t('occupancy.empty')}</p>
-      ) : null}
-      {state.status === 'ready' && flights.length > 0 ? (
+      {token ? (
         <>
-          <dl className="mt-6 grid gap-3 sm:grid-cols-4">
-            <Total label={t('occupancy.flights')} value={String(flights.length)} />
-            <Total label={t('occupancy.held')} value={String(totals.held)} />
-            <Total label={t('occupancy.booked')} value={String(totals.booked)} />
-            <Total
-              label={t('occupancy.revenue')}
-              value={formatCop(totals.revenueCop, i18n.language)}
-            />
-          </dl>
-          {charts?.date === date ? <OccupancyCharts charts={charts} /> : null}
-          <ul className="mt-6 space-y-3">
-            {flights.map((flight) => (
-              <li key={flight.flightId}>
-                <FlightRow
-                  flight={flight}
-                  onChanged={(metrics) =>
-                    setLoaded((current) => replaceFlight(current, date, metrics))
-                  }
-                />
-              </li>
+          <div className="mt-6 flex gap-2 overflow-x-auto" role="tablist" aria-label={t('occupancy.sectionsLabel')}>
+            {panels.map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={panel === item}
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${
+                  panel === item ? 'bg-primary text-white' : 'border border-line bg-white text-ink'
+                }`}
+                onClick={() => setPanel(item)}
+              >
+                {t(`occupancy.tabs.${item}`)}
+              </button>
             ))}
-          </ul>
+          </div>
+
+          {panel === 'live' ? (
+            <>
+              <HoldStory />
+              <ActivityList entries={activity} />
+              {state.status === 'loading' ? (
+                <p className="mt-6 text-sm text-muted" role="status">
+                  {t('occupancy.loading')}
+                </p>
+              ) : null}
+              {state.status === 'error' ? (
+                <p className="mt-6 text-sm text-danger" role="alert">
+                  {t('occupancy.error')}
+                </p>
+              ) : null}
+              {state.status === 'ready' && flights.length === 0 ? (
+                <p className="mt-6 text-sm text-muted">{t('occupancy.empty')}</p>
+              ) : null}
+              {state.status === 'ready' && flights.length > 0 ? (
+                <>
+                  <dl className="mt-6 grid gap-3 sm:grid-cols-4">
+                    <Total label={t('occupancy.flights')} value={String(flights.length)} />
+                    <Total label={t('occupancy.held')} value={String(totals.held)} />
+                    <Total label={t('occupancy.booked')} value={String(totals.booked)} />
+                    <Total
+                      label={t('occupancy.revenue')}
+                      value={formatCop(totals.revenueCop, i18n.language)}
+                    />
+                  </dl>
+                  <h2 className="mt-6 text-lg font-semibold">{t('occupancy.flightsOfDay')}</h2>
+                  <ul className="mt-3 space-y-3">
+                    {flights.map((flight) => (
+                      <li key={flight.flightId}>
+                        <FlightRow
+                          flight={flight}
+                          onChanged={(metrics) =>
+                            setLoaded((current) => replaceFlight(current, date, metrics))
+                          }
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </>
+          ) : null}
+
+          {panel === 'sales' ? (
+            <RecordPanel
+              date={date}
+              kind="sales"
+              onDenied={() => {
+                setToken('');
+                setLoaded(null);
+              }}
+            />
+          ) : null}
+          {panel === 'charts' ? (
+            charts?.date === date ? (
+              <OccupancyCharts charts={charts} />
+            ) : (
+              <p className="mt-6 text-sm text-muted" role="status">
+                {t('occupancy.loading')}
+              </p>
+            )
+          ) : null}
+          {panel === 'billing' ? (
+            <RecordPanel
+              date={date}
+              kind="billing"
+              onDenied={() => {
+                setToken('');
+                setLoaded(null);
+              }}
+            />
+          ) : null}
+          {panel === 'settings' ? (
+            <section className="mt-6 max-w-xl">
+              <p className="mb-3 text-sm text-muted">{t('occupancy.settingsLead')}</p>
+              <HoldDurationCard
+                onDenied={() => {
+                  setToken('');
+                  setLoaded(null);
+                }}
+              />
+            </section>
+          ) : null}
         </>
       ) : null}
     </main>
+  );
+}
+
+function HoldStory() {
+  const { t } = useTranslation();
+  const [minutes, setMinutes] = useState(defaultSettings.seatHoldSeconds / 60);
+
+  useEffect(() => {
+    let active = true;
+    loadHoldDuration()
+      .then((seconds) => {
+        if (active) setMinutes(seconds / 60);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const steps = [
+    ['holdStepChooseTitle', 'holdStepChooseBody'],
+    ['holdStepHoldTitle', 'holdStepHoldBody'],
+    ['holdStepReleaseTitle', 'holdStepReleaseBody'],
+    ['holdStepSellTitle', 'holdStepSellBody'],
+  ] as const;
+
+  return (
+    <section className="mt-6">
+      <h2 className="text-lg font-semibold">{t('occupancy.holdStoryTitle')}</h2>
+      <p className="mt-1 max-w-3xl text-sm text-muted">{t('occupancy.holdStoryLead')}</p>
+      <ol className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {steps.map(([title, body]) => (
+          <li key={title} className="rounded-3xl border border-line bg-white p-4">
+            <h3 className="text-sm font-semibold">{t(`occupancy.${title}`)}</h3>
+            <p className="mt-2 text-sm text-muted">{t(`occupancy.${body}`, { minutes })}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -264,21 +372,200 @@ function ActivityList({ entries }: { entries: ActivityEntry[] }) {
   return (
     <section className="mt-6 rounded-3xl border border-line bg-white p-4">
       <h2 className="text-lg font-semibold">{t('occupancy.activityTitle')}</h2>
+      <p className="mt-1 text-sm text-muted">{t('occupancy.watchActivity')}</p>
       {entries.length === 0 ? (
         <p className="mt-2 text-sm text-muted">{t('occupancy.activityEmpty')}</p>
       ) : (
         <ul className="mt-3 space-y-2 text-sm">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              {formatClock(entry.occurredAt, 'America/Bogota', i18n.language)} ·{' '}
-              {entry.flightNumber || entry.flightId}
-              {entry.seatNumber ? ` · ${entry.seatNumber}` : ''}
-              {entry.status ? ` · ${entry.status}` : ''} · {t(`occupancy.activity.${activityKey(entry.type)}`)}
-            </li>
-          ))}
+          {entries.map((entry) => {
+            const key = activityKey(entry.type);
+            return (
+              <li key={entry.id} className={`rounded-2xl border-l-4 bg-canvas px-3 py-2 ${activityTone(key)}`}>
+                <span className="font-semibold">{t(`occupancy.activity.${key}`)}</span>
+                {' · '}
+                {formatClock(entry.occurredAt, 'America/Bogota', i18n.language)} ·{' '}
+                {entry.flightNumber || entry.flightId}
+                {entry.seatNumber ? ` · ${entry.seatNumber}` : ''}
+                {entry.type === 'flight.status_changed' && entry.status
+                  ? ` · ${t(`occupancy.status.${entry.status}`, { defaultValue: entry.status })}`
+                  : ''}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
+  );
+}
+
+function activityTone(key: string): string {
+  if (key === 'held') return 'border-warning';
+  if (key === 'booked') return 'border-success';
+  if (key === 'expired') return 'border-danger';
+  if (key === 'status') return 'border-primary';
+  return 'border-line';
+}
+
+function RecordPanel({
+  date,
+  kind,
+  onDenied,
+}: {
+  date: string;
+  kind: 'sales' | 'billing';
+  onDenied: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const [rows, setRows] = useState<AdminBookingRow[] | AdminPaymentRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const denied = useRef(onDenied);
+  useEffect(() => {
+    denied.current = onDenied;
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = kind === 'sales' ? loadAdminBookings(date, '', controller.signal) : loadAdminPayments(date, '', controller.signal);
+    void load
+      .then((next) => {
+        setRows(next);
+        setFailed(false);
+      })
+      .catch((error: unknown) => {
+        if (isAbort(error)) return;
+        if (error instanceof DashboardRequestError && error.status === 401) {
+          clearAdminToken();
+          denied.current();
+          return;
+        }
+        setFailed(true);
+      });
+    const unsubscribe = subscribeDashboardUpdates(() => {
+      const again = kind === 'sales' ? loadAdminBookings(date, '') : loadAdminPayments(date, '');
+      void again.then(setRows).catch(() => undefined);
+    });
+    return () => {
+      controller.abort();
+      unsubscribe();
+    };
+  }, [date, kind]);
+
+  const listHref = kind === 'sales' ? '/admin/bookings' : '/admin/payments';
+  const lead = kind === 'sales' ? t('occupancy.bookingsLead') : t('occupancy.paymentsLead');
+  const empty = kind === 'sales' ? t('occupancy.bookingsEmpty') : t('occupancy.paymentsEmpty');
+  const error = kind === 'sales' ? t('occupancy.bookingsError') : t('occupancy.paymentsError');
+  const loading = kind === 'sales' ? t('occupancy.bookingsLoading') : t('occupancy.paymentsLoading');
+
+  return (
+    <section className="mt-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <p className="max-w-xl text-sm text-muted">{lead}</p>
+        <Link to={listHref} className="text-sm font-semibold text-primary">
+          {t('occupancy.openFullList')}
+        </Link>
+      </div>
+      {rows === null && !failed ? (
+        <p className="mt-4 text-sm text-muted" role="status">
+          {loading}
+        </p>
+      ) : null}
+      {failed ? (
+        <p className="mt-4 text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {rows && rows.length === 0 ? <p className="mt-4 text-sm text-muted">{empty}</p> : null}
+      {kind === 'sales' && rows && rows.length > 0 ? (
+        <BookingCards rows={rows as AdminBookingRow[]} />
+      ) : null}
+      {kind === 'billing' && rows && rows.length > 0 ? (
+        <PaymentCards rows={rows as AdminPaymentRow[]} language={i18n.language} />
+      ) : null}
+    </section>
+  );
+}
+
+function BookingCards({ rows }: { rows: AdminBookingRow[] }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <ul className="mt-4 space-y-3">
+      {rows.map((booking) => (
+        <li key={booking.id} className="rounded-3xl border border-line bg-white p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-lg font-semibold">{booking.code ?? t('occupancy.hiddenCode')}</p>
+              <p className="text-sm text-muted">{booking.contactEmail}</p>
+            </div>
+            <span className="rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold">
+              {t(`occupancy.bookingStatus.${booking.status}`)}
+            </span>
+          </div>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="text-muted">{t('occupancy.passengers')}</dt>
+              <dd className="font-semibold">{booking.passengerCount}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t('occupancy.total')}</dt>
+              <dd className="font-semibold">{formatCop(booking.totalCop, i18n.language)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t('occupancy.payment')}</dt>
+              <dd className="font-semibold">
+                {booking.paymentStatus
+                  ? t(`occupancy.paymentStatus.${booking.paymentStatus}`)
+                  : t('occupancy.noPayment')}
+              </dd>
+            </div>
+          </dl>
+          <ul className="mt-3 space-y-1 text-sm">
+            {booking.segments.map((segment) => (
+              <li key={segment.flightId}>
+                <Link to={`/admin/flights/${segment.flightId}`} className="font-semibold text-primary">
+                  {segment.flightNumber}
+                </Link>
+                {` · ${segment.origin}–${segment.destination} · ${formatClock(segment.departureAt, 'America/Bogota', i18n.language)}`}
+                {segment.seats.length > 0 ? ` · ${segment.seats.join(', ')}` : ''}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PaymentCards({ rows, language }: { rows: AdminPaymentRow[]; language: string }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="mt-4 space-y-3">
+      {rows.map((payment) => (
+        <li key={payment.id} className="rounded-3xl border border-line bg-white p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-lg font-semibold">{payment.bookingCode ?? t('occupancy.hiddenCode')}</p>
+              <p className="text-sm text-muted">
+                {formatClock(payment.createdAt, 'America/Bogota', language)} · {payment.provider}
+                {payment.providerReference ? ` · ${payment.providerReference}` : ''}
+              </p>
+            </div>
+            <span className="rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold">
+              {t(`occupancy.paymentStatus.${payment.status}`)}
+            </span>
+          </div>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-muted">{t('occupancy.total')}</dt>
+              <dd className="font-semibold">{formatCop(payment.amountCop, language)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t('occupancy.booking')}</dt>
+              <dd className="font-semibold">{t(`occupancy.bookingStatus.${payment.bookingStatus}`)}</dd>
+            </div>
+          </dl>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -319,7 +606,10 @@ export function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
   }
 
   return (
-    <form className="mt-8 max-w-md space-y-3 rounded-3xl border border-line bg-white p-4" onSubmit={submit}>
+    <form
+      className="mx-auto mt-8 w-full max-w-md space-y-3 rounded-3xl border border-line bg-white p-4 text-left"
+      onSubmit={submit}
+    >
       <label className="block text-sm">
         <span className="font-semibold">{t('occupancy.user')}</span>
         <input
