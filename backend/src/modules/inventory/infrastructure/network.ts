@@ -309,3 +309,20 @@ export const departureSlots = [
   { id: 0, hours: 6, minutes: 40 },
   { id: 1, hours: 16, minutes: 20 },
 ] as const;
+
+export const EXTRA_CHOICE_DAYS = 21;
+
+export const extraDepartureSlots = [
+  { id: 2, hours: 9, minutes: 5, stops: 0, fareRatio: 1.18, airlineShift: 1, layoverMinutes: 0 },
+  { id: 3, hours: 11, minutes: 35, stops: 1, fareRatio: 0.76, airlineShift: 2, layoverMinutes: 75 },
+  { id: 4, hours: 13, minutes: 50, stops: 0, fareRatio: 1.34, airlineShift: 2, layoverMinutes: 0 },
+  { id: 5, hours: 19, minutes: 10, stops: 2, fareRatio: 0.62, airlineShift: 1, layoverMinutes: 140 },
+  { id: 6, hours: 7, minutes: 15, stops: 0, fareRatio: 1.08, airlineShift: 0, layoverMinutes: 0 },
+  { id: 7, hours: 8, minutes: 20, stops: 1, fareRatio: 0.81, airlineShift: 1, layoverMinutes: 60 },
+  { id: 8, hours: 10, minutes: 10, stops: 0, fareRatio: 1.05, airlineShift: 2, layoverMinutes: 0 },
+  { id: 9, hours: 12, minutes: 25, stops: 1, fareRatio: 0.7, airlineShift: 0, layoverMinutes: 90 },
+  { id: 10, hours: 14, minutes: 40, stops: 2, fareRatio: 0.58, airlineShift: 2, layoverMinutes: 160 },
+  { id: 11, hours: 15, minutes: 30, stops: 0, fareRatio: 1.22, airlineShift: 1, layoverMinutes: 0 },
+  { id: 12, hours: 17, minutes: 45, stops: 1, fareRatio: 0.88, airlineShift: 0, layoverMinutes: 50 },
+  { id: 13, hours: 21, minutes: 5, stops: 0, fareRatio: 0.95, airlineShift: 2, layoverMinutes: 0 },
+] as const;

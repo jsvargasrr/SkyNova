@@ -48,16 +48,24 @@ export function applyFilters(
     }
     return true;
   });
+  const ranked = sort === 'direct' ? visible.filter((offer) => offer.stops === 0) : visible;
 
-  return visible.sort((left, right) => {
+  return ranked.sort((left, right) => {
     if (sort === 'price') {
       return left.amountCop - right.amountCop || left.departureAt.localeCompare(right.departureAt);
     }
-    if (sort === 'direct') {
-      return left.stops - right.stops || left.amountCop - right.amountCop;
+    if (sort === 'recommended') {
+      return (
+        recommendation(left) - recommendation(right) ||
+        left.departureAt.localeCompare(right.departureAt)
+      );
     }
     return left.departureAt.localeCompare(right.departureAt);
   });
+}
+
+function recommendation(offer: FlightOffer): number {
+  return offer.amountCop + offer.stops * 160_000 + offer.durationMinutes * 600;
 }
 
 export function periodOf(offer: FlightOffer, timeZone: string): DayPeriod {

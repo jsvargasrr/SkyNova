@@ -134,6 +134,7 @@ model Flight {
   aircraftId   String       @map("aircraft_id") @db.Uuid
   departureAt  DateTime     @map("departure_at") @db.Timestamptz(6)
   arrivalAt    DateTime     @map("arrival_at") @db.Timestamptz(6)
+  stops        Int          @default(0)
   status       FlightStatus @default(SCHEDULED)
   airline      Airline      @relation(fields: [airlineId], references: [id])
   route        Route        @relation(fields: [routeId], references: [id])

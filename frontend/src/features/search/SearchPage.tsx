@@ -118,7 +118,7 @@ export function SearchPage() {
   }, [adults, children, date, destination, infants, origin, requestKey, returnDate, valid]);
 
   return (
-    <main>
+    <main className={valid && state.status === 'ready' ? 'lg:flex lg:h-[calc(100dvh-6.75rem)] lg:flex-col lg:overflow-hidden' : undefined}>
       <section className="bg-brand">
         <div className="mx-auto max-w-7xl px-4 pb-6 pt-4">
           <p className="mb-3 text-xl font-bold text-white">{t('results.explore')}</p>

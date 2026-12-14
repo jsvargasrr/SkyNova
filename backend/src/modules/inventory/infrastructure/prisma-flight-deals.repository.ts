@@ -39,6 +39,7 @@ export class PrismaFlightDealsRepository {
         AND fare.passenger_type = 'ADULT'
         AND fare.cabin = 'ECONOMY'
       WHERE f.departure_at > NOW()
+        AND f.stops = 0
         AND f.status IN ('SCHEDULED', 'DELAYED')
         AND o.iata_code IN ('BOG', 'MDE')
         AND EXISTS (

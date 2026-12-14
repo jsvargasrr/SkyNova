@@ -64,7 +64,7 @@ export function FlightBoard({
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full max-w-7xl items-start gap-6 px-4 py-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-stretch lg:overflow-hidden">
       <FlightFilters
         offers={offers}
         filters={filters}
@@ -72,7 +72,7 @@ export function FlightBoard({
         onChange={setFilters}
         onClear={() => setFilters(initialFilters(offers))}
       />
-      <section>
+      <section className="flex min-h-0 flex-col lg:h-full lg:overflow-hidden">
         <h1 className="text-xl font-semibold">
           {showingReturn ? t('results.chooseReturn', { city }) : t('results.choose', { city })}
         </h1>
@@ -116,7 +116,7 @@ export function FlightBoard({
             onClose={() => setSelectedId(null)}
           />
         ) : null}
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label={t('results.choose', { city })}>
           {(
             [
               ['recommended', 'results.sortRecommended'],
@@ -127,6 +127,8 @@ export function FlightBoard({
             <button
               key={key}
               type="button"
+              role="radio"
+              aria-checked={sort === key}
               onClick={() => setSort(key)}
               className={`rounded-full px-4 py-2 text-sm font-semibold ${
                 sort === key ? 'bg-primary text-white' : 'border border-line bg-white text-ink'
@@ -184,7 +186,7 @@ export function FlightBoard({
           </p>
         ) : null}
 
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {visible.map((offer) => (
             <li key={offer.id}>
               <FlightCard
@@ -224,8 +226,8 @@ function FlightFilters({
   }
 
   return (
-    <aside className="h-fit rounded-3xl border border-line bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
+    <aside className="h-fit rounded-3xl border border-line bg-white px-3 py-2 lg:max-h-full lg:overflow-y-auto">
+      <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-semibold">{t('results.filters')}</h2>
         <button type="button" className="text-xs font-semibold text-primary" onClick={onClear}>
           {t('results.clear')}
@@ -259,7 +261,7 @@ function FlightFilters({
           {formatCop(filters.priceMax, i18n.language)}
         </p>
         {priceSpan ? (
-          <div className="mt-2 space-y-2">
+          <div className="mt-1 grid grid-cols-2 gap-2">
             <Range
               label={t('results.minimum')}
               min={Math.min(...offers.map((offer) => offer.amountCop))}
@@ -331,7 +333,7 @@ function FlightFilters({
           {durationText(filters.durationMax, t)}
         </p>
         {durationSpan ? (
-          <div className="mt-2 space-y-2">
+          <div className="mt-1 grid grid-cols-2 gap-2">
             <Range
               label={t('results.minimum')}
               min={Math.min(...offers.map((offer) => offer.durationMinutes))}
@@ -359,8 +361,8 @@ function FlightFilters({
 
 function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="border-t border-line py-3">
-      <h3 className="mb-2 text-sm font-semibold">{title}</h3>
+    <div className="border-t border-line py-1.5">
+      <h3 className="mb-1 text-sm font-semibold">{title}</h3>
       {children}
     </div>
   );
@@ -378,7 +380,7 @@ function CheckRow({
   onChange: () => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 py-1 text-sm">
+    <label className="flex items-center justify-between gap-2 py-0.5 text-sm">
       <span className="flex items-center gap-2">
         <input type="checkbox" checked={checked} onChange={onChange} className="accent-primary" />
         {label}
@@ -416,6 +418,12 @@ function Range({
       />
     </label>
   );
+}
+
+function stopLabel(stops: number, t: TFunction): string {
+  if (stops <= 0) return t('results.direct');
+  if (stops === 1) return t('results.oneStop');
+  return t('results.twoStops');
 }
 
 function durationText(total: number, t: TFunction): string {
@@ -479,7 +487,7 @@ function FlightCard({
           <div className="min-w-24 flex-1 text-center text-xs text-muted">
             <p>{duration}</p>
             <div className="my-1 border-t border-dashed border-line" />
-            <p>{offer.stops === 0 ? t('results.direct') : t('results.oneStop')}</p>
+            <p>{stopLabel(offer.stops, t)}</p>
           </div>
           <div className="text-right">
             <p className="text-lg font-bold">

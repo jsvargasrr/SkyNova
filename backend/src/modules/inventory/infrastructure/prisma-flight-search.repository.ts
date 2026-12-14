@@ -74,8 +74,11 @@ export class PrismaFlightSearchRepository extends FlightSearchRepository {
         airline: { code: flight.airline.iataCode, name: flight.airline.name },
         departureAt: flight.departureAt.toISOString(),
         arrivalAt: flight.arrivalAt.toISOString(),
-        durationMinutes: flight.route.durationMinutes,
-        stops: 0,
+        durationMinutes: Math.max(
+          1,
+          Math.round((flight.arrivalAt.getTime() - flight.departureAt.getTime()) / 60_000),
+        ),
+        stops: flight.stops,
         status: toStatus(flight.status),
         availableSeats: seats,
         baggagePieces: fare.baggagePieces,
@@ -91,6 +94,7 @@ export class PrismaFlightSearchRepository extends FlightSearchRepository {
     return result;
   }
 }
+
 
 function toAirport(airport: {
   iataCode: string;

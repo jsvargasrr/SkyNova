@@ -7,7 +7,9 @@ import {
 } from '@prisma/client';
 import {
   AIRCRAFT_CODE,
+  EXTRA_CHOICE_DAYS,
   departureSlots,
+  extraDepartureSlots,
   routePlans,
   simulatedAirlines,
 } from './network';
@@ -84,26 +86,43 @@ export async function generateFlightWindow(
         if (departureAt.getTime() <= Date.now()) continue;
         const status = flightCharacter(plan.origin, plan.destination, slot.id, dayIndex);
         const extraMinutes = status === FlightStatus.DELAYED ? 40 : 0;
-        const arrivalAt = new Date(
-          departureAt.getTime() + (plan.durationMinutes + extraMinutes) * 60_000,
-        );
-        const flightNumber = `${airlineCode}${plan.flightNumberBase}${slot.id}`;
-        const key = `${flightNumber}|${departureAt.toISOString()}`;
-        if (existingKeys.has(key)) continue;
-        existingKeys.add(key);
-        drafts.push({
+        pushFlight(drafts, existingKeys, {
           occupancyPercent: plan.occupancyPercent,
           soldOut: status === FlightStatus.SOLD_OUT,
           baseFareCop: plan.baseFareCop,
-          flight: {
-            flightNumber,
-            airlineId,
-            routeId: route.id,
-            aircraftId: aircraft.id,
-            departureAt,
-            arrivalAt,
-            status,
-          },
+          flightNumber: `${airlineCode}${plan.flightNumberBase}${slot.id}`,
+          airlineId,
+          routeId: route.id,
+          aircraftId: aircraft.id,
+          departureAt,
+          durationMinutes: plan.durationMinutes + extraMinutes,
+          stops: 0,
+          status,
+        });
+      }
+
+      if (dayIndex >= EXTRA_CHOICE_DAYS) return;
+      for (const slot of extraDepartureSlots) {
+        const choiceAirline =
+          simulatedAirlines[(routeIndex + slot.airlineShift) % simulatedAirlines.length];
+        const choiceAirlineId = choiceAirline
+          ? airlineByCode.get(choiceAirline.iataCode)
+          : undefined;
+        if (!choiceAirline || !choiceAirlineId) continue;
+        const departureAt = zonedTimeToUtc(serviceDate, slot.hours, slot.minutes, origin.timeZone);
+        if (departureAt.getTime() <= Date.now()) continue;
+        pushFlight(drafts, existingKeys, {
+          occupancyPercent: plan.occupancyPercent,
+          soldOut: false,
+          baseFareCop: Math.round((plan.baseFareCop * slot.fareRatio) / 1000) * 1000,
+          flightNumber: `${choiceAirline.iataCode}${plan.flightNumberBase}${slot.id}`,
+          airlineId: choiceAirlineId,
+          routeId: route.id,
+          aircraftId: aircraft.id,
+          departureAt,
+          durationMinutes: plan.durationMinutes + slot.layoverMinutes,
+          stops: slot.stops,
+          status: FlightStatus.SCHEDULED,
         });
       }
     });
@@ -192,6 +211,48 @@ export async function generateFlightWindow(
   }
 
   return created;
+}
+
+function pushFlight(
+  drafts: Array<{
+    flight: Prisma.FlightCreateManyInput;
+    occupancyPercent: number;
+    soldOut: boolean;
+    baseFareCop: number;
+  }>,
+  existingKeys: Set<string>,
+  input: {
+    occupancyPercent: number;
+    soldOut: boolean;
+    baseFareCop: number;
+    flightNumber: string;
+    airlineId: string;
+    routeId: string;
+    aircraftId: string;
+    departureAt: Date;
+    durationMinutes: number;
+    stops: number;
+    status: FlightStatus;
+  },
+): void {
+  const key = `${input.flightNumber}|${input.departureAt.toISOString()}`;
+  if (existingKeys.has(key)) return;
+  existingKeys.add(key);
+  drafts.push({
+    occupancyPercent: input.occupancyPercent,
+    soldOut: input.soldOut,
+    baseFareCop: input.baseFareCop,
+    flight: {
+      flightNumber: input.flightNumber,
+      airlineId: input.airlineId,
+      routeId: input.routeId,
+      aircraftId: input.aircraftId,
+      departureAt: input.departureAt,
+      arrivalAt: new Date(input.departureAt.getTime() + input.durationMinutes * 60_000),
+      stops: input.stops,
+      status: input.status,
+    },
+  });
 }
 
 function hashPercent(value: string): number {

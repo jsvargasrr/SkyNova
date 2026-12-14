@@ -17,7 +17,7 @@ export interface FlightOffer {
   departureAt: string;
   arrivalAt: string;
   durationMinutes: number;
-  stops: 0;
+  stops: number;
   status: FlightStatus;
   availableSeats: number;
   baggagePieces: number;
