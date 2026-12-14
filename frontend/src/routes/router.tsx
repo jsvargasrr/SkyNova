@@ -9,6 +9,7 @@ import { FlightDetailPage } from '@/features/dashboard/FlightDetailPage';
 import { PaymentsPage } from '@/features/dashboard/PaymentsPage';
 import { HomePage } from '@/features/home/HomePage';
 import { ReservationsPage } from '@/features/reservations/ReservationsPage';
+import { SeatsPage } from '@/features/holds/SeatsPage';
 import { SearchPage } from '@/features/search/SearchPage';
 
 export const router = createBrowserRouter([
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'buscar', element: <SearchPage /> },
+      { path: 'asientos', element: <SeatsPage /> },
       { path: 'reservar', element: <CheckoutPage /> },
       { path: 'admin', element: <DashboardPage /> },
       { path: 'admin/bookings', element: <BookingsPage /> },

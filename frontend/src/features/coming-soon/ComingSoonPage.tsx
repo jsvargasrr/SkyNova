@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { products } from '@/components/layout/products';
+import { SeatsPage } from '@/features/holds/SeatsPage';
 
 const pages = {
   reservas: 'reservations',
@@ -11,6 +12,7 @@ const pages = {
 export function ComingSoonPage() {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.page === 'asientos') return <SeatsPage />;
   const product = products.find((item) => item.to === `/proximamente/${params.product ?? ''}`);
   const pageKey = pages[params.page as keyof typeof pages];
 

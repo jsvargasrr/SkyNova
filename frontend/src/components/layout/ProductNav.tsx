@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { products, type ProductLink } from '@/components/layout/products';
 
-const flightPaths = ['/', '/buscar', '/reservar'];
+const flightPaths = ['/', '/buscar', '/asientos', '/reservar'];
 
 function productIsCurrent(pathname: string, product: ProductLink): boolean {
   if (product.id === 'flights') return flightPaths.includes(pathname);

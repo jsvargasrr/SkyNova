@@ -35,7 +35,7 @@ test('busca, bloquea, paga y muestra el código de reserva', async ({ page, requ
   await page.getByLabel('Celular').fill('3001234567');
   await page.getByLabel('Nombres').fill('Ana');
   await page.getByLabel('Apellidos').fill('Rojas');
-  await page.getByLabel('Número').fill('1234567890');
+  await page.getByLabel('N.º de documento').fill('1234567890');
   await page.getByLabel('Fecha de nacimiento').fill('1990-05-02');
   await page.getByRole('button', { name: 'Calcular total' }).click();
   await page.getByRole('button', { name: 'Pagar' }).click();

@@ -19,6 +19,7 @@ import {
   loadBooking,
   paymentConfig,
 } from '@/features/checkout/checkout-api';
+import { BirthDateField } from '@/features/checkout/BirthDateField';
 import { loadSeatMap } from '@/features/holds/hold-api';
 import { formatClock, formatCop } from '@/features/search/format';
 
@@ -40,6 +41,7 @@ export function CheckoutPage() {
   const flightId = params.get('flightId') ?? '';
   const returnFlightId = params.get('returnFlightId') ?? '';
   const party = readCounts(params);
+  const travelDates = travelDatesFrom(params);
   const [drafts, setDrafts] = useState<Draft[]>(() => buildDrafts(party));
   const [email, setEmail] = useState('');
   const [countryCode, setCountryCode] = useState('CO');
@@ -110,7 +112,11 @@ export function CheckoutPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 text-ink">
+    <main
+      className={`mx-auto px-4 py-8 text-ink ${
+        booking && booking.status !== 'CONFIRMED' ? 'max-w-6xl' : 'max-w-3xl'
+      }`}
+    >
       <p className="text-sm text-muted">
         {(booking?.flights?.length ? booking.flights : booking?.flight ? [booking.flight] : [])
           .map((flight) => flight.flightNumber)
@@ -136,7 +142,7 @@ export function CheckoutPage() {
           onPay={(outcome) => void pay(outcome)}
         />
       ) : (
-        <form className="mt-6 space-y-6" onSubmit={(event) => void submit(event)}>
+        <form className="mt-6 space-y-6" autoComplete="on" onSubmit={(event) => void submit(event)}>
           <section className="rounded-3xl border border-line bg-white p-4">
             <h2 className="font-semibold">{t('checkout.contact')}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -144,6 +150,8 @@ export function CheckoutPage() {
                 <input
                   required
                   type="email"
+                  name="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   className={fieldClass}
@@ -151,6 +159,8 @@ export function CheckoutPage() {
               </Field>
               <Field label={t('checkout.country')}>
                 <select
+                  name="country"
+                  autoComplete="country"
                   value={countryCode}
                   onChange={(event) => setCountryCode(event.target.value)}
                   className={fieldClass}
@@ -165,7 +175,10 @@ export function CheckoutPage() {
               <Field label={t('checkout.phone')}>
                 <input
                   required
-                  inputMode="numeric"
+                  type="tel"
+                  name="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
                   className={fieldClass}
@@ -177,6 +190,7 @@ export function CheckoutPage() {
             <PassengerFields
               key={`${draft.type}-${index}`}
               draft={draft}
+              travelDates={travelDates}
               onChange={(patch) => updateDraft(index, patch)}
             />
           ))}
@@ -199,6 +213,10 @@ export function CheckoutPage() {
     setBusy(true);
     setNotice('');
     try {
+      if (drafts.some((draft) => !/^\d{4}-\d{2}-\d{2}$/.test(draft.birthDate))) {
+        setNotice(t('checkout.birthInvalid'));
+        return;
+      }
       const map = await loadSeatMap(flightId);
       const seats = heldSeats(map);
       const returnSeats = returnFlightId ? heldSeats(await loadSeatMap(returnFlightId)) : [];
@@ -296,55 +314,131 @@ function Payment({
 }) {
   const { t, i18n } = useTranslation();
   const wompi = payment?.provider === 'wompi';
+  const [now, setNow] = useState(() => Date.now());
+  const flights = booking.flights?.length ? booking.flights : [booking.flight];
+  const remainingMs = new Date(booking.expiresAt).getTime() - now;
+  const expired = remainingMs <= 0;
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-white p-4">
-      <FlightLine booking={booking} />
-      <ul className="mt-4 space-y-2 text-sm">
-        {booking.passengers.map((passenger) => (
-          <li key={`${passenger.firstName}-${passenger.lastName}-${passenger.seatNumber ?? 'lap'}`}>
-            {passenger.firstName} {passenger.lastName}
-            {passenger.seatNumber ? ` · ${passenger.seatNumber}` : ''}
-            {passenger.returnSeatNumber ? ` · ${passenger.returnSeatNumber}` : ''} ·{' '}
-            {formatCop(passenger.appliedFareCop, i18n.language)}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-lg font-semibold">
-        {t('checkout.total')} {formatCop(booking.totalCop, i18n.language)}
-      </p>
-      {wompi ? (
-        <CardFields
-          card={card}
-          acceptedTerms={acceptedTerms}
-          acceptedData={acceptedData}
-          termsUrl={payment?.termsUrl ?? null}
-          personalDataUrl={payment?.personalDataUrl ?? null}
-          ready={Boolean(payment?.ready)}
-          onCard={onCard}
-          onAcceptedTerms={onAcceptedTerms}
-          onAcceptedData={onAcceptedData}
-        />
-      ) : null}
-      {notice ? (
-        <p className="mt-3 text-sm text-danger" role="alert">
-          {notice}
+    <div className="mt-6 space-y-4">
+      <div className="rounded-2xl bg-ink px-5 py-4 text-white">
+        <p className="font-semibold">{t('checkout.secureTitle')}</p>
+        <p className="mt-1 text-sm text-white/80">
+          {expired
+            ? t('checkout.secureExpired')
+            : t('checkout.secureLead', { time: formatRemaining(remainingMs) })}
         </p>
-      ) : null}
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Button
-          variant="primary"
-          disabled={busy || (wompi && (!payment?.ready || !acceptedTerms || !acceptedData))}
-          onClick={() => onPay('APPROVED')}
-        >
-          {busy ? t('checkout.paying') : t('checkout.pay')}
-        </Button>
-        {wompi ? null : (
-          <Button variant="ghost" disabled={busy} onClick={() => onPay('DECLINED')}>
-            {t('checkout.decline')}
-          </Button>
-        )}
       </div>
-    </section>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section className="rounded-2xl border border-line bg-white p-5">
+          <h2 className="text-lg font-semibold">{t('checkout.payMethod')}</h2>
+          <div className="mt-4 flex items-center gap-3 rounded-xl border border-primary px-4 py-3">
+            <span className="h-3 w-3 rounded-full bg-primary" aria-hidden="true" />
+            <span className="font-semibold">{t('checkout.cardMethod')}</span>
+          </div>
+          <p className="mt-3 text-sm text-muted">{t('checkout.simulated')}</p>
+          {wompi ? (
+            <CardFields
+              card={card}
+              acceptedTerms={acceptedTerms}
+              acceptedData={acceptedData}
+              termsUrl={payment?.termsUrl ?? null}
+              personalDataUrl={payment?.personalDataUrl ?? null}
+              ready={Boolean(payment?.ready)}
+              onCard={onCard}
+              onAcceptedTerms={onAcceptedTerms}
+              onAcceptedData={onAcceptedData}
+            />
+          ) : null}
+          <p className="mt-6 text-sm text-muted">{t('checkout.finalPrice')}</p>
+          <p className="text-3xl font-bold">{formatCop(booking.totalCop, i18n.language)}</p>
+          {notice ? (
+            <p className="mt-3 text-sm text-danger" role="alert">
+              {notice}
+            </p>
+          ) : null}
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Button
+              variant="primary"
+              disabled={
+                busy || expired || (wompi && (!payment?.ready || !acceptedTerms || !acceptedData))
+              }
+              onClick={() => onPay('APPROVED')}
+            >
+              {busy
+                ? t('checkout.paying')
+                : t('checkout.payAmount', { amount: formatCop(booking.totalCop, i18n.language) })}
+            </Button>
+            {wompi ? null : (
+              <Button variant="ghost" disabled={busy || expired} onClick={() => onPay('DECLINED')}>
+                {t('checkout.decline')}
+              </Button>
+            )}
+          </div>
+        </section>
+        <aside className="space-y-4">
+          <section className="rounded-2xl border border-line bg-white p-5">
+            <h2 className="text-lg font-semibold">{t('checkout.itinerary')}</h2>
+            <p className="mt-1 text-sm text-muted">
+              {t('checkout.passengers', { count: booking.passengers.length })}
+            </p>
+            <ul className="mt-4 space-y-2 text-sm">
+              {booking.passengers.map((passenger) => (
+                <li
+                  key={`${passenger.firstName}-${passenger.lastName}-${passenger.seatNumber ?? 'lap'}`}
+                  className="flex items-start justify-between gap-3"
+                >
+                  <span>
+                    {passenger.firstName} {passenger.lastName}
+                    {passenger.seatNumber ? ` · ${passenger.seatNumber}` : ''}
+                    {passenger.returnSeatNumber ? ` · ${passenger.returnSeatNumber}` : ''}
+                  </span>
+                  <span className="shrink-0 font-semibold">
+                    {formatCop(passenger.appliedFareCop, i18n.language)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+              <span className="font-semibold">{t('checkout.total')}</span>
+              <span className="text-lg font-bold">{formatCop(booking.totalCop, i18n.language)}</span>
+            </div>
+          </section>
+          {flights.map((flight) => (
+            <article
+              key={`${flight.flightNumber}-${flight.departureAt}`}
+              className="rounded-2xl border border-line bg-white p-4"
+            >
+              <p className="text-sm font-semibold">
+                {t('checkout.flightRoute', { origin: flight.origin, destination: flight.destination })}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div>
+                  <p className="text-xs text-muted">{t('checkout.departure')}</p>
+                  <p className="text-2xl font-bold">{flight.origin}</p>
+                  <p className="mt-1 text-sm">{formatTravelDay(flight.departureAt, flight.timeZone, i18n.language)}</p>
+                  <p className="text-sm font-semibold">
+                    {formatClock(flight.departureAt, flight.timeZone, i18n.language)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted">{t('checkout.destination')}</p>
+                  <p className="text-2xl font-bold">{flight.destination}</p>
+                </div>
+              </div>
+              <p className="mt-3 text-sm text-muted">
+                {t('checkout.flightLabel')} {flight.flightNumber}
+              </p>
+            </article>
+          ))}
+        </aside>
+      </div>
+    </div>
   );
 }
 
@@ -538,9 +632,11 @@ function heldSeats(map: { seats: Array<{ heldByYou: boolean; seatNumber: string 
 
 function PassengerFields({
   draft,
+  travelDates,
   onChange,
 }: {
   draft: Draft;
+  travelDates: string[];
   onChange: (patch: Partial<Draft>) => void;
 }) {
   const { t } = useTranslation();
@@ -560,6 +656,8 @@ function PassengerFields({
         <Field label={t('checkout.firstName')}>
           <input
             required
+            name="given-name"
+            autoComplete="given-name"
             value={draft.firstName}
             onChange={(event) => onChange({ firstName: event.target.value })}
             className={fieldClass}
@@ -568,6 +666,8 @@ function PassengerFields({
         <Field label={t('checkout.lastName')}>
           <input
             required
+            name="family-name"
+            autoComplete="family-name"
             value={draft.lastName}
             onChange={(event) => onChange({ lastName: event.target.value })}
             className={fieldClass}
@@ -575,6 +675,8 @@ function PassengerFields({
         </Field>
         <Field label={t('checkout.documentType')}>
           <select
+            name="passenger-document-type"
+            autoComplete="off"
             value={draft.documentType}
             onChange={(event) =>
               onChange({ documentType: event.target.value as Draft['documentType'] })
@@ -591,21 +693,21 @@ function PassengerFields({
         <Field label={t('checkout.documentNumber')}>
           <input
             required
+            name="passenger-document"
+            autoComplete="off"
             minLength={4}
             value={draft.documentNumber}
             onChange={(event) => onChange({ documentNumber: event.target.value })}
             className={fieldClass}
           />
         </Field>
-        <Field label={t('checkout.birthDate')}>
-          <input
-            required
-            type="date"
-            value={draft.birthDate}
-            onChange={(event) => onChange({ birthDate: event.target.value })}
-            className={fieldClass}
-          />
-        </Field>
+        <BirthDateField
+          label={t('checkout.birthDate')}
+          value={draft.birthDate}
+          passengerType={draft.type}
+          travelDates={travelDates}
+          onChange={(birthDate) => onChange({ birthDate })}
+        />
       </div>
     </section>
   );
@@ -638,6 +740,33 @@ function buildDrafts(party: { adults: number; children: number; infants: number 
     documentNumber: '',
     birthDate: '',
   }));
+}
+
+function travelDatesFrom(params: URLSearchParams): string[] {
+  const dates = [params.get('date') ?? '', params.get('returnDate') ?? ''].filter((value) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(value),
+  );
+  if (dates.length > 0) return dates;
+  return [new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date())];
+}
+
+function formatTravelDay(iso: string, timeZone: string, language: string): string {
+  const locale = language === 'en' ? 'en-US' : language === 'pt' ? 'pt-BR' : 'es-CO';
+  const label = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone,
+  }).format(new Date(iso));
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function formatRemaining(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
 function readCounts(

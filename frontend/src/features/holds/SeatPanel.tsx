@@ -26,6 +26,7 @@ export function SeatPanel({
   checkoutSearch,
   onContinue,
   onClose,
+  showTitle = true,
 }: {
   flightId: string;
   flightNumber: string;
@@ -36,6 +37,7 @@ export function SeatPanel({
   checkoutSearch?: Record<string, string>;
   onContinue?: (holdId: string) => void;
   onClose: () => void;
+  showTitle?: boolean;
 }) {
   const { t } = useTranslation();
   const [map, setMap] = useState<FlightSeatMap | null>(null);
@@ -160,7 +162,7 @@ export function SeatPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{t('seats.title')}</h2>
+            {showTitle ? <h2 className="text-lg font-semibold">{t('seats.title')}</h2> : null}
             {live ? (
               <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
                 {t('seats.live')}
@@ -172,7 +174,7 @@ export function SeatPanel({
           </p>
         </div>
         <button type="button" className="text-sm font-semibold text-primary" onClick={onClose}>
-          {t('seats.close')}
+          {t('seats.back')}
         </button>
       </div>
 

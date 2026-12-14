@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import { ChevronUp, Luggage } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import {
   applyFilters,
@@ -15,35 +16,42 @@ import {
   type SortKey,
 } from '@/features/search/apply-filters';
 import type { Party } from '@/features/home/party';
-import { SeatPanel } from '@/features/holds/SeatPanel';
+import { seatsPath } from '@/features/holds/trip-params';
 import { formatClock, formatCop, formatTravelDate } from '@/features/search/format';
 
 export function FlightBoard({
   result,
   returnResult,
   queried,
-  seatedCount,
   party,
 }: {
   result: FlightSearchResult;
   returnResult?: FlightSearchResult | null;
   queried: { origin: string; destination: string };
-  seatedCount: number;
   party: Party;
 }) {
   const { t, i18n } = useTranslation();
-  const [leg, setLeg] = useState<'outbound' | 'return'>('outbound');
-  const [outbound, setOutbound] = useState<FlightOffer | null>(null);
-  const [holdId, setHoldId] = useState<string | null>(null);
-  const showingReturn = Boolean(returnResult) && leg === 'return';
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const outboundId = params.get('outboundFlightId') ?? '';
+  const holdId = params.get('holdId') ?? '';
+  const outbound = result.offers.find((offer) => offer.id === outboundId) ?? null;
+  const showingReturn = Boolean(returnResult && outbound && holdId);
   const board = showingReturn && returnResult ? returnResult : result;
   const offers = useMemo(() => {
     if (!showingReturn || !outbound) return board.offers;
     return board.offers.filter((offer) => offer.departureAt >= outbound.arrivalAt);
   }, [board.offers, outbound, showingReturn]);
-  const [filters, setFilters] = useState<OfferFilters>(() => initialFilters(result.offers));
+  const legKey = showingReturn ? `return:${outbound?.id ?? ''}` : 'outbound';
+  const [filters, setFilters] = useState<OfferFilters>(() =>
+    initialFilters(showingReturn ? (returnResult?.offers ?? []) : result.offers),
+  );
+  const [filterLeg, setFilterLeg] = useState(legKey);
+  if (filterLeg !== legKey) {
+    setFilterLeg(legKey);
+    setFilters(initialFilters(showingReturn ? (returnResult?.offers ?? []) : result.offers));
+  }
   const [sort, setSort] = useState<SortKey>('recommended');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const timeZone = board.origin?.timeZone ?? 'America/Bogota';
   const outside = board.origin === null || board.destination === null;
   const visible = useMemo(
@@ -51,15 +59,29 @@ export function FlightBoard({
     [filters, offers, sort, timeZone],
   );
   const city = board.destination?.city ?? (showingReturn ? queried.origin : queried.destination);
-  const selected = offers.find((offer) => offer.id === selectedId) ?? null;
 
-  function openReturn(nextHoldId: string) {
-    if (!selected) return;
-    setOutbound(selected);
-    setHoldId(nextHoldId);
-    setLeg('return');
-    setSelectedId(null);
-    setFilters(initialFilters(returnResult?.offers ?? []));
+  function selectOffer(offer: FlightOffer) {
+    navigate(
+      seatsPath({
+        origin: queried.origin,
+        destination: queried.destination,
+        date: result.date,
+        returnDate: returnResult?.date ?? '',
+        party,
+        flightId: offer.id,
+        outboundFlightId: showingReturn && outbound ? outbound.id : '',
+        holdId: showingReturn ? holdId : '',
+      }),
+    );
+  }
+
+  function changeOutbound() {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete('outboundFlightId');
+      next.delete('holdId');
+      return next;
+    });
   }
 
   return (
@@ -83,37 +105,11 @@ export function FlightBoard({
             <button
               type="button"
               className="ml-3 font-semibold text-primary"
-              onClick={() => {
-                setLeg('outbound');
-                setSelectedId(outbound.id);
-              }}
+              onClick={changeOutbound}
             >
               {t('results.changeOutbound')}
             </button>
           </p>
-        ) : null}
-        {selected ? (
-          <SeatPanel
-            key={selected.id}
-            flightId={selected.id}
-            flightNumber={selected.flightNumber}
-            seatedCount={seatedCount}
-            party={party}
-            holdId={showingReturn ? (holdId ?? undefined) : undefined}
-            continueLabel={
-              returnResult && !showingReturn ? t('seats.continueReturn') : t('seats.continue')
-            }
-            checkoutSearch={
-              showingReturn && outbound
-                ? {
-                    flightId: outbound.id,
-                    returnFlightId: selected.id,
-                  }
-                : undefined
-            }
-            onContinue={returnResult && !showingReturn ? openReturn : undefined}
-            onClose={() => setSelectedId(null)}
-          />
         ) : null}
         <div className="mt-4 flex shrink-0 flex-wrap gap-2" role="radiogroup" aria-label={t('results.choose', { city })}>
           {(
@@ -180,8 +176,7 @@ export function FlightBoard({
                 offer={offer}
                 result={board}
                 leg={showingReturn ? 'return' : 'outbound'}
-                selected={selectedId === offer.id}
-                onSelect={() => setSelectedId(offer.id)}
+                onSelect={() => selectOffer(offer)}
               />
             </li>
           ))}
@@ -576,13 +571,11 @@ function FlightCard({
   offer,
   result,
   leg,
-  selected,
   onSelect,
 }: {
   offer: FlightOffer;
   result: FlightSearchResult;
   leg: 'outbound' | 'return';
-  selected: boolean;
   onSelect: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -594,7 +587,7 @@ function FlightCard({
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border bg-white ${selected ? 'border-primary' : 'border-line'}`}
+      className="overflow-hidden rounded-2xl border border-line bg-white"
     >
       <div className="flex flex-col lg:flex-row lg:items-stretch">
         <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:flex-row sm:items-center">
