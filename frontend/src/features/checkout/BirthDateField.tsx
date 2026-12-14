@@ -31,18 +31,12 @@ export function BirthDateField({
   const rootRef = useRef<HTMLDivElement>(null);
   const bounds = birthBounds(passengerType, travelDates);
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState(value);
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = draft ?? value;
   const [visible, setVisible] = useState(() => monthOf(value || bounds.openOn));
   const days = buildMonth(visible.year, visible.month);
   const weekdays = weekdayLabels(i18n.language);
   const years = yearOptions(bounds.min, bounds.max);
-
-  useEffect(() => {
-    const parsed = parseDate(text);
-    if (parsed === value) return;
-    if (value === '' && text !== '' && parsed === null) return;
-    setText(value);
-  }, [text, value]);
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +55,7 @@ export function BirthDateField({
   }, [open]);
 
   function apply(raw: string) {
-    setText(raw);
+    setDraft(raw);
     if (raw === '') {
       onChange('');
       return;
@@ -72,7 +66,7 @@ export function BirthDateField({
 
   function choose(iso: string) {
     onChange(iso);
-    setText(iso);
+    setDraft(null);
     setOpen(false);
   }
 
@@ -92,6 +86,13 @@ export function BirthDateField({
           aria-invalid={text !== '' && value === ''}
           className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary"
           onChange={(event) => apply(event.target.value)}
+          onBlur={() => {
+            setDraft((current) => {
+              if (current === null) return null;
+              if (value === '' && current !== '' && parseDate(current) === null) return current;
+              return null;
+            });
+          }}
         />
         <button
           type="button"
@@ -193,7 +194,7 @@ export function BirthDateField({
               className="mt-2 text-sm font-semibold text-primary"
               onClick={() => {
                 onChange('');
-                setText('');
+                setDraft(null);
                 setOpen(false);
               }}
             >

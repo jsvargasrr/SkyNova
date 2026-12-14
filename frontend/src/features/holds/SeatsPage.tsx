@@ -1,5 +1,5 @@
 import type { FlightOffer, FlightSearchResult } from '@skynova/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { SeatPanel } from '@/features/holds/SeatPanel';
@@ -11,7 +11,8 @@ export function SeatsPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const trip = readTrip(params);
+  const search = params.toString();
+  const trip = useMemo(() => readTrip(new URLSearchParams(search)), [search]);
   const selectingReturn = Boolean(trip?.returnDate && trip.outboundFlightId && trip.holdId);
   const backHref = trip
     ? resultsPath({
@@ -74,18 +75,7 @@ export function SeatsPage() {
         setMissing(true);
       });
     return () => controller.abort();
-  }, [
-    selectingReturn,
-    trip?.date,
-    trip?.destination,
-    trip?.flightId,
-    trip?.origin,
-    trip?.outboundFlightId,
-    trip?.party.adults,
-    trip?.party.children,
-    trip?.party.infants,
-    trip?.returnDate,
-  ]);
+  }, [selectingReturn, trip]);
 
   if (!trip) {
     return (
