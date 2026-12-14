@@ -7,9 +7,9 @@ import {
   PREFERENTIAL_ROWS,
   SEAT_COLUMNS,
   SEAT_ROWS,
+  catalogAirlines,
   operationalAirports,
   routePlans,
-  simulatedAirlines,
 } from '../src/modules/inventory/infrastructure/network';
 
 export {
@@ -49,7 +49,7 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<void> {
     });
   }
 
-  for (const airline of simulatedAirlines) {
+  for (const airline of catalogAirlines) {
     await prisma.airline.upsert({
       where: { iataCode: airline.iataCode },
       update: { name: airline.name },

@@ -109,9 +109,14 @@ export const operationalAirports: OperationalAirport[] = [
 ];
 
 export const simulatedAirlines: SimulatedAirline[] = [
-  { iataCode: 'NV', name: 'Nova Air' },
-  { iataCode: 'CJ', name: 'Caribe Jet' },
-  { iataCode: 'ZD', name: 'Andes Link' },
+  { iataCode: 'NV', name: 'Avianca' },
+  { iataCode: 'CJ', name: 'LATAM Airlines' },
+  { iataCode: 'ZD', name: 'JetSMART' },
+];
+
+export const catalogAirlines: SimulatedAirline[] = [
+  ...simulatedAirlines,
+  { iataCode: 'P5', name: 'Wingo' },
 ];
 
 export const AIRCRAFT_CODE = 'A320N';
