@@ -39,17 +39,16 @@ export function FlightBoard({
   const showingReturn = Boolean(returnResult && outbound && holdId);
   const board = showingReturn && returnResult ? returnResult : result;
   const offers = useMemo(() => {
-    if (!showingReturn || !outbound) return board.offers;
-    return board.offers.filter((offer) => offer.departureAt >= outbound.arrivalAt);
+    const bookable = board.offers.filter((offer) => offer.selectable);
+    if (!showingReturn || !outbound) return bookable;
+    return bookable.filter((offer) => offer.departureAt >= outbound.arrivalAt);
   }, [board.offers, outbound, showingReturn]);
   const legKey = showingReturn ? `return:${outbound?.id ?? ''}` : 'outbound';
-  const [filters, setFilters] = useState<OfferFilters>(() =>
-    initialFilters(showingReturn ? (returnResult?.offers ?? []) : result.offers),
-  );
+  const [filters, setFilters] = useState<OfferFilters>(() => initialFilters(offers));
   const [filterLeg, setFilterLeg] = useState(legKey);
   if (filterLeg !== legKey) {
     setFilterLeg(legKey);
-    setFilters(initialFilters(showingReturn ? (returnResult?.offers ?? []) : result.offers));
+    setFilters(initialFilters(offers));
   }
   const [sort, setSort] = useState<SortKey>('recommended');
   const timeZone = board.origin?.timeZone ?? 'America/Bogota';
